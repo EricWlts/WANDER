@@ -1,0 +1,1619 @@
+/* Startseite
+
+   Startseite: Titelbild, Leuchttisch, Editionen-Block, Beispielgeschichten, Vorher/Nachher, Schluss.
+   Geladen auf allen Seiten (Hauptpaket, Reihenfolge in src/main.tsx).
+*/
+
+/* ==========================================================================
+   H2 „Zwei Editionen“: ein Band, das die Stimmung wechselt.
+   Umschalter (zwei Reiter im Raster der Editions-Karten) → kompakte Doppelseite
+   → die zwei Karten. Beim Umschalten blendet das ganze Band in ca. 600 ms von
+   Papier zu Nacht (nur Farben und opacity), die Karte der gewählten Edition
+   bleibt vorn, die andere tritt zurück. Farben nur aus Palette/--ed-* Tokens.
+   ========================================================================== */
+/* Der Kopf des Abschnitts (aus Inspiration) folgt dem Band. */
+.home-page .mood-demo { margin: clamp(18px, 2.4vw, 32px) 0 clamp(28px, 3.6vw, 52px); }
+
+.home-page .mood-demo-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  margin: 0 0 10px;
+}
+
+.home-page .mood-demo-kicker {
+  color: var(--mood-kicker);
+  font: 500 12px / 1.4 var(--sans, "Manrope", sans-serif);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  transition: color var(--mood-ease);
+}
+
+.home-page .mood-demo-note {
+  color: var(--mood-soft);
+  font: italic 400 clamp(15px, 1.2vw, 17px) / 1.4 var(--serif);
+  transition: color var(--mood-ease);
+}
+
+/* Reiter: dasselbe Raster und dieselbe Lücke wie die Karten darunter. */
+.home-page .mood-switch {
+  --mood-switch-gap: clamp(14px, 1.6vw, 24px);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mood-switch-gap);
+  margin-bottom: clamp(14px, 1.6vw, 22px);
+}
+
+/* One line slides between the two options (2 columns: half the width minus half the gap). */
+.home-page .mood-switch-line {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: calc((100% - var(--mood-switch-gap)) / 2);
+  height: 2px;
+  background: var(--mood-ink);
+  pointer-events: none;
+  transform: translateX(0);
+  transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1), background-color var(--mood-ease);
+}
+
+.home-page .mood-switch[data-mood="after-hours"] .mood-switch-line { transform: translateX(calc(100% + var(--mood-switch-gap))); }
+
+.home-page .mood-switch-button {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  min-height: 52px;
+  padding: 12px 0 8px;
+  border: 0;
+  border-top: 1px solid var(--mood-line);
+  border-radius: 0;
+  color: var(--mood-soft);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--mood-ease), border-color var(--mood-ease), opacity var(--mood-ease);
+}
+
+.home-page .mood-switch-button[aria-pressed="true"] { color: var(--mood-ink); }
+
+.home-page .mood-switch-button[aria-pressed="false"] { opacity: 0.72; }
+
+@media (hover: hover) and (pointer: fine) {
+  .home-page .mood-switch-button[aria-pressed="false"]:hover { opacity: 1; color: var(--mood-ink); }
+}
+.home-page .mood-switch-button:focus-visible { outline: 2px solid var(--mood-accent); outline-offset: 4px; }
+
+.home-page .mood-switch-no {
+  font: 500 12px / 1.4 var(--sans, "Manrope", sans-serif);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.home-page .mood-switch-name {
+  font: 400 clamp(24px, 2.2vw, 32px) / 1.05 var(--serif);
+  letter-spacing: -0.015em;
+}
+
+/* Vorschau: ein Ausschnitt einer echten Geschichtsseite, zwei gestapelte Ebenen in derselben Rasterzelle. */
+.home-page .mood-spread { display: grid; min-width: 0; }
+
+.home-page .mood-layer {
+  position: relative;
+  grid-area: 1 / 1;
+  display: grid;
+  min-width: 0;
+  opacity: 1;
+  transition: opacity var(--mood-ease, 600ms ease);
+}
+
+.home-page .mood-layer[aria-hidden="true"] { opacity: 0; pointer-events: none; }
+
+.home-page .mood-photo { margin: 0; min-width: 0; }
+
+.home-page .mood-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+
+.home-page .mood-copy { position: relative; min-width: 0; }
+
+.home-page .mood-kicker {
+  display: block;
+  margin-bottom: clamp(10px, 1.2vw, 16px);
+  font: 500 12px / 1.4 var(--sans, "Manrope", sans-serif);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+.home-page .mood-title {
+  margin: 0 0 clamp(10px, 1.2vw, 16px);
+  font: 400 clamp(34px, 3.6vw, 54px) / 1.02 var(--serif);
+  letter-spacing: -0.025em;
+}
+
+.home-page .mood-body {
+  max-width: 40ch;
+  margin: 0;
+  font: 400 clamp(15px, 1.15vw, 17px) / 1.6 var(--serif);
+  text-wrap: pretty;
+}
+
+/* Erstes Licht: gleiche Größe wie Letztes Licht – das Foto groß im Passepartout mit Haarlinie, darunter ruhige dunkle Typografie auf Papier. */
+.home-page .mood-layer.is-light {
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: clamp(14px, 1.8vw, 24px);
+  min-height: clamp(440px, 120vw, 560px);
+  padding: clamp(10px, 1.6vw, 22px) clamp(10px, 1.6vw, 22px) clamp(18px, 2.4vw, 32px);
+  color: var(--c-ink);
+  background: var(--c-paper);
+}
+
+.home-page .mood-layer.is-light .mood-photo {
+  display: flex;
+  min-height: 0;
+  padding: clamp(8px, 1.1vw, 14px);
+  background: var(--c-chalk);
+  border: 1px solid color-mix(in srgb, var(--c-ink) 14%, transparent);
+}
+
+.home-page .mood-layer.is-light .mood-photo img { min-height: 0; flex: 1; }
+
+.home-page .mood-layer.is-light .mood-copy { padding: 0 clamp(4px, 1vw, 14px); }
+
+.home-page .mood-layer.is-light .mood-title { font-size: clamp(28px, 3vw, 42px); margin-bottom: clamp(6px, 0.8vw, 10px); }
+
+.home-page .mood-layer.is-light .mood-kicker { color: var(--c-olive); margin-bottom: clamp(6px, 0.8vw, 10px); }
+
+.home-page .mood-layer.is-light .mood-body { color: var(--c-ink-soft); }
+
+/* Letztes Licht: randlos und filmisch, das Foto füllt die Fläche, der Text liegt in hellem Ton darüber. */
+.home-page .mood-layer.is-dark {
+  align-items: end;
+  min-height: clamp(440px, 120vw, 560px);
+  overflow: hidden;
+  color: var(--c-linen);
+  background: var(--c-night-deep);
+}
+
+.home-page .mood-layer.is-dark .mood-photo { position: absolute; inset: 0; }
+
+.home-page .mood-layer.is-dark .mood-photo img { filter: saturate(0.82) contrast(1.06) brightness(0.88); }
+
+.home-page .mood-layer.is-dark .mood-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, color-mix(in srgb, var(--c-night-deep) 88%, transparent) 0%, color-mix(in srgb, var(--c-night-deep) 45%, transparent) 34%, transparent 66%);
+}
+
+.home-page .mood-layer.is-dark .mood-copy { padding: clamp(20px, 3vw, 48px); }
+
+.home-page .mood-layer.is-dark .mood-kicker { color: var(--c-mist); }
+
+.home-page .mood-layer.is-dark .mood-title { font-style: italic; }
+
+.home-page .mood-layer.is-dark .mood-body { color: color-mix(in srgb, var(--c-linen) 86%, transparent); }
+
+@media (min-width: 900px) {
+  .home-page .mood-layer { height: clamp(420px, calc(100svh - 64px - 300px), 540px); }
+  .home-page .mood-layer.is-light, .home-page .mood-layer.is-dark { min-height: 0; }
+  .home-page .mood-layer.is-light .mood-copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(20px, 3vw, 48px); align-items: end; }
+  .home-page .mood-layer.is-light .mood-kicker { grid-column: 1; }
+  .home-page .mood-layer.is-light .mood-title { grid-column: 1; margin-bottom: 0; }
+  .home-page .mood-layer.is-light .mood-body { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
+  .home-page .mood-layer.is-dark .mood-copy { max-width: 52%; }
+}
+@media (max-width: 899px) {
+  /* J2: Übergang vom Umschalter zu den Karten – Dachzeile und eine Serifenzeile auf einer Haarlinie. */
+  /* Die Karten gehören dazu: die gewählte Edition trägt eine feine Rahmenlinie mit Abstand,
+   die andere tritt nur leicht zurück (kein grauer Schleier). */
+  /* Unter 900 px steht die Vorschau einspaltig; „Letztes Licht“ läuft randlos bis an die Kanten. */
+  .home-page .mood-layer.is-dark { margin-inline: calc(-1 * var(--gutter)); }
+  .home-page .mood-layer.is-dark .mood-copy { padding-inline: var(--gutter); }
+  .home-page .mood-layer.is-light { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .home-page .mood-switch-button { min-height: 56px; flex-direction: column; gap: 2px; }
+  .home-page .mood-switch-name { font-size: 24px; }
+}
+/* ==========================================================================
+   15.11. – „Ein Tag vergeht“: eine ruhige Zeile auf hellem Grund führt zu „Erstes Licht“.
+   Danach wird es Abend: ein Band (ca. 40 % der Bildschirmhöhe) verläuft weich von Leinen
+   nach Tinte, der Satz in der Mitte wechselt seine Farbe mit. Kein Scroll-Effekt, keine Bewegung.
+   ========================================================================== */
+html body .home-page .home-band.home-lights-intro {
+  padding-block: clamp(56px, 9svh, 112px) 0;
+  scroll-margin-top: 96px;
+}
+
+html body .home-page .home-band.home-lights-intro:focus { outline: none; }
+
+html body .home-page .home-lights-intro-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px 22px;
+  text-align: center;
+}
+
+html body .home-page .home-lights-intro .eyebrow { color: var(--c-olive); }
+
+html body .home-page .home-lights-intro-title {
+  margin: 0;
+  color: var(--c-ink);
+  font: italic 400 clamp(26px, 2.6vw, 40px) / 1.15 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+/* Die erste Beispielgeschichte rückt näher heran. */
+html body .home-page .home-lights-intro + .home-band.is-light { padding-top: clamp(36px, 5svh, 64px); }
+
+/* Harte Kante: die helle Geschichte stößt direkt an die dunkle, ohne weichen Saum. */
+html body .home-page .home-band.is-dark.home-lastlight::before { display: none; }
+
+/* Der Editionen-Block: ruhig, viel Luft, etwa ein Drittel Bildschirmhöhe. */
+html body .home-page .home-lights-intro-inner {
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  min-height: 0;
+  justify-content: center;
+}
+
+html body .home-page .home-lights-diptych {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 1080px);
+  margin: clamp(22px, 3.6svh, 40px) 0 0;
+  text-align: left;
+  box-shadow: 0 40px 70px -48px color-mix(in srgb, var(--c-ink-black, #121110) 55%, transparent);
+}
+
+html body .home-page .home-lights-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 0;
+  padding: clamp(26px, 2.8vw, 40px) clamp(28px, 3.2vw, 48px);
+  overflow: hidden;
+}
+
+/* Erstes Licht: ein heller Abzug mit feinem Papierrahmen. */
+html body .home-page .home-lights-panel.is-first {
+  background: color-mix(in srgb, #ffffff 55%, var(--c-paper, #eeece6));
+  color: var(--c-ink);
+}
+
+html body .home-page .home-lights-panel.is-first::before {
+  content: "";
+  position: absolute;
+  inset: clamp(10px, 1.1vw, 16px);
+  border: 1px solid color-mix(in srgb, var(--c-ink) 16%, transparent);
+  pointer-events: none;
+}
+
+/* Letztes Licht: randlos, Nacht, ein letzter Lichtschein am Rand. */
+html body .home-page .home-lights-panel.is-last {
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, #d9b98a 26%, transparent) 0%, transparent 55%),
+    var(--c-night);
+  color: var(--c-linen);
+}
+
+html body .home-page .home-lights-edition {
+  font: 500 12px / 1.4 var(--sans);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, currentColor 62%, transparent);
+}
+
+html body .home-page .home-lights-panel strong {
+  font: 400 clamp(32px, 3vw, 46px) / 1 var(--serif);
+  letter-spacing: -0.02em;
+}
+
+html body .home-page .home-lights-panel p {
+  max-width: 34ch;
+  margin: 2px 0 0;
+  font: 400 15px / 1.55 var(--sans);
+  color: color-mix(in srgb, currentColor 78%, transparent);
+}
+
+html body .home-page .home-lights-panel.is-first p { font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.3; letter-spacing: 0; }
+
+html body .home-page .home-lights-panel.is-last p { font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; }
+
+/* Feste Farben je Tafel, unabhängig vom hellen Band drumherum. */
+html body .home-page .home-band .home-lights-panel.is-first :is(strong, p) { color: var(--c-ink); }
+
+html body .home-page .home-band .home-lights-panel.is-first .home-lights-edition { color: color-mix(in srgb, var(--c-ink) 60%, transparent); }
+
+html body .home-page .home-band .home-lights-panel.is-last strong { color: var(--c-linen); }
+
+html body .home-page .home-band .home-lights-panel.is-last :is(p, .home-lights-edition) { color: color-mix(in srgb, var(--c-linen) 72%, transparent); }
+
+@media (max-width: 760px) {
+  html body .home-page .home-lights-diptych { grid-template-columns: 1fr; }
+  html body .home-page .home-lights-panel { min-height: 200px; }
+}
+html body .home-page .home-lights-choose {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px 18px;
+  margin: clamp(10px, 2svh, 22px) 0 0;
+  color: color-mix(in srgb, var(--c-ink) 74%, transparent);
+  font: 400 15px / 1.5 var(--sans);
+}
+
+html body .home-page .home-lights-choose .text-link { color: var(--c-ink); }
+
+/* „Foto wird geladen“ ist auf der Startseite nie zu sehen: Platzhalter ist eine ruhige Farbfläche. */
+html body .home-page .picture-status { display: none !important; }
+
+html body .home-page .picture[data-image-status="loading"] { background-color: color-mix(in srgb, currentColor 7%, transparent); }
+
+/* Variante 1 (wie „Die Editionen“): das Titelbild füllt die Tafel, der Text liegt unten auf
+   einem Verlauf – hell: Papiernebel und Tinte, dunkel: Nacht und Leinen. */
+html body .home-page .home-lights-panel,
+html body .home-page .home-lights-panel.is-last {
+  min-height: clamp(240px, 30svh, 320px);
+  padding: clamp(24px, 2.6vw, 40px);
+  background: var(--c-night);
+  isolation: isolate;
+}
+
+html body .home-page .home-lights-panel.is-first { background: var(--c-paper, #eeece6); }
+
+html body .home-page .home-lights-panel.is-first::before { content: none; }
+
+html body .home-page .home-lights-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+html body .home-page .home-lights-photo :is(.picture, picture, img) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  aspect-ratio: auto !important;
+}
+
+html body .home-page .home-lights-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+html body .home-page .home-lights-panel.is-first::after {
+  background: linear-gradient(to top,
+    color-mix(in srgb, var(--c-chalk, #f3f1ec) 96%, transparent) 0%,
+    color-mix(in srgb, var(--c-chalk, #f3f1ec) 86%, transparent) 30%,
+    color-mix(in srgb, var(--c-chalk, #f3f1ec) 0%, transparent) 72%);
+}
+
+html body .home-page .home-lights-panel.is-last::after {
+  background: linear-gradient(to top,
+    color-mix(in srgb, var(--c-night) 94%, transparent) 0%,
+    color-mix(in srgb, var(--c-night) 80%, transparent) 30%,
+    color-mix(in srgb, var(--c-night) 0%, transparent) 72%);
+}
+
+html body .home-page .home-lights-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: auto;
+}
+
+html body .home-page .home-band .home-lights-panel.is-first .home-lights-edition { color: var(--c-olive, color-mix(in srgb, var(--c-ink) 60%, transparent)); }
+
+html body .home-page .home-band .home-lights-panel.is-last :is(p, .home-lights-edition) { color: var(--c-mist, color-mix(in srgb, var(--c-linen) 72%, transparent)); }
+
+/* Der Block rückt nach oben; die Geschichte darunter füllt wieder einen ganzen Bildschirm. */
+html body .home-page .home-band.home-lights-intro {
+  padding-block: clamp(40px, 6svh, 72px) clamp(28px, 4svh, 48px);
+}
+
+html body .home-page .home-lights-intro-inner { gap: 10px; }
+
+html body .home-page .home-lights-diptych { margin-top: clamp(16px, 2.4svh, 28px); }
+
+html body .home-page .home-lights-intro + .home-band.is-light {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding-block: clamp(24px, 4svh, 48px);
+}
+
+html body .home-page .home-lights-intro + .home-band.is-light > .home-feature { padding-top: 0; }
+
+/* Hover wie auf „Die Editionen“, ohne dass etwas wandert:
+   Erstes Licht – der Nebel legt sich; Letztes Licht – die Sonne glüht leicht auf. */
+html body .home-page .home-lights-panel { text-decoration: none; }
+
+html body .home-page .home-lights-photo img {
+  transition: filter 1.1s ease, transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+html body .home-page .home-lights-panel.is-first::after {
+  transform-origin: 50% 100%;
+  transition: transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 1.1s ease;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) body .home-page .home-lights-panel.is-first:hover::after { transform: scaleY(0.8); opacity: 0.94; }
+  html:not([data-motion="off"]) body .home-page .home-lights-panel.is-first:hover .home-lights-photo img { filter: brightness(1.05) contrast(1.08) saturate(1.22); }
+  html:not([data-motion="off"]) body .home-page .home-lights-panel.is-last:hover .home-lights-photo img { filter: brightness(1.08) saturate(1.03); }
+}
+html body .home-page .home-lights-panel:focus-visible { outline: 2px solid var(--c-moss); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html body .home-page .home-lights-photo img,
+  html body .home-page .home-lights-panel::after { transition: none; }
+}
+html[data-motion="off"] body .home-page .home-lights-photo img,
+html[data-motion="off"] body .home-page .home-lights-panel::after { transition: none; }
+
+/* Der Editionen-Block ist auf jeder Breite mittig (eine ältere Regel begrenzte #editionen links bündig auf 1680 px). */
+html body .home-page #editionen.home-lights-intro { max-width: none; margin-inline: 0; }
+
+html body .home-page .home-lights-intro-inner { margin-inline: auto; }
+
+/* „Beide Editionen ansehen“ steht in einer eigenen Zeile unter dem Satz. */
+html body .home-page .home-lights-choose { flex-direction: column; align-items: center; gap: 10px; }
+
+.home-page .home-feature-story {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-section-gap);
+}
+
+.home-page > .home-feature:last-child {
+  margin-bottom: var(--ui-section-gap);
+}
+
+.home-page .home-feature-loading {
+  width: calc((100% - var(--ui-section-gap)) / 2);
+}
+
+@media (max-width: 760px) {
+  /* With one supporting journey, keep the image on the opposite page of the spread. */
+  .home-page .home-feature-story {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .home-page .home-feature-loading {
+    width: 100%;
+  }
+}
+/* Home hero: a full-bleed photograph opens the page; text rests on it. */
+.home-page .home-hero {
+  --hero-slot: 164px;
+  --hero-ink: #edeceb;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  /* The fixed masthead is reserved by its own slot, so subtract it. */
+  /* +1px: the masthead slot overlaps by -1px (header-polish). No upper cap, so the photograph
+     always reaches the viewport's bottom edge and no paper shows beneath it. */
+  min-height: 480px;
+  height: calc(100svh - var(--hero-slot) + 1px);
+  padding: 0 var(--gutter) clamp(72px, 8svh, 96px);
+  color: var(--hero-ink);
+  background:
+    linear-gradient(160deg, var(--c-forest-raised), var(--c-night-deep) 70%);
+}
+
+.home-page .home-hero-media,
+.home-page .home-hero-shade {
+  position: absolute;
+  inset: 0;
+}
+
+.home-page .home-hero-media {
+  z-index: -2;
+  overflow: hidden;
+}
+
+.home-page .home-hero-layer .picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover !important;
+}
+
+/* Studio-chosen cover: object-position per breakpoint (mobile <= 760px, tablet <= 1100px). */
+.home-page .home-hero.has-hero-focus .home-hero-layer .picture img {
+  object-position: var(--hero-pos-desktop, 50% 50%) !important;
+  transform-origin: var(--hero-pos-desktop, 50% 50%) !important;
+}
+
+@media (max-width: 1100px) {
+  .home-page .home-hero.has-hero-focus .home-hero-layer .picture img {
+    object-position: var(--hero-pos-tablet, 50% 50%) !important;
+    transform-origin: var(--hero-pos-tablet, 50% 50%) !important;
+  }
+}
+@media (max-width: 760px) {
+  .home-page .home-hero.has-hero-focus .home-hero-layer .picture img {
+    object-position: var(--hero-pos-mobile, 50% 50%) !important;
+    transform-origin: var(--hero-pos-mobile, 50% 50%) !important;
+  }
+}
+/* G3: zwei Titelbilder (hell/dunkel) liegen übereinander; das zweite blendet sehr langsam ein und aus.
+   19 s Zyklus = 7 s Bild, 2,5 s Überblendung, 7 s Bild, 2,5 s Überblendung. Nur opacity. */
+.home-page .home-hero-slide { position: absolute; inset: 0; }
+
+.home-page .home-hero-slide.is-alt {
+  opacity: 0;
+  --hero-pos-desktop: 50% 50%;
+  --hero-pos-tablet: 50% 50%;
+  --hero-pos-mobile: 50% 50%;
+}
+
+.home-page .home-hero-slide.has-slide-focus .picture img {
+  object-position: var(--hero-pos-desktop) !important;
+  transform-origin: var(--hero-pos-desktop) !important;
+}
+
+@media (max-width: 1100px) {
+  .home-page .home-hero-slide.has-slide-focus .picture img {
+    object-position: var(--hero-pos-tablet) !important;
+    transform-origin: var(--hero-pos-tablet) !important;
+  }
+}
+@media (max-width: 760px) {
+  .home-page .home-hero-slide.has-slide-focus .picture img {
+    object-position: var(--hero-pos-mobile) !important;
+    transform-origin: var(--hero-pos-mobile) !important;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .home-page .home-hero-slide.is-alt {
+    animation: home-hero-alt 19s ease-in-out infinite;
+  }
+}
+/* Ohne Bewegung bleibt nur das erste Bild; das zweite wird nicht einmal geladen. */
+[data-motion="off"] .home-page .home-hero-slide.is-alt { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page .home-hero-slide.is-alt { display: none; }
+}
+.home-page .home-hero-shade {
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(to top, rgba(24, 22, 20, 0.82) 0%, rgba(24, 22, 20, 0.6) 32%, rgba(24, 22, 20, 0) 68%),
+    linear-gradient(to bottom, rgba(24, 22, 20, 0.28), rgba(24, 22, 20, 0) 22%);
+}
+
+.home-page .home-hero-shade::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(17, 16, 15, 0.34);
+  opacity: var(--hero-dim, 0);
+}
+
+.home-page .home-hero:not(.has-image) .home-hero-shade {
+  background: none;
+}
+
+.home-page .home-hero h1 {
+  max-width: 14ch;
+  margin: 0;
+  color: var(--hero-ink);
+  font: 400 clamp(46px, 8.2vw, 108px) / 1 var(--serif);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.home-page .home-hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
+  margin-top: 18px;
+}
+
+.home-page .home-hero-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--hero-ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+.home-page .home-hero-link.is-quiet {
+  font-size: 14px;
+  font-weight: 400;
+  opacity: 0.86;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-page .home-hero-link:hover {
+    opacity: 1;
+  }
+}
+.home-page .home-hero :is(a, button):focus-visible {
+  outline: 2px solid var(--hero-ink);
+  outline-offset: 4px;
+}
+
+.home-page #latest {
+  scroll-margin-top: 96px;
+}
+
+/* Companion text/image pair beneath the hero (the lead photograph lives above). */
+.home-page .home-feature-story.is-text-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+}
+
+.home-page .home-showcase .home-showcase-details {
+  max-width: none;
+  margin-top: 0;
+  gap: clamp(12px, 2vw, 24px);
+}
+
+.home-page .home-showcase .home-showcase-details .picture:nth-child(2) {
+  margin-top: clamp(24px, 6vw, 72px);
+}
+
+.home-page .home-feature {
+  padding-top: clamp(48px, 7vw, 104px);
+}
+
+.home-page .home-feature-loading {
+  min-height: 160px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Entrance and cue motion: only when movement is allowed. */
+  html:not([data-motion="off"]) .home-page .home-hero-copy {
+    animation: home-hero-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.4s backwards;
+  }
+}
+[data-motion="off"] .home-page .home-hero-layer,
+[data-motion="off"] .home-page .home-hero-copy {
+  transform: none;
+  opacity: 1;
+  will-change: auto;
+}
+
+[data-motion="off"] .home-page .home-hero-shade::after { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page .home-hero-shade::after { opacity: 0; }
+}
+@media (max-width: 760px) {
+  .home-page .home-hero {
+    --hero-slot: 136px;
+    padding-bottom: 84px;
+  }
+  .home-page .home-hero h1 {
+    font-size: clamp(44px, 12.5vw, 52px);
+    max-width: 12ch;
+  }
+  .home-page .home-hero-links { flex-direction: column; align-items: flex-start; gap: 0; margin-top: 12px; }
+  .home-page .home-feature-story.is-text-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* ==========================================================================
+   Edition blocks: full-width surfaces that alternate light / dark like
+   magazine pages. Content stays inside .page-width.
+   Hero -> Erstes Licht (paper) -> Letztes Licht (olive night) -> paper.
+   ========================================================================== */
+.home-page .home-band {
+  position: relative;
+  width: 100%;
+  padding-block: clamp(72px, 10vw, 160px);
+}
+
+.home-page .home-band.is-light {
+  background: var(--c-paper);
+  color: var(--c-ink);
+}
+
+.home-page .home-band.is-dark {
+  --band-ink: var(--c-linen);
+  --band-soft: var(--c-fog);
+  --band-kicker: var(--c-mist);
+  --band-line: color-mix(in srgb, var(--c-linen) 22%, transparent);
+  background: var(--c-night);
+  color: var(--band-ink);
+}
+
+/* Soft seams instead of a hard cut into and out of the dark block. */
+.home-page .home-band.is-dark::before,
+.home-page .home-band.is-dark::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: clamp(24px, 4vw, 56px);
+  pointer-events: none;
+}
+
+.home-page .home-band.is-dark::before {
+  top: 0;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--c-night) 40%, transparent), transparent);
+}
+
+.home-page .home-band.is-dark::after {
+  bottom: 0;
+  background: linear-gradient(to top, color-mix(in srgb, var(--c-night) 40%, transparent), transparent);
+}
+
+.home-page .home-band .page-width {
+  max-width: 1280px;
+}
+
+/* 1. Showcase on paper */
+.home-page .home-band.is-light .home-feature {
+  padding-block: 0;
+  margin-bottom: 0;
+}
+
+.home-page .home-band .home-feature-story.is-text-pair {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: start;
+  gap: clamp(32px, 6vw, 96px);
+}
+
+.home-page .home-band .home-feature-copy {
+  max-width: 520px;
+  padding-block: 0;
+}
+
+.home-page .home-band .home-feature-copy > .eyebrow,
+.home-page .home-band .home-feature-copy .home-showcase-note {
+  display: block;
+  color: var(--c-olive);
+  font: 500 12px / 1.5 var(--sans, "Manrope", sans-serif);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.home-page .home-band .home-feature-copy .home-showcase-note {
+  margin-top: 20px;
+}
+
+.home-page .home-band .home-feature-subtitle {
+  font-size: clamp(22px, 2vw, 30px);
+}
+
+.home-page .home-band .home-feature-description {
+  max-width: 40ch;
+  margin-top: 28px;
+  color: var(--c-ink-soft);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.home-page .home-band .home-feature-copy > .text-link {
+  margin-top: 32px;
+}
+
+.home-page .home-band .home-showcase-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(14px, 2.4vw, 32px);
+}
+
+.home-page .home-band .home-showcase-figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.home-page .home-band .home-showcase-figure:nth-child(2) {
+  margin-top: clamp(32px, 8vw, 112px);
+}
+
+.home-page .home-band .home-showcase-figure figcaption span {
+  color: var(--c-olive);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* 2. Dark interlude: one photograph, one line */
+.home-page .home-band :is(a, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-page .home-band.is-dark .text-link:hover {
+    opacity: 0.8;
+  }
+}
+.home-page .home-band .home-feature-loading {
+  width: 100%;
+  min-height: 240px;
+}
+
+@media (max-width: 900px) {
+  .home-page .home-band .home-feature-story.is-text-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .home-page .home-band {
+    padding-block: 72px;
+  }
+}
+/* ---- Refinements: bleed interlude, larger detail plates ---- */
+/* Detail plates: a large first plate, a smaller one offset and overlapping */
+.home-page .home-band .home-showcase-details {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0;
+  align-self: stretch;
+  align-items: start;
+}
+
+.home-page .home-band .home-showcase-figure:nth-child(1) {
+  grid-column: 1 / 10;
+  grid-row: 1;
+  margin: 0;
+}
+
+.home-page .home-band .home-showcase-figure:nth-child(2) {
+  grid-column: 6 / 13;
+  grid-row: 2;
+  margin-top: calc(-1 * clamp(40px, 7vw, 112px));
+  position: relative;
+  z-index: 1;
+}
+
+.home-page .home-band .home-showcase-figure:nth-child(2) .picture {
+  aspect-ratio: 4 / 5;
+}
+
+.home-page .home-band .home-showcase-figure:nth-child(1) .picture {
+  aspect-ratio: 4 / 5;
+}
+
+.home-page .home-band .home-showcase-figure:nth-child(2) figcaption {
+  background: var(--c-paper);
+  padding-inline: 0;
+}
+
+.home-page .home-band .home-showcase-figure:only-child { grid-column: 3 / 13; }
+
+@media (max-width: 760px) {
+  /* Interlude: photograph bleeds to the left viewport edge */
+  .home-page .home-band .home-showcase-figure:nth-child(1) { grid-column: 1 / 11; }
+  .home-page .home-band .home-showcase-figure:nth-child(2) { grid-column: 4 / 13; }
+}
+/* ==========================================================================
+   Erzählbogen: Schritte, Letztes Licht (gespiegelt, dunkel), Abschluss.
+   ========================================================================== */
+/* Editionen-Block (direkt unter dem Hero): teilt die linke Kante der page-width (1280 px). */
+/* Letztes Licht: dieselbe Komposition wie Erstes Licht, gespiegelt, auf Oliv */
+.home-page .home-band.home-lastlight { padding-block: clamp(72px, 10vw, 160px); }
+
+.home-page .home-lastlight .home-feature { padding-top: 0; }
+
+.home-page .home-lastlight .home-feature-story.is-text-pair {
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+}
+
+.home-page .home-lastlight .home-showcase-details { order: -1; }
+
+.home-page .home-lastlight .home-feature-copy { justify-self: end; }
+
+.home-page .home-lastlight .home-feature-copy > .eyebrow,
+.home-page .home-lastlight .home-feature-copy .home-showcase-note { color: var(--band-kicker); }
+
+.home-page .home-lastlight .home-feature-description { color: var(--band-soft); }
+
+.home-page .home-lastlight .home-feature-copy > .text-link { color: var(--band-ink); }
+
+@media (max-width: 900px) {
+  .home-page .home-lastlight .home-feature-story.is-text-pair { grid-template-columns: minmax(0, 1fr); }
+  .home-page .home-lastlight .home-showcase-details { order: 0; }
+  .home-page .home-lastlight .home-feature-copy { justify-self: start; }
+}
+/* Abschluss: vollflächiges, abgedunkeltes Bild mit großem Satz */
+.home-page .home-band.home-closing {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: clamp(560px, 100svh, 900px);
+  padding: clamp(64px, 8vw, 120px) var(--gutter);
+  scroll-margin-top: 96px;
+  --hero-ink: #edeceb;
+  color: var(--hero-ink);
+}
+
+.home-page .home-closing-media,
+.home-page .home-closing-shade { position: absolute; inset: 0; }
+
+.home-page .home-closing-media { z-index: -2; }
+
+.home-page .home-closing-shade {
+  z-index: -1;
+  background: linear-gradient(to top, rgba(17, 16, 15, 0.72), rgba(17, 16, 15, 0.5) 55%, rgba(17, 16, 15, 0.82));
+}
+
+.home-page .home-closing-layer .picture img { width: 100%; height: 100%; object-fit: cover !important; }
+
+.home-page .home-closing-copy {
+  width: min(100%, 1280px);
+  margin-inline: auto;
+  text-align: center;
+  text-shadow: 0 1px 18px rgba(17, 16, 15, 0.4);
+}
+
+.home-page .home-closing-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.home-page .home-closing .home-hero-link:focus-visible { outline: 2px solid var(--hero-ink); outline-offset: 4px; }
+
+/* Keine Naht: dunkle Folgeblöcke grenzen ohne Schleier aneinander */
+.home-page .home-band.home-closing::before,
+.home-page .home-band.home-closing::after { content: none; }
+
+@media (max-width: 760px) {
+  .home-page .home-band.home-closing { min-height: 0; }
+}
+[data-motion="off"] .home-page .home-closing-layer { transform: none; will-change: auto; }
+
+.home-page .home-band.is-light .home-feature-copy h2 { text-wrap: balance; }
+
+/* H2: the reading link follows the cover. Both links sit in one grid cell (no layout jump) and run
+   on the same 19 s cycle as .home-hero-slide.is-alt. The text hands over at the middle of the
+   photo's cross-fade (old fades out in the first half, new fades in in the second), so two titles
+   never overlap. visibility switches at that midpoint: only the visible link is clickable and
+   focusable. Hovering or focusing the links pauses links and photo together. */
+.home-page .home-hero-swap { display: inline-grid; justify-items: start; }
+
+.home-page .home-hero-swap-link { grid-area: 1 / 1; }
+
+.home-page .home-hero-swap-link.is-alt { visibility: hidden; opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .home-page .home-hero-swap-link.is-first {
+    animation: home-hero-link-first 19s ease-in-out infinite;
+  }
+  html:not([data-motion="off"]) .home-page .home-hero-swap-link.is-alt {
+    animation: home-hero-link-alt 19s ease-in-out infinite;
+  }
+  html:not([data-motion="off"]) .home-page .home-hero:has(.home-hero-swap:hover, .home-hero-swap:focus-within) :is(.home-hero-slide.is-alt, .home-hero-swap-link) {
+    animation-play-state: paused;
+  }
+}
+/* Without motion the first photograph stands, and so does its link. */
+[data-motion="off"] .home-page .home-hero-swap-link.is-alt { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page .home-hero-swap-link.is-alt { display: none; }
+}
+/* Letztes Licht on the home page: the subtitle a touch lighter than the ink tone (19.11.). */
+.home-page .home-lastlight .home-feature-subtitle { color: #6f6a63; }
+
+/* J2: Schlusskapitel (.home-closing): drei Schritte zentriert, in hellem Ton über dem Bild.
+   Keine Haarlinien. Die Überschrift ist nur für Screenreader (Klasse visually-hidden). */
+.home-page .home-closing .home-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 0;
+  margin-bottom: clamp(48px, 7vw, 104px);
+  text-align: center;
+}
+
+.home-page .home-closing .home-steps-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(36px, 6vw, 56px);
+  width: min(100%, 1040px);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.home-page .home-closing .home-step {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.home-page .home-closing .home-step > div {
+  display: block;
+}
+
+.home-page .home-closing .home-step-no {
+  display: block;
+  margin: 0 auto;
+  color: rgba(237, 236, 235, 0.72);
+  font: 400 40px / 0.9 var(--serif);
+  letter-spacing: -0.03em;
+}
+
+.home-page .home-closing .home-step h3 {
+  margin: 12px 0 6px;
+  color: var(--hero-ink);
+  font: 400 clamp(20px, 1.6vw, 24px) / 1.15 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 640px) {
+  .home-page .home-closing .home-steps-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: clamp(20px, 2.8vw, 44px);
+  }
+}
+@media (min-width: 900px) {
+  .home-page .home-closing .home-step-no { font-size: clamp(40px, 3.4vw, 52px); }
+  .home-page .home-closing .home-step h3 { margin: clamp(14px, 1.4vw, 20px) 0 6px; }
+}
+/* ==========================================================================
+   H2 „Vorher · Nachher“: am Desktop ein Bildschirm. Links Überschrift und die
+   Kamerarolle, rechts die gesetzte Doppelseite mit begrenzter Höhe. Einziger
+   Effekt ist das weiche Einblenden von „Nachher“ (Reveal, aus bei reduzierter
+   Bewegung). Tablet/Smartphone: untereinander.
+   ========================================================================== */
+.home-page .home-band.home-transform { padding-block: clamp(56px, 8vw, 96px) clamp(56px, 8vw, 88px); }
+
+.home-page .home-transform-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(28px, 7vw, 40px);
+}
+
+.home-page .home-transform-label {
+  display: block;
+  margin-bottom: 12px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--c-line);
+  color: var(--c-ink-soft);
+  font: 500 12px / 1.4 var(--sans, "Manrope", sans-serif);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 1024px) {
+  /* Vorher: dicht, gleichförmig, leicht entsättigt – eine Kamerarolle. */
+  /* Übergang: nur eine Haarlinie mit schlichtem Pfeil. */
+  /* Desktop: Kopf und Rolle links, Doppelseite rechts – alles auf einem Bildschirm. */
+  .home-page .home-band.home-transform { padding-block: clamp(40px, 7svh, 72px); }
+  .home-page .home-transform-inner {
+    grid-template-columns: minmax(0, 4fr) auto minmax(0, 8fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "head turn after"
+      "before turn after"
+      "cta turn after";
+    column-gap: clamp(24px, 2.6vw, 44px);
+    row-gap: 0;
+  }
+  .home-page .home-transform-head { grid-area: head; }
+}
+@media (max-width: 639px) {
+  /* Handy: „Vorher“ kompakt in einer Reihe, der Streifen ist die Hauptsache. */
+  .home-page .home-transform-inner { gap: 24px; }
+}
+/* „Vorher“ und „Nachher“ tragen eine Leiste mit Etikett und kursiver Notiz (Feinschliff in home-cinema.css). */
+.home-page .hs-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--c-line-strong, var(--c-line));
+}
+
+.home-page .hs-bar .home-transform-label { margin: 0; padding-bottom: 13px; border-bottom: 0; }
+
+/* 15.11. Erzählbogen: der Schlusssatz ist persönlicher – etwas kleiner, damit er ruhig in ein bis zwei Zeilen steht. */
+html body .home-page .home-closing-copy h2 {
+  max-width: 20ch;
+  font-size: clamp(36px, 5vw, 76px);
+  line-height: 1.04;
+}
+
+.home-page .home-band:is(.is-dark) :is(a, button):focus-visible {
+  outline-color: var(--c-linen);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.home-page .home-band:not(.is-dark) :is(a, button):focus-visible {
+  outline-color: var(--c-olive);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.home-page .home-hero :is(a, button):focus-visible {
+  outline-color: var(--hero-ink, var(--c-linen));
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Weiche Abdunklung oben, damit Logo und Navigation auf dem Foto lesbar bleiben. */
+.home-page .home-hero.has-image .home-hero-shade {
+  background:
+    linear-gradient(to top, rgba(24, 22, 20, 0.82) 0%, rgba(24, 22, 20, 0.6) 32%, rgba(24, 22, 20, 0) 68%),
+    linear-gradient(to bottom, rgba(14, 14, 13, 0.62) 0, rgba(14, 14, 13, 0.34) 150px, rgba(14, 14, 13, 0) 320px);
+}
+
+/* ==========================================================================
+   A) Vorher · Nachher – dunkel, schließt ohne Farbschnitt an das Titelbild an.
+   Oben die große Überschrift, darunter die Kamerarolle als schmaler Kontaktstreifen,
+   dann die fertige Geschichte groß; sie läuft rechts aus dem Bild.
+   ========================================================================== */
+html body .home-page .home-band.home-transform {
+  padding-block: clamp(64px, 10svh, 128px) clamp(56px, 8svh, 104px);
+  overflow-x: clip;
+  color: var(--c-linen);
+  background: var(--c-night);
+}
+
+html body .home-page .home-transform-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  grid-template-areas: "head" "before" "after" "cta";
+  gap: 0;
+}
+
+html body .home-page .home-transform-head { grid-area: head; }
+
+html body .home-page .home-transform-head .eyebrow { color: var(--c-mist); }
+
+html body .home-page .home-transform-head h2 {
+  max-width: 19ch;
+  margin: 16px 0 0;
+  color: var(--c-linen);
+  font-size: clamp(40px, 5.4vw, 84px);
+  line-height: 0.98;
+}
+
+@media (min-width: 900px) {
+  html body .home-page .home-transform-head {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    column-gap: clamp(24px, 4vw, 72px);
+    align-items: end;
+  }
+  html body .home-page .home-transform-head .eyebrow { grid-column: 1 / -1; }
+}
+/* Vorher: Kontaktstreifen über die ganze Breite, bewusst klein und gedämpft. */
+/* Nachher: die gesetzte Geschichte, groß. Helle Seiten von „Erstes Licht“ auf dunklem Grund. */
+html body .home-page .hs-bar { align-items: center; margin-bottom: 14px; border-bottom: 0; }
+
+html body .home-page .hs-bar .home-transform-label { padding: 0; color: var(--c-linen); border: 0; }
+
+/* ==========================================================================
+   13.11. nachmittags – „Vorher · Nachher“ passt auf einen Bildschirm (wie das Titelbild).
+   Kopf: Überschrift links, rechts Satz + Link. Darunter der Kontaktstreifen, dann füllt die
+   Geschichte den Rest der Höhe. „Vorher“ und „Nachher“ tragen dieselbe Zeile: Etikett + kursive Notiz.
+   ========================================================================== */
+html body .home-page .home-transform-side { display: grid; gap: 14px; justify-items: start; }
+
+html body .home-page .home-transform-head .home-transform-side p { margin: 18px 0 0; }
+
+html body .home-page .hs-bar .home-transform-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; color: var(--c-mist); }
+
+html body .home-page .hs-bar-note {
+  color: var(--c-fog);
+  font: italic 400 clamp(15px, 1.2vw, 17px) / 1.35 var(--serif);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+@media (min-width: 900px) {
+  html body .home-page .home-transform-head .home-transform-side { justify-self: end; margin-bottom: 0.4em; }
+  html body .home-page .home-transform-head .home-transform-side p { margin: 0; justify-self: start; }
+}
+@media (min-width: 1024px) and (min-height: 660px) {
+  html body .home-page .home-band.home-transform {
+    box-sizing: border-box;
+    height: 100svh;
+    min-height: 0;
+    /* 64px: die schmale Leiste liegt beim Scrollen über dem oberen Rand. */
+    padding-block: calc(64px + clamp(16px, 3svh, 40px)) clamp(18px, 3.2svh, 40px);
+  }
+  html body .home-page .home-transform-inner {
+    height: 100%;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: "head" "before" "after";
+  }
+  html body .home-page .home-transform-head h2 {
+    margin-top: 12px;
+    font-size: clamp(34px, min(4.6vw, 8svh), 76px);
+  }
+  html body .home-page .hs-bar { flex: none; margin-bottom: clamp(6px, 1.2svh, 14px); }
+}
+@media (max-width: 639px) {
+  html body .home-page .hs-bar .home-transform-label { flex: 1 1 auto; min-width: 0; }
+}
+/* „Vorher · Nachher“: unter der Geschichte bleibt es noch ein Stück dunkel. */
+html body .home-page .home-band.home-transform { --transform-tail: clamp(44px, 9svh, 104px); padding-bottom: calc(clamp(56px, 8svh, 104px) + var(--transform-tail)); }
+
+@media (min-width: 1024px) and (min-height: 660px) {
+  html body .home-page .home-band.home-transform {
+    height: calc(100svh + var(--transform-tail));
+    padding-bottom: calc(clamp(18px, 3.2svh, 40px) + var(--transform-tail));
+  }
+}
+/* ==========================================================================
+   15.11.2026 – „Vorher · Nachher“ als Leuchttisch. Dreißig Abzüge liegen leicht ungeordnet auf
+   dunklem Tisch; erst der Klick auf „Zur Geschichte setzen“ setzt sie in die Doppelseite in
+   Erstes Licht (FLIP in HomeTransformation.tsx, 900 ms, je 20 ms versetzt). Danach blättert man
+   wie bisher. Ohne Bewegung nur Überblendung. Handy: zwölf Abzüge. Ersetzt die Kamerarolle.
+   ========================================================================== */
+html body .home-page .home-transform-inner {
+  --ht-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  grid-template-rows: auto auto;
+  grid-template-areas: "head" "stage";
+}
+
+html body .home-page .home-transform-head h2.ht-title {
+  max-width: none;
+  font-size: clamp(34px, 8.6vw, 44px);
+  line-height: 1.02;
+}
+
+html body .home-page .ht-swap { display: grid; }
+
+html body .home-page .ht-line { display: block; }
+
+html body .home-page .ht-title em.ht-line { color: var(--c-fog); font-style: italic; }
+
+html body .home-page .ht-actions { margin-top: 22px; }
+
+html body .home-page .ht-action { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; }
+
+html body .home-page .ht-button.is-solid { color: var(--c-ink); background: var(--c-linen); border-color: var(--c-linen); }
+
+@media (hover: hover) and (pointer: fine) {
+  html body .home-page .ht-button:hover { color: var(--c-ink); background: var(--c-linen); border-color: var(--c-linen); }
+  html body .home-page .ht-button.is-solid:hover { background: var(--c-chalk); border-color: var(--c-chalk); }
+  html body .home-page .ht-again:hover { color: var(--c-linen); }
+}
+html body .home-page .ht-button:focus-visible,
+html body .home-page .ht-again:focus-visible { outline: 2px solid var(--c-linen); outline-offset: 4px; }
+
+html body .home-page .ht-layer { grid-area: 1 / 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+
+html body .home-page .ht-bar { flex: none; min-height: 44px; }
+
+html body .home-page .ht-table {
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: clamp(14px, 3svh, 32px) 0;
+  background: radial-gradient(ellipse 64% 60% at 50% 50%, color-mix(in srgb, var(--c-linen) 7%, transparent), transparent 74%);
+}
+
+html body .home-page .ht-sheet {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html body .home-page .ht-print img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (min-width: 640px) {
+  html body .home-page .ht-sheet { gap: clamp(14px, 1.6vw, 26px); }
+}
+html body .home-page .ht-stage[data-phase="after"] .ht-after,
+html body .home-page .ht-stage[data-preview="on"] .ht-after {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1100ms var(--ht-ease), visibility 0s linear 0s;
+}
+
+html body .home-page .ht-stage[data-phase="flying"] .ht-before { z-index: 2; pointer-events: none; }
+
+html body .home-page .ht-stage[data-phase="flying"] .ht-before .ht-bar { opacity: 0; }
+
+html body .home-page .ht-stage[data-phase="after"] .ht-before {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 420ms var(--ht-ease), visibility 0s linear 420ms;
+}
+
+html body .home-page .ht-stage[data-phase="after"] .ht-print { opacity: 0; scale: 0.94; }
+
+@media (min-width: 900px) {
+  html body .home-page .home-transform-head h2.ht-title { font-size: clamp(36px, min(3.3vw, 5.6svh), 58px); }
+  html body .home-page .home-transform-head .ht-actions { margin: 0 0 0.3em; }
+  html body .home-page .ht-action { justify-content: flex-end; }
+}
+@media (min-width: 1024px) and (min-height: 660px) {
+  /* Ein Bildschirm (Erics Vorgabe): der Tisch füllt die restliche Höhe, der Bogen richtet sich nach ihr. */
+  html body .home-page .home-transform-inner { grid-template-rows: auto minmax(0, 1fr); }
+  html body .home-page .ht-table { container-type: size; padding: 0; }
+  html body .home-page .ht-sheet { width: min(100%, 88cqh * var(--cols, 4) / var(--rows, 2) * 3 / 2); }
+  html body .home-page .ht-preview { flex: 1 1 auto; height: auto; min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .home-page .ht-stage:not([data-phase="before"]) .ht-print { scale: none; }
+  html body .home-page .ht-swap > *,
+  html body .home-page .ht-before,
+  html body .home-page .ht-stage:not([data-phase="before"]) .ht-after {
+    transition: opacity 420ms linear, visibility 0s linear 0s !important;
+  }
+  html body .home-page .ht-swap > [data-on="false"],
+  html body .home-page .ht-stage[data-phase="after"] .ht-before,
+  html body .home-page .ht-after {
+    transition: opacity 420ms linear, visibility 0s linear 420ms !important;
+  }
+  html body .home-page .ht-print { transition: opacity 420ms linear !important; }
+}
+html[data-motion="off"] body .home-page .ht-stage:not([data-phase="before"]) .ht-print { scale: none; }
+
+html[data-motion="off"] body .home-page .ht-swap > *,
+html[data-motion="off"] body .home-page .ht-before,
+html[data-motion="off"] body .home-page .ht-stage:not([data-phase="before"]) .ht-after {
+  transition: opacity 420ms linear, visibility 0s linear 0s !important;
+}
+
+html[data-motion="off"] body .home-page .ht-swap > [data-on="false"],
+html[data-motion="off"] body .home-page .ht-stage[data-phase="after"] .ht-before,
+html[data-motion="off"] body .home-page .ht-after {
+  transition: opacity 420ms linear, visibility 0s linear 420ms !important;
+}
+
+html[data-motion="off"] body .home-page .ht-print { transition: opacity 420ms linear !important; }
+
+@media (max-width: 639px) {
+  /* Handy: Kopf, Knopf und Tisch rücken näher zusammen. */
+  html body .home-page .ht-actions { margin-top: 18px; }
+  html body .home-page .ht-action { row-gap: 0; }
+  html body .home-page .ht-table { padding-block: 8px; }
+}
+/* ==========================================================================
+   19.11.2026 – Nachher = die echte Reise. Die Seite von /inspiration/quiet-atlas (JournalCanvas) steht in einem
+   Iframe fester virtueller Breite (1280 px, Handy 390 px), per scale() auf den freien Platz verkleinert; ein
+   Bildschirm hoch, gleitet langsam nach unten (HomeTransformation.tsx, JourneyPreview). Nichts darin ist bedienbar.
+   ========================================================================== */
+html body .home-page .ht-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+
+@media (hover: hover) and (pointer: fine) {
+  html body .home-page .ht-more:hover { color: var(--c-linen); }
+}
+html body .home-page .ht-more:focus-visible { outline: 2px solid var(--c-linen); outline-offset: 4px; }
+
+@media (max-width: 1023px), (max-height: 659px) {
+  html body .home-page .ht-preview { height: clamp(320px, 56svh, 560px); }
+}
+html body .home-page .ht-stage[data-phase="after"] .ht-preview,
+html body .home-page .ht-stage[data-preview="on"] .ht-preview { scale: 1; }
+
+html body .home-page .ht-preview-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  max-width: none;
+  border: 0;
+  transform-origin: 0 0;
+  background: var(--paper, var(--c-linen));
+}
+
+@media (max-width: 639px) {
+  html body .home-page .ht-preview { height: clamp(280px, 41svh, 400px); }
+  html body .home-page .ht-bar { flex-wrap: wrap; align-items: center; gap: 0 16px; }
+}
+@keyframes breathe {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes home-hero-alt {
+  0%, 36.84% { opacity: 0; }
+  50%, 86.84% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes home-hero-rise {
+  from { opacity: 0; transform: translate3d(0, 24px, 0); }
+}
+
+/* 36.84 % = 7 s, 50 % = 9.5 s, 86.84 % = 16.5 s: the photo's cross-fade windows. */
+@keyframes home-hero-link-first {
+  0%, 36.84% { opacity: 0.86; visibility: visible; }
+  43.41% { opacity: 0; visibility: visible; }
+  43.42%, 93.41% { opacity: 0; visibility: hidden; }
+  93.42% { opacity: 0; visibility: visible; }
+  100% { opacity: 0.86; visibility: visible; }
+}
+
+@keyframes home-hero-link-alt {
+  0%, 43.41% { opacity: 0; visibility: hidden; }
+  43.42% { opacity: 0; visibility: visible; }
+  50%, 86.84% { opacity: 0.86; visibility: visible; }
+  93.41% { opacity: 0; visibility: visible; }
+  93.42%, 100% { opacity: 0; visibility: hidden; }
+}
+
+/* W05 public landing and archive composition */
+.home-feature-story {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: center;
+  gap: var(--ui-section-gap);
+}
+
+.home-feature-copy {
+  min-width: 0;
+  max-width: 480px;
+  padding-block: 24px;
+}
+
+.home-feature-subtitle {
+  color: var(--olive);
+  font-family: var(--serif);
+  font-size: clamp(24px, 2.2vw, 32px);
+  font-style: italic;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.home-feature-description {
+  max-width: 42ch;
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.home-feature-loading {
+  width: 58.333%;
+  aspect-ratio: 4 / 3;
+  background: var(--c-stone-deep);
+  animation: breathe 1.5s infinite alternate;
+}
+
+.home-feature-error {
+  width: 100%;
+}
+
+.home-feature-empty {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  align-items: center;
+  gap: var(--ui-section-gap);
+  min-height: 230px;
+  padding: 32px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+@media (max-width: 760px) {
+  .home-feature-story,
+  .home-feature-empty {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .home-feature-copy {
+    padding-block: 0 12px;
+  }
+  .home-feature-description {
+    font-size: 15px;
+  }
+  .home-feature-loading {
+    width: 100%;
+  }
+  .home-feature-empty {
+    min-height: auto;
+    padding-block: 28px;
+  }
+}
+/* D02: compact the opening composition and keep its lead photo in view. */
+.home-feature-loading {
+  aspect-ratio: 3 / 2;
+}
+
+.home-feature-subtitle {
+  font-size: clamp(24px, 2.2vw, 28px);
+  line-height: 1.25;
+}
+
+.home-feature-description {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.home-feature-story {
+  gap: 32px;
+}
+
+@media (min-width: 761px) and (max-width: 1023px) {
+  .home-feature-story,
+  .home-feature-empty {
+    gap: 32px;
+  }
+}
+@media (max-width: 760px) {
+  .home-feature-description {
+    font-size: 16px;
+  }
+  .home-feature-loading {
+    aspect-ratio: 3 / 2;
+  }
+}
+.home-showcase .home-feature-description {
+  color: var(--ink);
+}
+
+.home-showcase-note {
+  display: block;
+  margin-top: 0.6em;
+  color: var(--olive);
+  font-size: 0.875em;
+}
+
+.home-showcase-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 2vw, 20px);
+  max-width: 400px;
+  margin-top: 24px;
+}
+
+.home-showcase .home-feature-copy :is(p > .reveal, .home-showcase-details > .picture) {
+  opacity: max(.72, var(--scroll-opacity, 1));
+}
+
+/* Im Vorschaufenster steht alles still: Einblenden und Parallax aus, nichts rutscht. */
+.home-preview-document,
+.home-preview-document * {
+  --scroll-opacity: 1 !important;
+  --scroll-x: 0px !important;
+  --scroll-y: 0px !important;
+  --scroll-scale: 1 !important;
+  --parallax-y: 0px !important;
+}
+
+.home-preview-document::-webkit-scrollbar { display: none; }
+
+html.is-home-frame { scrollbar-width: none; }
+
+html body .story-experience.is-home-preview .chapter-bar,
+html body .story-experience.is-home-preview .chapter-bar.is-docked { top: 0 !important; }

@@ -1,0 +1,927 @@
+/* Archiv
+
+   Archiv: Magazin mit Titelband und Reisen, Sortierung.
+   Geladen auf allen Seiten (Hauptpaket, Reihenfolge in src/main.tsx).
+*/
+
+.entry-number {
+  position: absolute;
+  left: 20px;
+  top: 78px;
+  z-index: 1;
+  color: white;
+  font-size: var(--fs-xs);
+}
+
+@media (max-width: 760px) {
+  .entry-number {
+    top: 50px;
+    left: 18px;
+  }
+  .entry-number {
+    font-size: 12px;
+  }
+}
+.entry-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 48px;
+  font-size: var(--fs-xs);
+  padding-right: 30px;
+}
+
+@media (max-width: 760px) {
+  .entry-foot {
+    margin-top: 25px;
+    padding-right: 4px;
+    font-size: var(--fs-xs);
+  }
+  .entry-foot {
+    font-size: 12px;
+  }
+}
+.index .entry-number {
+  position: static;
+  color: var(--muted);
+}
+
+.index .entry-foot {
+  grid-column: 2;
+  grid-row: 1/3;
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .index .entry-foot {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .index .entry-foot svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+.index .archive-entry-copy > .eyebrow {
+  grid-row: 1;
+}
+
+.index .archive-entry-copy h2 {
+  font-size: 35px;
+  grid-row: 2;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.index .archive-entry-copy > p {
+  display: none;
+}
+
+@media (max-width: 1099.98px) {
+  .index .archive-entry-copy h2 {
+    font-size: clamp(28px, 4vw, 32px);
+  }
+}
+@media (max-width: 760px) {
+  .index .archive-entry-copy > .eyebrow {
+    font-size: 12px;
+  }
+  .index .archive-entry-copy h2 {
+    font-size: 27px;
+    margin: 8px 0;
+    overflow-wrap: break-word;
+  }
+}
+.empty-state {
+  padding: 85px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 25px;
+}
+
+.empty-state h2 {
+  font-size: 43px;
+}
+
+.empty-state p {
+  font-family: var(--serif);
+  font-size: 27px;
+  color: var(--olive);
+}
+
+.loading-text {
+  font-size: 12px;
+  padding: 40px 0;
+  color: var(--muted);
+}
+
+.am-grid .am-item + .am-item { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+
+.am-grid .am-cover { position: absolute; inset: 0; z-index: 0; }
+
+.am-grid .am-cover .picture,
+.am-grid .am-cover .picture img { display: block; width: 100%; height: 100%; }
+
+.am-grid .am-cover .picture img { object-fit: cover; object-position: 50% 50%; transform: scale(1); transform-origin: 50% 50%; }
+
+.am-grid .am-cover.has-cover-focus .picture img { object-position: var(--cover-pos-desktop, 50% 50%) !important; }
+
+@media (max-width: 1099.98px) {
+  .am-grid .am-cover.has-cover-focus .picture img { object-position: var(--cover-pos-tablet, 50% 50%) !important; }
+}
+@media (max-width: 760px) {
+  .am-grid .am-cover.has-cover-focus .picture img { object-position: var(--cover-pos-mobile, 50% 50%) !important; }
+}
+.am-grid .am-kicker span { display: block; }
+
+.am-grid .am-card.is-bare { background: linear-gradient(120deg, #191816, #100f0d); }
+
+@media (hover: hover) and (pointer: fine) {
+  html:not([data-motion="off"]) .am-grid .am-cover .picture img { transition: transform 1400ms cubic-bezier(0.2, 0.6, 0.2, 1); }
+  html:not([data-motion="off"]) .am-grid .am-shade { transition: opacity 1400ms ease; }
+  html:not([data-motion="off"]) .am-grid .am-card:hover .am-cover .picture img,
+  html:not([data-motion="off"]) .am-grid .am-card:focus-visible .am-cover .picture img { transform: scale(1.04); --active-hover: 1.04; }
+  html:not([data-motion="off"]) .am-grid .am-card:hover .am-shade { opacity: 0.88; }
+  html:not([data-motion="off"]) .am-grid .am-card:hover .am-open-line,
+  html:not([data-motion="off"]) .am-grid .am-card:focus-visible .am-open-line { width: 76px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .am-grid .am-cover .picture img, .am-grid .am-shade, .am-grid .am-open-line { transition: none !important; }
+}
+[data-motion="off"] .am-grid .am-cover .picture img,
+[data-motion="off"] .am-grid .am-shade,
+[data-motion="off"] .am-grid .am-open-line { transition: none !important; }
+
+.am-grid .am-when-no { font-variant-numeric: tabular-nums; }
+
+.am-grid .am-when-no:not(:last-child)::after {
+  content: "";
+  display: inline-block;
+  width: 22px;
+  height: 1px;
+  margin-left: 12px;
+  vertical-align: middle;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+/* Masthead no longer reserves a full screen: the grid follows directly. */
+html body main.archive-page .archive-overview { height: auto; min-height: 0; overflow: visible; margin-bottom: 0; padding-bottom: 0; }
+
+/* Quiet two-state order toggle in the archive toolbar. */
+html body .archive-page .sort-toggle {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: none; border: 0; padding: 6px 4px; cursor: pointer;
+  font: 500 var(--page-ui-size, 15px) / 1.2 var(--sans);
+  letter-spacing: 0; color: inherit; white-space: nowrap;
+}
+
+html body .archive-page .sort-toggle svg { transition: transform var(--dur-quick, 160ms) ease; }
+
+html body .archive-page .sort-toggle svg.is-flipped { transform: scaleY(-1); }
+
+@media (hover: hover) and (pointer: fine) {
+  html body .archive-page .sort-toggle:hover { opacity: 0.7; }
+}
+html body .archive-page .sort-toggle:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+
+@media (max-width: 760px) {
+  html body .archive-page .sort-toggle { font-size: 14px; }
+}
+.archive-page {
+  padding-top: 78px;
+}
+
+@media (max-width: 760px) {
+  .archive-page {
+    padding-top: 50px;
+  }
+}
+/* Archive masthead: identical build to the Editions page (kicker, one-line title, one lead line). */
+html body main.archive-page { padding-top: clamp(16px, 1.6vw, 24px); }
+
+html body .archive-page .archive-masthead { display: block; padding: 0; border: 0; }
+
+html body .archive-page .archive-masthead h1 { margin: 10px 0 8px; }
+
+html body .archive-page .archive-masthead .am-lead {
+  position: static;
+  margin: 0 0 clamp(12px, 1.4vw, 20px);
+  max-width: none;
+  font: 400 clamp(14px, 1.2vw, 17px) / 1.5 var(--sans);
+  color: var(--c-ink-soft, var(--muted));
+}
+
+/* One control line: view switch left, count + sort right. */
+html body .archive-page .archive-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding: 8px 0;
+  border-top: 1px solid var(--c-line, var(--line));
+  border-bottom: 1px solid var(--c-line, var(--line));
+}
+
+html body .archive-page .am-meta { display: flex; align-items: center; gap: clamp(12px, 1.6vw, 24px); }
+
+html body .archive-page .am-count {
+  font: 500 var(--fs-xs) / 1 var(--sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+  white-space: nowrap;
+}
+
+html body .archive-page .am-count strong { font: italic 400 20px / 1 var(--serif); letter-spacing: 0; color: var(--c-moss); margin-right: 4px; }
+
+@media (max-width: 760px) {
+  html body .archive-page .am-count { display: none; }
+}
+/* Journey pages: each is exactly one screen below the compact header.
+   Page height  --mag-h = 100svh - 64px  (64px = compact header; the header is fixed and shrinks to 64px on scroll).
+   The spread inside is centred with --mag-pad above and below. */
+/* Spread = page minus padding, capped so the cover keeps magazine proportions (centred in the page). */
+/* Overview: the first "page", same height as a journey page. */
+html body .archive-page .archive-overview {
+  box-sizing: border-box;
+  /* Always seen at scroll 0 with the tall header: fixed height, deliberately not tied to --header-visible. */
+  height: calc(100vh - 164px);
+  height: calc(100svh - 164px);
+  min-height: 420px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.4svh, 28px);
+  padding-bottom: clamp(16px, 3svh, 36px);
+  border-bottom: 1px solid var(--c-line, var(--line));
+  /* Buffer: when page 1 is snapped below the 64px header, no sheet content is left above it. */
+  margin-bottom: 72px;
+  --mag-h: max(480px, calc(100vh - 64px));
+  --mag-h: max(480px, calc(100svh - 64px));
+}
+
+html body .archive-page .archive-overview-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px clamp(24px, 4vw, 64px);
+}
+
+html body .archive-page .archive-stats { display: flex; gap: clamp(20px, 3vw, 48px); margin: 0 0 8px; }
+
+html body .archive-page .archive-stats div { display: flex; flex-direction: column-reverse; gap: 2px; }
+
+html body .archive-page .archive-stats dt {
+  font: 500 var(--fs-xs) / 1.4 var(--sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+html body .archive-page .archive-stats dd {
+  margin: 0;
+  font: italic 400 clamp(32px, 3.2vw, 48px) / 1 var(--serif);
+  color: var(--c-moss);
+}
+
+html body .archive-page .archive-overview .am-count { display: none; }
+
+/* Few journeys: bigger tiles, bounded width, not lost in a five-column grid. */
+html body .archive-page .sheet-frame {
+  display: block;
+  flex: 1 1 0;
+  min-height: 60px;
+  overflow: hidden;
+  background: var(--c-stone-deep, var(--c-stone));
+}
+
+html body .archive-page .sheet-frame .picture { width: 100%; height: 100%; aspect-ratio: auto !important; }
+
+html body .archive-page .sheet-frame .picture img { width: 100%; height: 100%; object-fit: cover !important; transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+html body .archive-page .sheet-frame .picture-status { display: none; }
+
+@media (max-width: 760px) {
+  html body .archive-page .archive-overview { margin-bottom: 0; height: auto; min-height: 0; overflow: visible; padding-bottom: 28px; }
+  html body .archive-page .archive-overview-top { grid-template-columns: 1fr; }
+  html body .archive-page .sheet-frame { flex: none; aspect-ratio: 4 / 3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .archive-page .sheet-frame .picture img { transition: none; }
+}
+/* Remainder of the former masthead polish layer. All header rules now live in header.css;
+   this archive rule belongs to the archive domain (prompt 14c). */
+.archive-page, .archive-heading { border-top: 0; box-shadow: none; }
+
+/* SPLIT-STAGE (Test) — end */
+/* ── Archive, cinematic: the whole page is one dark film; masthead = opening title card ── */
+html body main.archive-page {
+  --am-bg: #0c0b0a;
+  --am-ink: var(--c-linen);
+  --am-ink-soft: color-mix(in srgb, var(--c-linen) 78%, transparent);
+  --am-hair: rgba(255, 255, 255, 0.16);
+  background: var(--am-bg);
+  color: var(--am-ink);
+  box-shadow: 0 0 0 100vmax var(--am-bg);
+  clip-path: inset(0 -100vmax);
+  padding-top: clamp(56px, 7vw, 110px);
+}
+
+html body .archive-page .archive-masthead .eyebrow,
+html body .archive-page .archive-heading > .eyebrow { color: var(--am-ink-soft); letter-spacing: 0.28em; }
+
+html body .archive-page .archive-masthead h1 { color: var(--c-linen); font-size: clamp(44px, 7.2vw, 108px); line-height: 0.98; margin: 18px 0 16px; }
+
+html body .archive-page .archive-masthead h1 em { color: color-mix(in srgb, var(--c-linen) 62%, transparent); }
+
+html body .archive-page .archive-masthead .am-lead { color: var(--am-ink-soft); }
+
+html body .archive-page .archive-stats dt { color: var(--am-ink-soft); }
+
+html body .archive-page .archive-stats dd { color: var(--c-linen); }
+
+html body .archive-page .archive-toolbar {
+  border-top-color: var(--am-hair);
+  border-bottom: 0;
+  margin-top: clamp(28px, 4vw, 56px);
+  margin-bottom: 0;
+  padding: 14px 0;
+}
+
+html body .archive-page .sort-toggle:focus-visible { outline: 2px solid var(--am-ink); outline-offset: 3px; }
+
+html body .archive-page .sort-toggle { color: var(--am-ink); }
+
+html body .archive-page .sort-toggle .sort-toggle-label { color: var(--am-ink-soft); }
+
+html body .archive-page .am-count { color: var(--am-ink-soft); }
+
+html body .archive-page .am-count strong { color: var(--am-ink); }
+
+html body .archive-page .am-grid { margin-top: 0; border-top: 1px solid var(--am-hair); }
+
+/* Band flows straight into the dark footer. */
+html body main.archive-page + .site-footer { border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: clamp(40px, 5vw, 72px); }
+
+/* Index view on dark */
+html body .archive-page .archive-entries.index .archive-entry { color: var(--am-ink); border-color: var(--am-hair); border-bottom-color: var(--am-hair); }
+
+html body .archive-page .archive-entries.index .archive-entry .eyebrow,
+html body .archive-page .archive-entries.index .entry-foot > span,
+html body .archive-page .archive-entries.index .entry-number { color: var(--am-ink-soft); }
+
+html body .archive-page .archive-entries.index .archive-entry-copy h2 { color: var(--c-linen); }
+
+html body .archive-page .archive-entries.index .archive-entry:focus-visible { outline: 2px solid var(--am-ink); outline-offset: 2px; }
+
+html body .archive-page .archive-entries { padding-bottom: clamp(48px, 6vw, 96px); }
+
+html body .archive-page .empty-state, html body .archive-page .loading-text { color: var(--am-ink-soft); }
+
+@media (max-width: 760px) {
+  html body .archive-page .archive-toolbar { flex-wrap: wrap; row-gap: 4px; }
+  html body .archive-page .sort-toggle .sort-toggle-label { display: none; }
+}
+/* ---------- 3) Archiv: oberste Reise der Sortierung = Titelbild ----------
+   Rein über :first-child – beim Umsortieren wechselt das Titelbild von selbst.
+   Die Index-Ansicht hat kein .archive-overview und behält die dunkle Kopfzeile. */
+html body main.archive-page:has(> .archive-overview) {
+  position: relative;
+  padding-top: 0;
+  --arch-head: 164px;
+  --arch-hero: max(560px, 100svh);
+  /* Die Leiste sitzt über dem schwebenden „Bewegung“-Knopf (unten rechts), nicht dahinter. */
+  --arch-bar: clamp(72px, 9svh, 88px);
+  --arch-foot: clamp(84px, 10svh, 108px);
+}
+
+@media (max-width: 699px) {
+  html body main.archive-page:has(> .archive-overview) { --arch-head: 136px; }
+}
+/* Einstieg liegt als ruhige Titelkarte über dem Bild: oben Rubrik + kleine Zeile, unten die Leiste. */
+html body main.archive-page:has(> .archive-overview) > .archive-overview {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+  height: var(--arch-hero);
+  min-height: 0;
+  margin: 0;
+  padding: calc(var(--arch-head) + clamp(4px, 1.2svh, 16px)) 0 var(--arch-bar);
+  border: 0;
+  gap: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: visible;
+  pointer-events: none;
+}
+
+html body main.archive-page:has(> .archive-overview) .archive-overview-top { display: block; }
+
+html body main.archive-page:has(> .archive-overview) .archive-stats,
+html body main.archive-page:has(> .archive-overview) .archive-masthead .am-lead { display: none; }
+
+html body main.archive-page:has(> .archive-overview) .archive-masthead h1 {
+  margin: 8px 0 0;
+  font-size: clamp(24px, 2.3vw, 34px);
+  line-height: 1.12;
+  text-shadow: 0 1px 18px rgba(12, 11, 10, 0.4);
+}
+
+html body main.archive-page:has(> .archive-overview) .archive-toolbar {
+  margin-top: auto;
+  padding: 12px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.26);
+  pointer-events: auto;
+}
+
+/* Das Titelband: erster Bildschirm, Reisetitel unten links wie auf der Startseite. */
+html body main.archive-page:has(> .archive-overview) .am-grid { border-top: 0; }
+
+html body main.archive-page:has(> .archive-overview) .am-item:first-child .am-card {
+  height: var(--arch-hero);
+  min-height: 0;
+}
+
+html body main.archive-page:has(> .archive-overview) .am-item:first-child .am-shade {
+  background:
+    linear-gradient(to bottom, rgba(12, 11, 10, 0.66) 0, rgba(12, 11, 10, 0.34) 170px, rgba(12, 11, 10, 0) 340px),
+    linear-gradient(to top, rgba(12, 11, 10, 0.86) 0%, rgba(12, 11, 10, 0.5) 30%, rgba(12, 11, 10, 0) 62%),
+    linear-gradient(90deg, rgba(12, 11, 10, 0.5) 0%, rgba(12, 11, 10, 0.24) 32%, rgba(12, 11, 10, 0) 62%),
+    rgba(12, 11, 10, 0.1);
+}
+
+html body main.archive-page:has(> .archive-overview) .am-item:first-child .am-copy {
+  justify-content: flex-end;
+  padding-bottom: var(--arch-foot);
+}
+
+html body main.archive-page:has(> .archive-overview) .am-item:first-child .am-title {
+  max-width: 16ch;
+  font-size: clamp(40px, 6vw, 88px);
+}
+
+html body main.archive-page:has(> .archive-overview) .am-item:first-child .am-kicker {
+  bottom: var(--arch-foot);
+}
+
+/* Leiste ohne Magazin/Index: Anzahl links, Sortierung rechts. */
+html body main.archive-page:has(> .archive-overview) .archive-toolbar .am-meta { width: 100%; justify-content: space-between; }
+
+html body main.archive-page:has(> .archive-overview) .archive-overview .am-count { display: inline; }
+
+/* 13.11. nachmittags: Anzahl und Sortierung stehen oben rechts neben dem Einstieg; unten bleibt das Bild frei. */
+html body main.archive-page:has(> .archive-overview) > .archive-overview {
+  height: auto;
+  padding-bottom: 0;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+html body main.archive-page:has(> .archive-overview) .archive-toolbar {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+html body main.archive-page:has(> .archive-overview) .archive-toolbar .am-meta {
+  width: auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+html body main.archive-page:has(> .archive-overview) .archive-overview .am-count { text-shadow: 0 1px 18px rgba(12, 11, 10, 0.4); }
+
+@media (max-width: 699px) {
+  html body main.archive-page:has(> .archive-overview) > .archive-overview { flex-direction: column; gap: 6px; }
+  html body main.archive-page:has(> .archive-overview) .archive-toolbar { align-self: stretch; }
+  html body main.archive-page:has(> .archive-overview) .archive-toolbar .am-meta { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; }
+}
+@media (hover: hover) and (pointer: fine) {
+  /* Archiv: beim Überfahren hellt das Band deutlich auf (vorher kaum sichtbar). */
+  html:not([data-motion="off"]) .archive-page .am-grid .am-card:hover .am-shade { opacity: 0.5; }
+  html:not([data-motion="off"]) .archive-page .am-grid .am-item:first-child .am-card:hover .am-shade { opacity: 0.72; }
+}
+html:not([data-motion="off"]) .archive-page .am-grid .am-card:focus-visible .am-shade { opacity: 0.5; }
+
+.archive-heading {
+  position: relative;
+}
+
+.archive-heading h1 {
+  font-size: clamp(80px, 9vw, 145px);
+  margin: 28px 0 38px;
+}
+
+.archive-heading h1 em {
+  color: var(--olive);
+}
+
+@media (max-width: 760px) {
+  .archive-heading h1 {
+    font-size: clamp(42px, 15vw, 60px);
+    margin: 25px 0;
+    overflow-wrap: anywhere;
+  }
+}
+.archive-entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 8vw;
+  align-items: center;
+  padding: 58px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .archive-entry:hover .picture img {
+    transform: scale(1.035);
+  }
+}
+.archive-entry-copy h2 {
+  font-size: clamp(40px, 4vw, 75px);
+  margin: 25px 0 15px;
+}
+
+@media (max-width: 760px) {
+  .archive-entry {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 32px 0;
+  }
+  .archive-entry-copy h2 {
+    font-size: 48px;
+    margin: 15px 0 12px;
+  }
+}
+.archive-entry .picture img {
+  transition: transform var(--dur-image) var(--ease-image);
+}
+
+.archive-entry.has-cover-focus .picture img {
+  object-position: var(--cover-pos-desktop, 50% 50%) !important;
+}
+
+@media (max-width: 1099.98px) {
+  .archive-entry.has-cover-focus .picture img {
+    object-position: var(--cover-pos-tablet, 50% 50%) !important;
+  }
+}
+@media (max-width: 760px) {
+  .archive-entry.has-cover-focus .picture img {
+    object-position: var(--cover-pos-mobile, 50% 50%) !important;
+  }
+}
+.archive-entry .picture img {
+  transition: transform var(--dur-slow) var(--ease-image);
+}
+
+@media (hover: none), (pointer: coarse) {
+  @media (hover: hover) and (pointer: fine) {
+    .archive-entry:hover .picture img {
+      transform: none;
+    }
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  html body .archive-entry:hover .picture img {
+    transform: none !important;
+  }
+}
+.archive-entries.index .picture {
+  height: 90px;
+}
+
+@media (max-width: 1099.98px) {
+  .archive-entries.index .archive-entry {
+    grid-template-columns: 32px 90px minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+@media (max-width: 760px) {
+  .archive-entries.index .archive-entry {
+    padding: 23px 0;
+  }
+  .archive-entries.index .picture {
+    width: 100%;
+    height: 80px;
+    min-width: 0;
+  }
+}
+.archive-entries.editorial .archive-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
+  align-content: start;
+  padding: 0 0 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.archive-entries.editorial .entry-number {
+  top: 20px;
+  left: 20px;
+  font-size: 12px;
+  text-shadow: 0 1px 12px color-mix(in srgb, var(--c-night-deep) 55%, transparent);
+}
+
+.archive-entries.editorial .archive-entry > .picture {
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+  background: var(--c-stone-deep);
+}
+
+.archive-entries.editorial .archive-entry-copy {
+  min-width: 0;
+  padding-inline: 0;
+}
+
+.archive-entries.editorial .archive-entry-copy > .eyebrow {
+  color: var(--olive);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+}
+
+.archive-entries.editorial .archive-entry-copy h2 {
+  margin: 16px 0 8px;
+  font-size: clamp(28px, 3.4vw, 52px);
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+.archive-entries.editorial .archive-entry-copy > p {
+  max-width: 32ch;
+  font-size: 22px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.archive-entries.editorial .entry-foot {
+  margin-top: 24px;
+  padding-right: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.archive-entries.editorial .entry-foot svg {
+  flex: 0 0 auto;
+}
+
+.archive-entries.index .archive-entry {
+  min-width: 0;
+  padding: 28px 0;
+  padding-right: 86px;
+  grid-template-columns: 40px 110px minmax(0, 1fr) minmax(120px, 160px) 24px;
+  gap: clamp(16px, 2.2vw, 30px);
+  align-items: center;
+}
+
+.archive-entries.index .entry-number {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  text-align: center;
+}
+
+.archive-entries.index .archive-entry > .picture {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 100%;
+  height: 76px;
+  min-width: 0;
+  aspect-ratio: 3 / 2;
+}
+
+.archive-entries.index .archive-entry-copy {
+  display: contents;
+}
+
+.archive-entries.index .archive-entry-copy > .eyebrow {
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.archive-entries.index .archive-entry-copy h2 {
+  grid-column: 3;
+  grid-row: 2;
+  min-width: 0;
+  margin: 3px 0 0;
+  font-size: clamp(22px, 2.4vw, 32px);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.archive-entries.index .archive-entry-copy > p {
+  display: none;
+}
+
+.archive-entries.index .entry-foot {
+  display: contents;
+}
+
+.archive-entries.index .entry-foot > span {
+  grid-column: 4;
+  grid-row: 1 / span 2;
+  min-width: 0;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.archive-entries.index .entry-foot > svg {
+  grid-column: 5;
+  grid-row: 1 / span 2;
+  justify-self: end;
+  width: 18px;
+  height: 18px;
+}
+
+.archive-entries.index .archive-entry-copy > .eyebrow {
+  font-size: inherit;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .archive-entries.index .archive-entry-copy > .eyebrow {
+    font-size: 12px;
+  }
+}
+.archive-entries.index .entry-foot {
+  margin-top: 0;
+}
+
+@media (max-width: 760px) {
+  .archive-entries.editorial .archive-entry-copy h2 {
+    font-size: clamp(34px, 9vw, 48px);
+  }
+  .archive-entries.editorial .archive-entry-copy > p {
+    font-size: 20px;
+  }
+  .archive-entries.index .archive-entry {
+    grid-template-columns: 24px 68px minmax(0, 1fr) 20px;
+    gap: 10px;
+    padding-right: 36px;
+  }
+  .archive-entries.index .entry-number,
+  .archive-entries.index .archive-entry > .picture {
+    grid-row: 1 / span 3;
+  }
+  .archive-entries.index .archive-entry > .picture {
+    height: 64px;
+  }
+  .archive-entries.index .archive-entry-copy > .eyebrow,
+  .archive-entries.index .archive-entry-copy h2 {
+    grid-column: 3 / 5;
+  }
+  .archive-entries.index .archive-entry-copy h2 {
+    font-size: clamp(20px, 5.6vw, 27px);
+    line-height: 1.12;
+  }
+  .archive-entries.index .entry-foot > span {
+    grid-column: 3;
+    grid-row: 3;
+  }
+  .archive-entries.index .entry-foot > svg {
+    grid-column: 4;
+    grid-row: 3;
+    width: 16px;
+    height: 16px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1099.98px) {
+  .archive-entries.index .archive-entry {
+    padding-right: 108px;
+  }
+}
+@media (max-width: 760px) {
+  .archive-entries.index .entry-foot > span {
+    font-size: 12px;
+  }
+}
+/* Index view: roman issue number, quiet italic serif */
+html body .archive-entries .entry-number {
+  font: italic 400 18px / 1 var(--serif);
+  letter-spacing: 0;
+  color: var(--c-moss);
+  white-space: nowrap;
+}
+
+.archive-studio-link {
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Short windows: drop the subtitle, keep the title to two lines so the spread still fits. */
+/* Tablet: same page, two columns, within about one screen. */
+/* Phone: cover (4:5, max 60svh), title block, then three squares in a row. */
+/* Gentle page rhythm: each journey page settles softly when the reader stops near it.
+   Only the journey pages are snap targets (never the overview or the top of the page), so
+   scrolling back up to the masthead is free. Proximity keeps trackpads and screen readers intact. */
+html:has(.archive-page .archive-magazine) {
+  scroll-snap-type: y proximity;
+  scroll-padding-top: 64px; /* compact header (--header-visible when .is-compact) */
+}
+
+@media (max-width: 760px), (min-width: 761px) and (max-height: 520px) {
+  html:has(.archive-page .archive-magazine) { scroll-snap-type: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.archive-page .archive-magazine) { scroll-snap-type: none; }
+}
+html[data-motion="off"]:has(.archive-page .archive-magazine) { scroll-snap-type: none; }
+
+/* SPLIT-STAGE (Test) — begin
+   Editionsseite als geteilter Bildschirm: der gesamte Seitenhintergrund ist links
+   dunkel (Letztes Licht) und rechts hell (Erstes Licht). Die helle Edition steht
+   auf der dunklen Hälfte und umgekehrt – ohne Rahmen. Block bis zur "end"-Marke
+   löschen, um das vorherige Layout wiederherzustellen. */
+body:has(.inspiration-page) { overflow-x: clip; }
+
+/* Shared page scale: values mirror the Editions masthead (/inspiration). */
+:root {
+  --page-title-size: clamp(30px, 3.7vw, 56px);
+  --page-lead-size: clamp(14px, 1.2vw, 17px);
+  --page-body-size: clamp(16px, 1.2vw, 17px);
+  --page-ui-size: 15px;
+  --page-quote-size: clamp(22px, 2.1vw, 30px);
+}
+
+html body :is(.archive-heading, .about-opening) h1 {
+  font: 400 var(--page-title-size) / 1.06 var(--serif);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+html body :is(.archive-heading, .about-opening) h1 em { font-style: italic; color: var(--c-moss, var(--olive)); }
+
+/* ── Fremde Domäne (Editionen-Seite /inspiration), unverändert aus archive-editorial.css übernommen ── */
+/* ---- Editions page (/inspiration): editorial plates instead of product tiles ---- */
+.inspiration-page .reference-note {
+  margin-top: clamp(40px, 5vw, 72px);
+  max-width: 560px;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.02em;
+  opacity: 0.7;
+}
+
+.inspiration-page {
+  --split-pad-x: clamp(24px, 5vw, 96px);
+  position: relative;
+  isolation: isolate;
+  margin-top: 0 !important;
+  padding-top: clamp(32px, 4vw, 64px);
+  padding-bottom: clamp(56px, 7vw, 112px);
+  margin-bottom: 0 !important;
+}
+
+.inspiration-page::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  z-index: -1;
+  background: linear-gradient(90deg, var(--c-stone) 0%, color-mix(in srgb, var(--c-stone) 82%, var(--c-night)) 25%, color-mix(in srgb, var(--c-stone) 50%, var(--c-night)) 50%, color-mix(in srgb, var(--c-stone) 18%, var(--c-night)) 75%, var(--c-night) 100%);
+}
+
+/* Kopf als Diptychon: linke Hälfte hell auf Dunkel (rechtsbündig zur Naht),
+   rechte Hälfte dunkel auf Hell (linksbündig ab der Naht). */
+.inspiration-page .reference-note {
+  max-width: calc(50vw - var(--split-pad-x) - 48px);
+  margin-top: clamp(40px, 5vw, 72px);
+  color: var(--c-ink-soft);
+  opacity: 0.8;
+}
+
+@media (max-width: 760px) {
+  .inspiration-page::before { background: var(--c-stone); }
+  .inspiration-page .reference-note { max-width: none; }
+}
+html body main#main.inspiration-page .inspiration-head .page-lead { display: none; }
+
+html body .inspiration-head .page-lead {
+  margin: 0 0 var(--title-gap);
+  max-width: none;
+  font: 400 clamp(14px, 1.2vw, 17px) / 1.5 var(--sans);
+  color: var(--c-ink-soft, var(--muted));
+}

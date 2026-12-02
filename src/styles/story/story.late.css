@@ -1,0 +1,342 @@
+/* Reiseseite – zweiter Teil
+
+   Reiseseite rund um den Inhalt: Titelbild, Laufzeile, Fortschritt, Schluss, nächste Reise, andere Edition, Tages-Galerie.
+   Geladen auf allen Seiten (Hauptpaket, Reihenfolge in src/main.tsx).
+
+   Muss nach diesen Dateien geladen werden, weil Regeln hier welche von dort überschreiben:
+     – styles/base/elements.css
+     – styles/base/motion.css
+     – styles/components/focus-view.css
+     – styles/components/ui.css
+     – styles/journal/canvas.css
+     – styles/journal/editor.css
+     – styles/journal/journal.late.css
+     – styles/pages/home.late.css
+     – styles/story/chapter-bar.css
+     – styles/story/story.css
+*/
+
+/* Reise-Inhalt: steht wegen der Ladereihenfolge hier */
+.journal-intro p {
+  margin: 0;
+  font: inherit; /* a global `p { line-height: 1.85 }` would otherwise win */
+  letter-spacing: inherit;
+}
+
+.journal-canvas .module-edge-media .photo-wall.wall-edge .picture {
+  display: block;
+  width: 100%;
+  /* Kein Passepartout/Rahmen (Erstes Licht): sonst wirkt es unruhig. */
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.story-cover-loading-status p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.journal-cover > .parallax-frame {
+  height: 100%;
+  width: 90%;
+  margin-left: 10%;
+}
+
+.journal-cover-photo,
+.journal-cover-photo[style*="aspect-ratio"] {
+  height: 100% !important;
+  aspect-ratio: auto !important;
+  width: 100%;
+}
+
+.journal-cover-copy .eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+}
+
+.journal-cover-copy p {
+  max-width: 470px;
+  line-height: 1.7;
+  font-size: 16px;
+}
+
+@media (max-width: 760px) {
+  .journal-cover > .parallax-frame {
+    width: 100%;
+    margin-left: 0;
+  }
+  .journal-cover-copy .eyebrow {
+    letter-spacing: 0.04em;
+  }
+  .journal-cover-copy p {
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .journal-cover-copy .eyebrow {
+    font-size: 12px;
+  }
+}
+.cover-overlay .journal-cover-copy {
+  width: 80%;
+}
+
+.cover-overlay .journal-cover-copy {
+  z-index: 2;
+}
+
+@media (max-width: 760px) {
+  .cover-overlay .journal-cover-copy {
+    width: 85%;
+  }
+}
+.cover-overlay .journal-cover-copy {
+  color: var(--c-linen);
+  text-shadow: 0 2px 22px color-mix(in srgb, var(--c-night-deep) 40%, transparent);
+  bottom: 10%;
+  left: 6%;
+  max-width: 80%;
+}
+
+@media (min-width: 761px) {
+  .cover-overlay .journal-cover-copy {
+    bottom: 10%;
+    left: 6%;
+  }
+}
+@media (max-width: 760px) {
+  .cover-overlay .journal-cover-copy {
+    left: 22px;
+    bottom: 32px;
+    max-width: 85%;
+  }
+  .cover-overlay .journal-cover-copy p {
+    font-size: 14px;
+  }
+}
+/* After Hours: immersive, edge-to-edge opening that fills the first screen. */
+.journal-cover .journal-cover-copy p {
+  font: italic 400 clamp(18px, calc(11px + 1.1vw), 28px) / 1.3 var(--serif);
+  max-width: 34ch;
+}
+
+/* The terminal credit paragraph's 45px margin used to collapse past the dark
+   story wrapper onto the pale body. Contain it without altering its spacing. */
+.story-experience.template-after-hours {
+  display: flow-root;
+}
+
+/* Without the former facts bar, keep the cover's top margin inside the canvas
+   colour instead of letting it collapse onto the pale page. */
+.story-experience > .journal-canvas {
+  display: flow-root;
+}
+
+/* The edition note under the masthead belongs to the frame, not the page:
+   same deep ink, a hairline below, quiet small capitals. */
+.story-experience .example-banner,
+.story-experience .draft-banner {
+  background: var(--brand-frame);
+  color: var(--c-mist);
+  border-bottom: 1px solid color-mix(in srgb, var(--c-linen) 10%, transparent);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.story-experience .example-banner {
+  transition: top var(--header-time) var(--header-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-experience .example-banner {
+    transition: none;
+  }
+}
+/* ======================================================================
+   Chapter bar docked into the masthead (all widths)
+   At the top of the story the list rests in the page as before. Once it
+   reaches the masthead it slims down to a glass line of the same material
+   as the header; the hairline glides to the current chapter. On narrow
+   screens the journey name sits as a fine line between header and bar.
+   ====================================================================== */
+/* The edition note belongs to the page start only; it no longer follows. */
+.story-experience .example-banner {
+  letter-spacing: 0.18em;
+}
+
+.story-experience[data-title-flight] .journal-cover h1 {
+  opacity: 0 !important;
+}
+
+/* The showcase title should land within the opening screen, below the edition bar. */
+.showcase-story .journal-cover {
+  min-height: 420px;
+  height: min(680px, 65svh);
+}
+
+@media (max-width: 760px) {
+  .showcase-story .journal-cover {
+    min-height: 360px;
+    height: 52svh;
+  }
+}
+.template-after-hours .story-progress-bar {
+  background: var(--ed-accent);
+}
+
+.story-progress-bar[data-idle="true"] {
+  opacity: 0;
+}
+
+[data-motion="off"] .story-progress,
+[data-motion="off"] .story-progress-bar {
+  transition: none;
+}
+
+.story-to-top .text-link {
+  gap: 10px;
+  font: 500 12px/1 Manrope, Arial, sans-serif;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  min-width: 44px;
+  padding: 0 12px;
+}
+
+/* Chapter headings stay put when they reach the bar. */
+.dock-heading {
+  /* Magazine headings stay fully opaque while scrolling on (no fade-out). */
+  opacity: 1;
+  translate: none;
+}
+
+[data-motion="off"] .dock-heading {
+  transform: none;
+  translate: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-heading {
+    transform: none;
+    translate: none;
+  }
+}
+/* 08.11.: cover kicker/subtitle fade out quickly as the title flies into the line. */
+.journal-cover h1 ~ p,
+.journal-cover .eyebrow {
+  opacity: clamp(0, calc(1 - var(--title-p, 0) * 2.2), 1);
+  transform: translate3d(0, calc(var(--title-p, 0) * -10px), 0);
+}
+
+[data-motion="off"] .story-running-line,
+[data-motion="off"] .story-running-line > span {
+  transition: opacity 200ms ease !important;
+}
+
+.other-edition-kicker {
+  font: 500 12px/1 Manrope, Arial, sans-serif;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.other-edition-image .picture,
+.other-edition-image .picture[style*="aspect-ratio"] {
+  width: 100%;
+  height: 100% !important;
+  aspect-ratio: auto !important;
+}
+
+.other-edition-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 900ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .other-edition-image img {
+    transition: none;
+    transform: none !important;
+  }
+}
+.more-journeys-image .picture,
+.more-journeys-image .picture[style*="aspect-ratio"] {
+  width: 100%;
+  height: 100% !important;
+  aspect-ratio: auto !important;
+}
+
+.more-journeys-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 900ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.more-journeys-meta {
+  font: 500 12px / 1.6 Manrope, Arial, sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .more-journeys-image img { transition: none; transform: none !important; }
+}
+
+/* Editor: steht wegen der Ladereihenfolge hier */
+/* Text links: a 1px line that draws from the left.
+   The resting line stays (a soft tint of the text colour); on hover or focus the
+   full-strength line draws across in --dur-base. Studio-only variants without a
+   border are excluded. */
+.text-link:not(:is(.builder-savebar, .module-inspector, .journey-utility) *) {
+  border-bottom-color: color-mix(in srgb, currentColor 38%, transparent);
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  background-origin: border-box;
+  transition:
+    background-size var(--dur-base) var(--ease-out-soft),
+    color var(--dur-quick) var(--ease-out-soft),
+    opacity var(--dur-quick) var(--ease-out-soft);
+}
+
+.text-link:focus-visible {
+  background-size: 100% 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* The old hover widened the gap by 9px; the arrow nudge replaces it. The
+   contextual gaps below restore each variant's own resting value. */
+  .text-link:hover { gap: 20px; }
+}
+
+/* Fußzeile: steht wegen der Ladereihenfolge hier */
+/* Nav, footer and utility links: colour fade plus thin line. */
+.site-footer a,
+.footer-bottom a {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition:
+    background-size var(--dur-base) var(--ease-out-soft),
+    color var(--dur-quick) var(--ease-out-soft),
+    opacity var(--dur-quick) var(--ease-out-soft);
+}
+
+/* Editor: steht wegen der Ladereihenfolge hier */
+@media (prefers-reduced-motion: reduce) {
+  /* Photographs: one slow, restrained zoom on pointer devices (max 1.03). */
+  /* Reduced motion: no transforms or timed transitions from this file; colour
+   changes stay (instant). Focus rings are unaffected. */
+  .text-link,
+  .text-link svg,
+  .site-footer a,
+  .footer-bottom a,
+  .button,
+  .icon-button {
+    transition: none;
+  }
+}

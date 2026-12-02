@@ -4,7 +4,7 @@
 Usage (from the project root):
     .venv/bin/pip install fonttools brotli && .venv/bin/python scripts/make_woff2.py
 
-The TTF files stay in place as a fallback (see @font-face in src/styles.css).
+The TTF files stay in place as a fallback (see @font-face in src/styles/base/fonts.css).
 """
 import sys
 from pathlib import Path

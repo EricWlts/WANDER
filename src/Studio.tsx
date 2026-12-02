@@ -1,3 +1,11 @@
+// Studio styles (loaded with the Studio chunk). The order below IS the cascade; see src/styles/README.md.
+import "./styles/studio/cover-editor.css";
+import "./styles/studio/edition-editor.css";
+import "./styles/studio/story-creating.css";
+import "./styles/studio/new-story.css";
+import "./styles/studio/editor.css";
+import "./styles/studio/intro.css";
+import "./styles/studio/library.css";
 import { tr } from "./I18n";
 import { useEffect, useMemo, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -26,10 +34,6 @@ import { StudioIntro } from "./StudioIntro";
 import { armStudioIntro, markStudioIntroPlayed } from "./studioIntroState";
 import { issueKicker, issueNumbers, travelDate } from "./issueLabel";
 import { STUDIO_ORDER_KEY, parseStudioOrder, sortStudioJourneys, type StudioOrder } from "./studioSort";
-import "./builder.css";
-import "./studio-polish.css";
-import "./editor-simplify.css";
-import "./studio-library.css";
 
 function Guard({ children }: { children: ReactNode }) {
   const { ready, authenticated } = useApp();

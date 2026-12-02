@@ -28,7 +28,6 @@ import { createPortal } from "react-dom";
 import { sequenceIndex } from "./journalModel";
 import { PhotoRail } from "./PhotoRail";
 import { FocusView } from "./FocusView";
-import "./edition-tilt.css";
 import { JournalCanvas } from "./JournalCanvas";
 import { useMotionOff } from "./Motion";
 import { t, useLocale } from "./I18n";

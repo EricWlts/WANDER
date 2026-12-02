@@ -4,7 +4,6 @@ import { isMotionOff } from "./motionState";
 import { markStudioIntroPlayed, studioIntroPlayed } from "./studioIntroState";
 import { W_PATH, W_RIDGE, WINDOW } from "./wMark";
 import { pageColor, preloadPhoto, startWindowZoom } from "./wWindow";
-import "./studio-intro.css";
 
 /* Entering the studio: the mountain W draws itself on a dark screen, "Studio" appears beneath it,
    then the W becomes a window onto the newest cover and the view flies into it; the studio only appears once the photo fills the screen (wWindow.ts, holdPhoto). Plays once after each successful sign-in

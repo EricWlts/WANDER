@@ -27,7 +27,6 @@ import {
 } from "./heroFocus";
 import { smallestSource, usePhotoPool } from "./photoPool";
 import type { Journey, Photo, SiteHero } from "./types";
-import "./hero-editor.css";
 
 export type Tile = Pick<Photo, "id" | "url" | "srcset" | "width" | "height"> & {
   alt?: string;

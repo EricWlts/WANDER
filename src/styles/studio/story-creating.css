@@ -1,0 +1,68 @@
+/* Geschichte wird erstellt
+
+   Studio: bildschirmfüllende Animation „Deine Geschichte wird erstellt …“.
+   Geladen erst mit dem Studio (Reihenfolge in src/Studio.tsx).
+*/
+
+.story-creating {
+  --sc-bg: var(--c-night, #1c1b19); --sc-fg: var(--c-linen, #f2f1f0);
+  position: fixed; inset: 0; z-index: 10000; overflow: hidden;
+  background: var(--sc-bg); color: var(--sc-fg);
+  display: grid; place-items: center;
+  animation: sc-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.story-creating.is-light { --sc-bg: var(--c-paper, #eeece6); --sc-fg: var(--c-ink, #312d2a); }
+
+.story-creating.is-dark { --sc-bg: var(--c-night, #1c1b19); --sc-fg: var(--c-linen, #f2f1f0); }
+
+.story-creating-center { display: grid; justify-items: center; gap: 0; text-align: center; padding: 0 24px; max-width: 900px; }
+
+.story-creating-title {
+  margin: 0 0 28px; font: 500 12px/1.4 var(--sans); letter-spacing: 0.28em; text-transform: uppercase; opacity: 0.6;
+}
+
+.story-creating-mark { display: block; width: min(64vw, 520px); height: auto; overflow: visible; }
+
+.story-creating-w-fill { fill: var(--sc-fg); }
+
+.story-creating-stroke { fill: none; stroke: var(--sc-fg); stroke-width: 11; stroke-linejoin: round; stroke-linecap: round; }
+
+.story-creating-line {
+  margin: 44px 0 0; min-height: 1.3em; font: italic 400 clamp(22px, 2.8vw, 34px)/1.25 var(--serif); letter-spacing: -0.005em;
+  animation: sc-line var(--sc-line) cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.story-creating-percent {
+  margin: 18px 0 0; font: 500 12px/1 var(--sans); letter-spacing: 0.24em; opacity: 0.55; font-variant-numeric: tabular-nums;
+}
+
+.story-creating-line.is-last { animation-name: sc-line-last; }
+
+@media (prefers-reduced-motion: reduce) {
+  .story-creating { animation-duration: 400ms; }
+  .story-creating-line { animation: sc-in 500ms ease both; }
+  .story-creating-stroke { display: none; }
+  .story-creating-percent { display: none; }
+}
+html[data-motion="off"] .story-creating { animation: none; }
+
+html[data-motion="off"] .story-creating-line { animation: none; opacity: 1; }
+
+html[data-motion="off"] .story-creating-stroke { display: none; }
+
+html[data-motion="off"] .story-creating-percent { display: none; }
+
+@keyframes sc-in { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes sc-line {
+  0% { opacity: 0; }
+  22% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes sc-line-last {
+  0% { opacity: 0; }
+  30%, 100% { opacity: 1; }
+}

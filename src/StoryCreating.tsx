@@ -3,7 +3,6 @@ import { t } from "./I18n";
 import { creatingFinished, drawProgress, fillEdgeY, fillProgress, lineIndexAt, prefersReducedMotion, storyCreatingPlan, FILL_START } from "./storyCreatingPlan";
 import { W_PATH, W_RIDGE } from "./wMark";
 import { pageColor, preloadPhoto, startFade, startWindowZoom } from "./wWindow";
-import "./story-creating.css";
 
 /** Full-screen transition between the new-story assistant and the editor: the W is drawn from the baseline upward
  *  (nothing is visible at the start), fills from below, then becomes a window onto the cover photo and grows until the

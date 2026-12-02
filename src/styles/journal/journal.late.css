@@ -1,0 +1,1501 @@
+/* Reise-Inhalt & Editor – zweiter Teil
+
+   Regeln für Reise-Inhalt, Editor und Bausteine, die Regeln anderer Bereiche gezielt überschreiben
+   und deshalb erst hier geladen werden. Abschnitte sind mit ── Bereich ── markiert.
+   Geladen auf allen Seiten (Hauptpaket, Reihenfolge in src/main.tsx).
+
+   Muss nach diesen Dateien geladen werden, weil Regeln hier welche von dort überschreiben:
+     – styles/components/focus-view.css
+     – styles/components/ui.css
+     – styles/journal/canvas.css
+     – styles/journal/editor.css
+     – styles/layout/footer.css
+     – styles/pages/archive.css
+     – styles/pages/home.css
+     – styles/story/chapter-bar.css
+     – styles/story/story.css
+*/
+
+/* ── Editor ────────────────────────────────────────────────────── */
+
+.field small {
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.field small {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.is-published i {
+  background: var(--c-olive);
+}
+
+.eyebrow,
+.footer-bottom {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 760px) {
+  /* 4. Remaining public-page text below 12 px raised to 12 px */
+  .eyebrow {
+    font-size: 12px;
+  }
+}
+.editor-identity > a {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.editor-identity [role="status"] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--c-muted);
+  line-height: 1.7;
+}
+
+@media (max-width: 760px) {
+  .editor-identity > a {
+    width: 28px;
+  }
+}
+.editor-devices button {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  height: 36px;
+  color: var(--c-muted);
+  border-radius: 3px;
+}
+
+.editor-actions .button {
+  min-height: 43px;
+  padding: 10px 15px;
+  font-size: 12px;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+@media (max-width: 1200px) {
+  .editor-actions .button {
+    padding: 10px;
+  }
+}
+.inspector-body > .button {
+  width: 100%;
+  margin: 10px 0;
+  font-size: 12px;
+  min-height: 44px;
+}
+
+@media (max-width: 760px) {
+  .editor-actions .button {
+    padding: 9px;
+    min-width: 38px;
+    min-height: 40px;
+  }
+  .editor-actions .button,
+  .editor-actions .editor-mode {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .editor-actions .button,
+  .editor-actions .editor-mode {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+.module-nav-item > button {
+  padding: 13px 12px;
+  margin: 3px 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+
+.canvas-context button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .canvas-context button {
+    font-size: 10px;
+  }
+}
+.visitor-preview .studio-mobile-tabs {
+  display: none;
+}
+
+.module-tools button {
+  border: 1px solid var(--c-line);
+  display: grid;
+  place-items: center;
+  flex: 1;
+  border-radius: 3px;
+}
+
+.image-controls .text-link {
+  margin-bottom: 14px;
+  font-size: 12px;
+}
+
+@media (max-width: 960px) {
+  .editor-identity [role="status"] {
+    max-width: 180px;
+    font-size: 10px;
+  }
+}
+.upload-results .error {
+  color: var(--c-clay);
+}
+
+.upload-results button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+}
+
+.upload-results .done {
+  color: var(--c-olive);
+}
+
+.editor-error button {
+  margin-left: auto;
+}
+
+@media (max-width: 760px) {
+  .studio-tab-settings .module-inspector {
+    display: block;
+  }
+  .studio-tab-settings .canvas-area {
+    display: none;
+  }
+  .studio-tab-modules .module-navigator {
+    display: block;
+  }
+  .studio-tab-modules .canvas-area {
+    display: none;
+  }
+}
+.module-inspector .inspector-selection {
+  gap: 4px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+
+.module-inspector .upload-pick {
+  min-height: 80px;
+  padding: 12px;
+  gap: 4px;
+}
+
+.module-navigator .module-drag-handle:active { cursor: grabbing; }
+
+.module-navigator .module-dragging > .module-drag-handle { cursor: grabbing; }
+
+.module-navigator .module-delete-button:hover,
+.module-navigator .module-delete-button:focus-visible {
+  color: var(--c-clay); background: color-mix(in srgb, currentColor 7%, transparent);
+}
+
+.module-delete-modal { width: min(460px, calc(100vw - 32px)); }
+
+@media (max-width: 760px) {
+  @media (hover: hover) and (pointer: fine) {
+    .filmstrip-heading .text-link:hover { gap: 9px; }
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .text-link:not(:is(.builder-savebar, .module-inspector, .journey-utility) *):hover {
+    background-size: 100% 1px;
+  }
+}
+
+/* ── Allgemeine Bausteine ──────────────────────────────────────── */
+
+.modal h2 {
+  font-size: 40px;
+  line-height: 1.1;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.modal p {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  .modal h2 {
+    font-size: 35px;
+    line-height: 1.15;
+  }
+  .modal p {
+    font-size: var(--fs-xs);
+  }
+}
+.wall-group .picture {
+  width: 100%;
+  display: block;
+}
+
+:is(.button, .icon-button, .view-switch button, .text-button, .rail-arrow, .lightbox-controls > button, .header-action, .menu-toggle, .chapter-bar-toggle):active:not(:disabled) {
+  opacity: var(--press-opacity);
+  translate: 0 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.button, .icon-button, .view-switch button, .text-button, .rail-arrow, .header-action, .menu-toggle, .chapter-bar-toggle):active:not(:disabled) {
+    translate: none;
+  }
+}
+
+/* ── Grundelemente ─────────────────────────────────────────────── */
+
+[data-reveal] {
+  transition:
+    opacity var(--reveal-duration, 1800ms) cubic-bezier(0.2, 0.65, 0.25, 1),
+    transform var(--reveal-duration, 1800ms) cubic-bezier(0.2, 0.65, 0.25, 1);
+}
+
+[data-reveal][data-revealed="false"] {
+  opacity: 0;
+  transform: translate3d(var(--reveal-x, 0), var(--reveal-y, 0), 0)
+    scale(var(--reveal-scale, 1));
+}
+
+/* Viewport-driven motion has a still, readable centre and reversible edges. */
+[data-motion="scroll"][data-reveal] {
+  opacity: var(--scroll-opacity, 1);
+  transform: translate3d(var(--scroll-x, 0px), var(--scroll-y, 0px), 0)
+    scale(var(--scroll-scale, 1));
+  transition:
+    opacity var(--scroll-smoothing, 280ms) ease-out,
+    transform var(--scroll-smoothing, 280ms) ease-out;
+}
+
+[data-motion="scroll"][data-reveal="none"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Focus: one ring for everything, keyboard users only. Equal specificity to
+   the older element rules, so source order (this file is last) decides. */
+:is(a, button, summary, select, input, textarea, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* ── Reiseseite ────────────────────────────────────────────────── */
+
+.day-gallery-heading h2 {
+  font-size: clamp(45px, 6vw, 82px);
+  margin: 18px 0 23px;
+}
+
+.day-gallery-heading p {
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+@media (max-width: 760px) {
+  .day-gallery-heading h2 {
+    font-size: 47px;
+  }
+  .story-end .text-link {
+    gap: 10px;
+  }
+}
+.showcase-story .story-end {
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+
+/* ---------- Reading progress ---------- */
+.story-progress {
+  position: fixed;
+  z-index: 39;
+  inset: var(--header-visible) 0 auto;
+  height: 2px;
+  pointer-events: none;
+  transition: top var(--header-time) var(--header-ease);
+}
+
+.story-progress-bar {
+  height: 100%;
+  background: var(--c-moss);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  transition: transform 120ms linear, opacity 240ms ease;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-progress,
+  .story-progress-bar {
+    transition: none;
+  }
+}
+/* Title docking: the cover title is replaced by a fixed clone while it flies to the running line. */
+.title-dock-clone {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 24;
+  margin: 0;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  transition: none;
+}
+
+.other-edition.template-quiet-atlas .other-edition-image {
+  /* Erstes Licht: framed on pale ground */
+  box-sizing: border-box;
+  padding: clamp(10px, 1.6vw, 22px);
+  background: var(--c-stone);
+  border: 1px solid var(--ed-line);
+}
+
+/* Rail arrows and the lightbox are positioned with translate/transform; keep
+   them in place and press with opacity only. */
+:is(.rail-arrow, .lightbox-controls > button, .header-action, .menu-toggle):active:not(:disabled) {
+  translate: none;
+}
+
+/* ── Reise-Inhalt ──────────────────────────────────────────────── */
+
+.filmstrip-heading h2 {
+  font-size: clamp(32px, 3.5vw, 51px);
+  margin-top: 14px;
+}
+
+@media (max-width: 760px) {
+  .filmstrip-heading h2 {
+    font-size: 32px;
+  }
+}
+.film-frame img {
+  width: 100%;
+  height: clamp(150px, 15vw, 225px);
+  object-fit: cover;
+}
+
+.journal-module h2 {
+  font: 400 clamp(28px, var(--module-title-size, 72px), 160px)/1.08 var(--serif);
+  letter-spacing: -0.025em;
+  margin: 0 0 22px;
+  overflow-wrap: anywhere;
+}
+
+.module-photo-grid figcaption {
+  font-size: 13px;
+  line-height: 1.6;
+  padding-top: 12px;
+}
+
+.module-cover-copy h2 {
+  font-size: clamp(28px, var(--module-title-size, 72px), 160px);
+}
+
+.module-cover-copy p {
+  max-width: 520px;
+  line-height: 1.7;
+}
+
+@media (max-width: 760px) {
+  .module-cover-copy p {
+    font-size: 14px;
+  }
+}
+.canvas-editable {
+  outline: 1px solid transparent;
+  outline-offset: 5px;
+  cursor: pointer;
+  transition: outline-color 0.15s;
+  position: relative;
+}
+
+.canvas-selected > .canvas-module-label,
+.canvas-editable:hover > .canvas-module-label {
+  opacity: 1;
+}
+
+.inspector-photo-picker button {
+  position: relative;
+  padding: 0;
+  border: 2px solid transparent;
+  aspect-ratio: 1;
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  .inspector-photo-picker button {
+    min-height: 60px;
+  }
+}
+.inspector-photo-picker .source-delete:hover {
+  background: var(--c-clay-soft);
+}
+
+.module-picker-grid button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  padding: 16px;
+  border: 1px solid var(--c-line);
+  border-radius: 4px;
+  gap: 15px;
+  min-width: 0;
+}
+
+.module-picker-grid button {
+  background: var(--c-chalk);
+  border-color: var(--c-line);
+}
+
+@media (max-width: 760px) {
+  .module-title-overlap .module-cover-copy {
+    max-width: 90%;
+  }
+}
+.module-theme-after-hours .filmstrip-section {
+  background: var(--ed-surface-raised);
+  color: var(--ed-ink);
+}
+
+[data-motion="off"] .film-duplicate {
+  display: none;
+}
+
+.wall-group figcaption {
+  font-size: 13px;
+  line-height: 1.6;
+  padding-top: 10px;
+}
+
+@media (max-width: 760px) {
+  .wall-group figcaption {
+    font-size: 12px;
+  }
+}
+.wall-group figcaption {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding-top: 10px;
+  color: var(--canvas-ink);
+  font: 400 13px / 1.6 Manrope, sans-serif;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .wall-group figcaption {
+    font-size: 12px;
+  }
+}
+/* Fotowand „Ausgewogen“: Reihen gleicher Höhe, Breiten nach Seitenverhältnis. */
+.photo-wall.wall-balanced {
+  --gap: max(0px, var(--wall-gap, 12px));
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+@media (max-width: 760px) {
+  .photo-wall.wall-balanced {
+    --gap: max(0px, var(--wall-mobile-gap, var(--wall-gap, 8px)));
+  }
+}
+.wall-balanced .wall-row > figure {
+  min-width: 0;
+  margin: 0;
+  position: relative;
+}
+
+.module-inspector .placement-list {
+  max-height: 264px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding: 2px;
+  gap: 0;
+}
+
+/* D03: captions share one quiet, conditional treatment in walls and rails. */
+.carousel-track figcaption {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding-top: 10px;
+  color: var(--canvas-ink);
+  font: 400 13px / 1.6 Manrope, sans-serif;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .carousel-track figcaption {
+    font-size: 12px;
+  }
+}
+.carousel-track figcaption {
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  /* Phones: the active photograph fills ~88% of the width and the next one peeks in at the edge. */
+  .editorial-carousel .carousel-track {
+    gap: 10px;
+  }
+}
+.rail-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--c-linen) 22%, transparent);
+  border-radius: 50%;
+  color: var(--c-linen);
+  background: color-mix(in srgb, var(--c-forest) 46%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  opacity: 0;
+  translate: 0 -50%;
+  cursor: pointer;
+  transition:
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease;
+}
+
+.rail-arrow-prev { left: clamp(8px, 2vw, 32px); translate: 6px -50%; }
+
+.rail-arrow-next { right: clamp(8px, 2vw, 32px); translate: -6px -50%; }
+
+@media (hover: none), (pointer: coarse) {
+  .rail-arrow { display: none; }
+}
+[data-motion="off"] .rail-arrow,
+[data-motion="off"] .rail-segments button span {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail-arrow, .rail-segments button span { transition: none; }
+}
+.photo-rail-shell[data-single] .carousel-viewport {
+  overflow: visible;
+  cursor: default;
+  touch-action: auto;
+}
+
+.photo-rail-shell[data-single] .carousel-track > figure {
+  width: 100%;
+  opacity: 1;
+  scale: 1;
+  transition: none;
+}
+
+html body .canvas-theme-after-hours .journal-cover.journal-cover,
+html body .canvas-theme-quiet-atlas .journal-cover.journal-cover {
+  margin: var(--cover-gap) var(--cover-side);
+  min-height: 0;
+  height: max(360px, calc(100svh - var(--story-top, var(--compact-header)) - 2 * var(--cover-gap)));
+}
+
+/* ── Reiseseite ────────────────────────────────────────────────── */
+
+@media (max-width: 760px) {
+  .day-gallery-grid figcaption {
+    font-size: 12px;
+  }
+}
+
+/* ── Allgemeine Bausteine ──────────────────────────────────────── */
+
+.global-motion:disabled {
+  opacity: 0.8;
+}
+
+.picture[data-motion="scroll"] {
+  transition-duration:
+    clamp(900ms, var(--reveal-duration, 1800ms), 2200ms),
+    var(--scroll-smoothing, 280ms);
+}
+
+.picture img {
+  height: 100%;
+  object-fit: cover;
+}
+
+.icon-button {
+  transition:
+    border-color var(--dur-quick) var(--ease-out-soft),
+    background-color var(--dur-quick) var(--ease-out-soft),
+    opacity var(--dur-quick) var(--ease-out-soft);
+}
+
+/* ── Editor ────────────────────────────────────────────────────── */
+
+@media (max-width: 760px) {
+  .editor-identity [role="status"] {
+    font-size: 10px;
+    max-width: 200px;
+  }
+  .editor-devices button {
+    height: 30px;
+    min-width: 54px;
+  }
+}
+.module-picker h2,
+.collection-modal h2 {
+  font-size: 42px;
+  margin-bottom: 14px;
+}
+
+.module-picker p,
+.collection-modal > p {
+  font-size: 14px;
+  color: var(--c-muted);
+  margin-bottom: 25px;
+}
+
+.collection-grid > button {
+  position: relative;
+  padding: 0;
+}
+
+@media (max-width: 760px) {
+  .studio-mobile-tabs button {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 15px;
+    font-size: 12px;
+    border-radius: 4px;
+    min-height: 44px;
+  }
+  .studio-mobile-tabs button {
+    min-width: 80px;
+    justify-content: center;
+  }
+  .canvas-context > button {
+    margin-left: auto;
+    font-size: 11px;
+  }
+}
+.preview-scale .preview-frame {
+  max-width: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+@media (max-width: 760px) {
+  .canvas-device.device-mobile {
+    max-width: 390px;
+  }
+}
+.collection-order button {
+  height: 44px;
+  width: 44px;
+  display: grid;
+  place-items: center;
+}
+
+/* Publication review uses the existing native dialog and editorial palette. */
+.publish-review p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.module-text .module-prose,
+.module-quote blockquote {
+  font-family: var(--module-font, var(--serif));
+  font-weight: var(--module-font-weight, 400);
+  font-size: clamp(14px, 3.2vw, var(--module-text-size, 22px));
+  max-width: var(--module-text-width, 56ch);
+  line-height: 1.65;
+  text-align: var(--module-text-align, left);
+  color: var(--canvas-ink);
+}
+
+.text-position-full .module-prose {
+  max-width: none;
+  margin-inline: 0;
+}
+
+@media (max-width: 760px) {
+  .module-text .module-prose,
+  .module-quote blockquote {
+    width: 100%;
+    max-width: min(100%, var(--module-text-width, 56ch));
+  }
+}
+.module-inspector .panel-heading {
+  padding-bottom: 14px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.module-inspector .inspector-group-title {
+  margin: 20px 0 12px;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.module-inspector .inspector-note {
+  margin-bottom: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.module-dragging {
+  outline: 1px dashed var(--muted, currentColor); outline-offset: -1px;
+  border-radius: 3px;
+}
+
+.module-navigator,
+.module-inspector {
+  background: var(--panel);
+  position: sticky;
+  top: 88px;
+  max-height: calc(100svh - 88px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+@media (max-width: 760px) {
+  .filmstrip-heading .text-link {
+    font-size: 12px;
+  }
+}
+.number-stepper button {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  width: 36px;
+}
+
+@media (max-width: 760px) {
+  .number-stepper button {
+    width: 44px;
+  }
+}
+/* Buttons, toggles, chips: soft background/border fade, tiny press. */
+.button {
+  transition:
+    background-color var(--dur-quick) var(--ease-out-soft),
+    border-color var(--dur-quick) var(--ease-out-soft),
+    color var(--dur-quick) var(--ease-out-soft),
+    opacity var(--dur-quick) var(--ease-out-soft);
+}
+
+/* ── Reise-Inhalt ──────────────────────────────────────────────── */
+
+@media (max-width: 760px) {
+  .journal-module h2 {
+    font-size: clamp(28px, calc(28px + (var(--module-title-size, 72px) - 28px) * 0.2575758), 62px);
+  }
+}
+.module-photo-groups,
+.module-photo-grid {
+  overflow: visible;
+}
+
+@media (max-width: 760px) {
+  .module-cover-copy h2 {
+    font-size: clamp(28px, calc(28px + (var(--module-title-size, 72px) - 28px) * 0.2575758), 62px);
+  }
+  .module-cover-copy {
+    bottom: 25px;
+  }
+  .module-picker-grid button {
+    padding: 13px;
+  }
+}
+.module-picker-group-heading p {
+  margin: 0 0 14px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.module-picker-group .module-picker-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-control-gap);
+  margin-top: 0;
+}
+
+@media (max-width: 760px) {
+  .module-picker-group .module-picker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ui-control-gap);
+  }
+}
+.module-schematic {
+  height: 65px;
+  background: var(--c-paper);
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 8px;
+  grid-column: 1/-1;
+}
+
+@media (max-width: 760px) {
+  .module-photo-grid {
+    grid-template-columns: repeat(var(--module-mobile-cols, 2), minmax(0, 1fr));
+    gap: var(--module-mobile-gap, 18px);
+  }
+  .module-picker-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+}
+.module-picker-grid {
+  gap: 14px;
+}
+
+.module-theme-after-hours {
+  background: var(--module-bg);
+}
+
+.wall-balanced .wall-row {
+  display: flex;
+  gap: var(--gap);
+  max-width: 100%;
+  margin-inline: 0;
+}
+
+.module-quote blockquote {
+  font-size: clamp(24px, 4vw, var(--module-text-size, 36px));
+  font-style: italic;
+}
+
+.module-inspector .inspector-images-title {
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+
+.journal-canvas .film-frame > span, .journal-canvas .filmstrip-foot {
+  font-size: 12px;
+}
+
+/* ── Editor ────────────────────────────────────────────────────── */
+
+@media (max-width: 760px) {
+  .module-picker h2,
+  .collection-modal h2 {
+    font-size: 34px;
+  }
+  .studio-mobile-tabs button {
+    padding-inline: 12px;
+  }
+  .module-inspector,
+  .module-navigator {
+    display: none;
+    position: static;
+    max-height: none;
+    min-height: 0;
+    border: 0;
+  }
+}
+@supports (height: 100dvh) {
+  .module-inspector {
+    max-height: calc(100dvh - 88px);
+  }
+}
+/* D04: reorder controls retain the existing navigator rows and hierarchy. */
+.module-nav-item { position: relative; }
+
+@media (max-width: 1200px) {
+  .module-navigator {
+    padding: 20px 12px;
+  }
+}
+@media (max-width: 960px) {
+  .module-navigator {
+    display: none;
+  }
+}
+.module-navigator { overflow-anchor: none; }
+
+/* ── Reise-Inhalt ──────────────────────────────────────────────── */
+
+@media (max-width: 760px) {
+  .journal-module {
+    padding-top: var(--module-mobile-padding, 36px);
+    padding-bottom: var(--module-mobile-padding, 36px);
+    margin: 10px 0;
+  }
+}
+.journal-module h2 {
+  font-family: var(--module-font, var(--serif));
+  text-align: var(--module-text-align, left);
+}
+
+.module-picker-groups {
+  display: grid;
+  gap: var(--ui-group-gap);
+}
+
+.module-picker-grid button {
+  min-height: 138px;
+  padding: 12px;
+  gap: var(--ui-control-gap);
+  align-content: start;
+}
+
+.module-picker-card-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  .module-picker-grid button {
+    min-height: 136px;
+    padding: 10px;
+  }
+  .module-picker-groups {
+    gap: var(--ui-field-gap);
+  }
+  .module-day-heading {
+    margin-bottom: 25px;
+  }
+}
+/* --- aus story-polish.css (Kaskadenreihenfolge) --- */
+/* ---------- 6. Rhythm: default module spacing (author padding wins) ---------- */
+.journal-module {
+  margin-block: 0;
+}
+
+@media (max-width: 760px) {
+  .module-theme-after-hours,
+  .canvas-theme-after-hours .module-theme-quiet-atlas {
+    padding-left: var(--module-mobile-padding, 24px);
+    padding-right: var(--module-mobile-padding, 24px);
+  }
+  .module-align-staggered .module-photo-grid {
+    padding-top: 0;
+  }
+  .journal-module .journal-module {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+.module-adder > button {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  font-size: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.module-photo-add button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+  min-height: 42px;
+  padding: 6px 0;
+}
+
+@media (max-width: 760px) {
+  .module-photo-add button {
+    font-size: 10px;
+    min-height: 44px;
+  }
+  .module-adder > button {
+    flex: 1 1 43%;
+    justify-content: center;
+    font-size: 10px;
+    min-height: 44px;
+    padding: 9px;
+  }
+}
+.module-picker-core button {
+  min-height: 168px;
+}
+
+.placement-actions button {
+  min-width: 33px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+}
+
+@media (max-width: 760px) {
+  .placement-actions button {
+    min-width: 44px;
+  }
+}
+.placement-size button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 4px;
+  font: 600 12px / 1 Manrope, sans-serif;
+  border: 1px solid var(--c-line);
+  border-radius: 3px;
+  background: var(--c-chalk);
+  color: var(--c-ink);
+}
+
+/* ── Editor ────────────────────────────────────────────────────── */
+
+.module-nav-item > .module-nav-select { padding-left: 46px; }
+
+.editor-error button {
+  font-size: 12px;
+  min-height: 44px;
+  text-decoration: underline;
+}
+
+.collection-order button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+@media (max-width: 760px) {
+  .module-inspector {
+    padding-bottom: 30px;
+  }
+  .module-navigator {
+    padding: 25px 22px;
+  }
+}
+.module-navigator .module-drag-handle {
+  position: absolute; left: 0; top: 7px; width: 44px; height: 44px;
+  display: grid; place-items: center; padding: 0; margin: 0; border: 0;
+  color: inherit; background: transparent; cursor: grab; touch-action: none;
+  user-select: none; z-index: 1;
+}
+
+/* Direct module deletion shares each row without borrowing its drag surface. */
+.module-nav-item > .module-nav-select { padding-right: 46px; }
+
+@media (max-width: 760px) {
+  .module-inspector {
+    max-height: none;
+    padding-bottom: 48px;
+  }
+}
+.module-dragging > .module-nav-select {
+  background: var(--panel); opacity: .7;
+}
+
+.module-navigator .module-delete-button {
+  position: absolute; right: 0; top: 7px; width: 44px; height: 44px;
+  display: grid; place-items: center; padding: 0; margin: 0; border: 0;
+  color: inherit; background: transparent; opacity: .45; z-index: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .module-navigator .module-delete-button { opacity: 1; }
+}
+.inspector-body > .button {
+  margin-bottom: 16px;
+}
+
+.collection-order .collection-delete {
+  margin-right: auto;
+}
+
+.module-drop-inside > .module-nav-select { position: relative; }
+
+.module-content > .eyebrow {
+  font-size: 8px;
+  display: block;
+  margin: 5px 0 10px;
+}
+
+.photo-delete-actions .text-link {
+  display: flex;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.home-feature-copy > .eyebrow {
+  color: var(--olive);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+}
+
+.home-feature-copy > .text-link {
+  margin-top: 28px;
+  font-size: 15px;
+}
+
+.home-feature-copy > .eyebrow {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+.home-feature-copy > .text-link {
+  margin-top: 24px;
+}
+
+/* Two automatic photos: equal row height, widths weighted by frame ratio
+   (portrait narrower, landscape wider) so both carry a similar visual mass. */
+/* ---------- 7. Minimum 12px for story-facing small text ---------- */
+.journal-canvas .eyebrow {
+  font-size: 12px;
+}
+
+.text-link:active {
+  opacity: var(--press-opacity);
+}
+
+/* ── Reise-Inhalt ──────────────────────────────────────────────── */
+
+/* --- aus public-journal.css (Kaskadenreihenfolge) --- */
+/* Modul mit eigener Edition: ganze Fläche einfärben (volle Breite, ohne Lücken). */
+.journal-module.module-fill {
+  background: var(--module-fill);
+  box-shadow: 0 0 0 100vmax var(--module-fill);
+  clip-path: inset(0 -100vmax);
+  color: var(--canvas-ink);
+}
+
+.inspector-photo-picker .source-delete {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--c-chalk) 95%, transparent);
+  border: 0;
+  border-radius: 3px;
+}
+
+@media (max-width: 760px) {
+  .inspector-photo-picker .source-delete {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (min-width: 761px) {
+  .photo-wall[data-weighted] {
+    max-width: calc(var(--wall-ratio-sum, 2) * 78svh + var(--separation));
+    margin-inline: auto;
+  }
+}
+.module-text,
+.module-quote {
+  padding-block: var(--module-padding, clamp(32px, 5vw, 76px));
+}
+
+@media (max-width: 760px) {
+  .module-text,
+  .module-quote {
+    padding-block: var(--module-mobile-padding, 32px);
+  }
+}
+.module-picker-group {
+  border-top: 1px solid var(--line);
+  padding-top: var(--ui-field-gap);
+}
+
+@media (min-width: 761px) {
+  .journal-module {
+    padding-block: var(--module-padding, calc(var(--story-s) / 2));
+  }
+}
+@media (max-width: 760px) {
+  .journal-module {
+    margin-block: 0;
+    padding-block: var(--module-mobile-padding, calc(var(--story-s) / 2));
+  }
+}
+@media (min-width: 761px) {
+  .module-day-heading {
+    margin-bottom: 32px;
+  }
+}
+@media (max-width: 760px) {
+  .module-day-heading {
+    margin-bottom: 24px;
+  }
+  /* Dark-on-dark modules need no inner gutter next to the 20px page gutter. */
+  .module-theme-after-hours {
+    padding-inline: var(--module-mobile-padding, 0px);
+  }
+}
+.showcase-story .module-quote {
+  padding-block: clamp(24px, 3vw, 48px);
+}
+
+@media (min-width: 761px) {
+  .journal-module.module-text,
+  .journal-module.module-quote {
+    padding-block: var(--module-padding, calc(var(--story-m) / 2));
+  }
+  .journal-intro + .journal-module {
+    padding-top: var(--module-padding, calc(var(--story-s) / 2));
+  }
+}
+@media (max-width: 760px) {
+  .journal-module.module-text,
+  .journal-module.module-quote {
+    padding-block: var(--module-mobile-padding, calc(var(--story-m) / 2));
+  }
+  .journal-intro + .journal-module {
+    padding-top: var(--module-mobile-padding, calc(var(--story-s) / 2));
+  }
+}
+/* --- aus story-chrome.css (Kaskadenreihenfolge) --- */
+/* ---------- Filmstrip takes the edition's own story background ---------- */
+.journal-canvas > .filmstrip-section {
+  background: var(--canvas-paper);
+  color: var(--canvas-ink);
+}
+
+/* --- aus single-image.css (Kaskadenreihenfolge) --- */
+/* Einzelbild: nie höher als der sichtbare Lesebereich unter der gesamten fixierten Story-Chrome
+   (--story-read-top = Header + Laufleiste + Kapitelleiste, siehe story-fixes.css) plus 2rem Luft.
+   Ohne Story (Editor-Vorschau): nur der kompakte Header. */
+.module-image .single-image {
+  --single-max-h: calc(100vh - var(--story-read-top, 64px) - 2rem);
+  width: 100%;
+}
+
+@supports (height: 100svh) {
+  .module-image .single-image {
+    --single-max-h: calc(100svh - var(--story-read-top, 64px) - 2rem);
+  }
+}
+/* --- aus builder.css (Kaskadenreihenfolge) --- */
+.module-header {
+  min-height: 69px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 13px 25px;
+  border-bottom: 1px solid var(--line);
+}
+
+.module-content {
+  padding: 23px 27px 28px;
+}
+
+.module-label-hint {
+  font-size: 9px;
+  color: var(--muted);
+  margin: 18px 0 3px;
+}
+
+.module-adder {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  padding: 25px 0;
+}
+
+.module-photo-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  align-items: center;
+  border-top: 1px dashed var(--c-line);
+  margin-top: 25px;
+  padding: 17px 0 0;
+}
+
+@media (max-width: 1099.98px) {
+  .module-content {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+}
+@media (max-width: 760px) {
+  .module-content {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .module-content {
+    padding-top: 20px;
+    padding-bottom: 22px;
+  }
+  .module-header {
+    padding: 11px 13px 11px 18px;
+    min-height: 65px;
+    gap: 10px;
+  }
+  .module-adder {
+    padding: 24px 0;
+    gap: 9px;
+  }
+  .module-photo-add {
+    gap: 0;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+.module-picker-more {
+  margin-top: 18px;
+  border-top: 1px solid var(--c-line);
+  padding-top: 12px;
+}
+
+.parallax-active > .parallax-layer {
+  position: absolute;
+  top: calc(-1 * var(--parallax-overscan, 53px));
+  left: 0;
+  height: calc(100% + 2 * var(--parallax-overscan, 53px));
+  transform: translate3d(0, var(--parallax-y, 0px), 0);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parallax-active > .parallax-layer {
+    position: relative;
+    top: 0;
+    height: 100%;
+    transform: none;
+    will-change: auto;
+  }
+}
+.carousel-viewport:active { cursor: grabbing; }
+
+.rail-segments button {
+  flex: 0 0 max(24px, calc(100% / var(--rail-count)));
+  min-width: 0;
+  height: 28px;
+  padding: 0 clamp(2px, 1vw, 4px);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  display: grid;
+  align-items: center;
+}
+
+.rail-arrow:focus-visible {
+  opacity: 1;
+  translate: 0 -50%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rail-arrow:hover {
+    background: color-mix(in srgb, var(--c-forest) 72%, transparent);
+  }
+}
+/* Motion stays inside existing picture frames without changing wall or rail geometry. */
+.picture > .image-parallax {
+  position: absolute;
+  inset: 0;
+}
+
+@media (max-width: 760px) {
+  .canvas-theme-after-hours .module-theme-quiet-atlas {
+    padding-inline: var(--module-mobile-padding, 20px);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .single-frame-tile:hover {
+    border-color: var(--c-line-strong);
+  }
+}
+.single-frame-tile[aria-pressed="true"] {
+  border-color: var(--c-moss);
+  background: var(--c-paper);
+  color: var(--c-moss);
+  box-shadow: inset 0 0 0 1px var(--c-moss);
+}
+
+/* ── Allgemeine Bausteine ──────────────────────────────────────── */
+
+.placement-image .picture {
+  width: 100%;
+  height: 100% !important;
+  aspect-ratio: auto !important;
+}
+
+.parallax-layer > .picture {
+  width: 100%;
+  height: 100% !important;
+  aspect-ratio: auto !important;
+}
+
+.home-feature-empty > .compass {
+  width: 52px;
+  height: 52px;
+  justify-self: center;
+  color: var(--olive);
+}
+
+@media (max-width: 760px) {
+  .home-feature-empty > .compass {
+    justify-self: start;
+    width: 40px;
+    height: 40px;
+  }
+}
+.carousel-track .picture {
+  width: min(100%, calc(58svh * var(--frame-ratio)));
+  margin-inline: auto;
+  cursor: inherit;
+}
+
+.home-showcase-details .picture {
+  aspect-ratio: 3 / 2 !important;
+}
+
+@media (max-width: 760px) {
+  /* 2. 404 page text */
+  .page-state p {
+    font-size: 15px;
+  }
+}
+
+/* ── Reiseseite ────────────────────────────────────────────────── */
+
+@media (max-width: 760px) {
+  .story-end .text-link {
+    font-size: 12px;
+  }
+}
+.story-cover-loading-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.story-experience .example-banner {
+  font-size: 12px;
+}

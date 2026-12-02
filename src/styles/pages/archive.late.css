@@ -1,0 +1,205 @@
+/* Archiv – zweiter Teil
+
+   Archiv: Magazin mit Titelband und Reisen, Sortierung.
+   Geladen auf allen Seiten (Hauptpaket, Reihenfolge in src/main.tsx).
+
+   Muss nach diesen Dateien geladen werden, weil Regeln hier welche von dort überschreiben:
+     – styles/base/motion.css
+     – styles/components/ui.css
+     – styles/journal/journal.late.css
+     – styles/pages/about.css
+     – styles/pages/about.late.css
+     – styles/pages/archive.css
+     – styles/pages/home.late.css
+*/
+
+/* Archive "Magazin": cinematic full-bleed bands, one per journey (cover as background). */
+.am-grid {
+  list-style: none;
+  margin: clamp(28px, 4vw, 56px) calc(50% - 50vw) 0;
+  padding: 0;
+  width: 100vw;
+  max-width: 100vw;
+  overflow-x: clip;
+  background: #0c0b0a;
+  --am-edge: max(var(--gutter, 24px), calc((100vw - 1680px) / 2));
+}
+
+.am-grid .am-item { margin: 0; padding: 0; position: relative; }
+
+.am-grid .am-card {
+  position: relative;
+  display: block;
+  height: clamp(320px, 52svh, 520px);
+  overflow: hidden;
+  color: var(--c-linen);
+  background: #131210;
+  text-decoration: none;
+  isolation: isolate;
+}
+
+.am-grid .am-card:focus-visible { outline: 2px solid var(--c-linen); outline-offset: -6px; }
+
+.am-grid .am-shade {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(12, 11, 10, 0.82) 0%, rgba(12, 11, 10, 0.55) 32%, rgba(12, 11, 10, 0) 62%),
+    radial-gradient(120% 140% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.32) 100%),
+    rgba(12, 11, 10, 0.14);
+  opacity: 1;
+}
+
+.am-grid .am-copy {
+  position: relative; z-index: 2; height: 100%; box-sizing: border-box;
+  padding: clamp(24px, 3.2vw, 44px) var(--am-edge);
+  display: flex; flex-direction: column; justify-content: center;
+  max-width: none;
+}
+
+.am-grid .am-title {
+  margin: 0; max-width: 14ch;
+  font: 400 clamp(36px, 4.4vw, 64px) / 1.02 var(--serif);
+  letter-spacing: -0.015em; color: var(--c-linen); text-wrap: balance;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+
+.am-grid .am-sub {
+  margin: 16px 0 0; max-width: 30ch;
+  font: 400 15px / 1.55 var(--sans); color: color-mix(in srgb, var(--c-linen) 82%, transparent);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+}
+
+.am-grid .am-open {
+  margin-top: 22px; display: inline-flex; align-items: center; gap: 14px;
+  font: 500 11px / 1 var(--sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--c-linen);
+}
+
+.am-grid .am-open-line { display: block; width: 40px; height: 1px; background: currentColor; transform-origin: left center; transition: width 600ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+.am-grid .am-kicker {
+  position: absolute; z-index: 2; right: var(--am-edge); bottom: clamp(20px, 2.6vw, 36px); margin: 0; text-align: right;
+  font: 500 10px / 1.6 var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: color-mix(in srgb, var(--c-linen) 70%, transparent);
+}
+
+@media (max-width: 699px) {
+  .am-grid .am-card { height: min(64svh, 520px); min-height: 380px; }
+  .am-grid .am-shade {
+    background:
+      linear-gradient(0deg, rgba(12, 11, 10, 0.86) 0%, rgba(12, 11, 10, 0.5) 42%, rgba(12, 11, 10, 0) 75%),
+      rgba(12, 11, 10, 0.12);
+  }
+  .am-grid .am-copy { justify-content: flex-end; padding-bottom: 28px; }
+  .am-grid .am-title { max-width: none; font-size: clamp(32px, 9.5vw, 40px); }
+  .am-grid .am-kicker { display: none; }
+}
+.am-grid .am-when {
+  margin: 0 0 14px;
+  font: 500 12px / 1.4 var(--sans); letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--am-ink, var(--c-linen)); opacity: 0.8;
+}
+
+/* Ausgabennummer steht in der Zeile über dem Titel („03 — Herbst 2026“), auf allen Bändern. */
+.am-grid .am-when { display: flex; align-items: center; gap: 12px; }
+
+/* Unterlängen („g“, „j“) wurden vom Zeilen-Clamp abgeschnitten. */
+.am-grid .am-title { line-height: 1.12; padding-bottom: 0.12em; }
+
+.sort-toggle .sort-toggle-label { color: var(--muted); margin-right: 2px; }
+
+.archive-heading > p {
+  position: absolute;
+  right: 5%;
+  bottom: 12px;
+  font-size: 12px;
+  color: var(--c-muted);
+}
+
+@media (max-width: 760px) {
+  .archive-heading > p {
+    position: static;
+  }
+}
+.archive-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 17px 0;
+  margin-top: 65px;
+}
+
+@media (max-width: 760px) {
+  .archive-toolbar {
+    margin-top: 40px;
+    padding: 12px 0;
+  }
+}
+.archive-entry > .picture {
+  height: 460px;
+}
+
+.archive-entry-copy > p {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 27px;
+  color: var(--olive);
+  max-width: 300px;
+  line-height: 1.3;
+}
+
+@media (max-width: 760px) {
+  .archive-entry > .picture {
+    height: 420px;
+  }
+  .archive-entry-copy > p {
+    font-size: 27px;
+    max-width: none;
+  }
+  .archive-heading > p {
+    font-size: 12px;
+  }
+}
+.index .archive-entry-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 10px 30px;
+  align-items: center;
+  min-width: 0;
+}
+
+@media (max-width: 1099.98px) {
+  .index .archive-entry-copy {
+    grid-template-columns: minmax(0, 1.2fr) minmax(120px, 0.8fr);
+    gap: 10px 20px;
+  }
+}
+@media (max-width: 760px) {
+  .index .archive-entry-copy {
+    display: block;
+    min-width: 0;
+  }
+}
+.archive-entries.editorial {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  column-gap: clamp(24px, 5vw, 72px);
+  row-gap: clamp(36px, 5vw, 64px);
+  padding-top: 38px;
+}
+
+.archive-entries.index {
+  display: block;
+  padding-top: 0;
+}
+
+@media (max-width: 760px) {
+  .archive-entries.editorial {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 32px;
+  }
+}
+.empty-state .archive-studio-link {
+  margin-top: 8px;
+}

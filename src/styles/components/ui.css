@@ -1,0 +1,703 @@
+/* Allgemeine Bausteine
+
+   Allgemeine Bausteine: Buttons, Dialoge, Felder, Lade- und Fehlerzustände, Hinweise, Anmeldung.
+   Geladen auf allen Seiten (Hauptpaket, Reihenfolge in src/main.tsx).
+*/
+
+.compass {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .icon-button:hover:not(:disabled) {
+    border-color: var(--line);
+  }
+}
+.icon-button,
+.module-tools button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 20px;
+  transform: translateY(-160%);
+  z-index: 100;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 12px;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.picture {
+  position: relative;
+  overflow: hidden;
+}
+
+.picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picture[data-motion="scroll"] {
+    transition: none !important;
+  }
+}
+.picture {
+  overflow: hidden;
+}
+
+.picture[style*="aspect-ratio"] {
+  height: auto;
+}
+
+.picture img {
+  max-width: none;
+}
+
+/* Photograph motion keeps the saved crop independent from the hover treatment. */
+.picture {
+  --active-hover: 1;
+}
+
+.picture img {
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-motion="off"] .picture {
+  --active-hover: 1 !important;
+}
+
+[data-motion="off"] .picture img {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picture {
+    --active-hover: 1 !important;
+  }
+  .picture img {
+    transition: none;
+  }
+}
+/* Image status overlays reserve the existing crop/frame geometry. */
+.picture[data-image-status="loading"] > img,
+.picture[data-image-status="error"] > img {
+  visibility: hidden;
+}
+
+.footer-top .compass {
+  width: 40px;
+  height: 40px;
+}
+
+@media (max-width: 760px) {
+  .footer-top .compass {
+    width: 30px;
+    height: 30px;
+  }
+}
+.footer-top .compass {
+  width: 30px;
+  height: 30px;
+  opacity: 0.7;
+}
+
+@media (max-width: 760px) {
+  .footer-top .compass {
+    margin-left: auto;
+  }
+}
+.picture-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  cursor: zoom-in;
+}
+
+.page-state {
+  min-height: 65vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 75px 24px;
+  gap: 30px;
+}
+
+.page-state .compass {
+  color: var(--olive);
+}
+
+.page-state h1 {
+  font-size: clamp(45px, 6vw, 85px);
+}
+
+.page-state p {
+  font-size: 13px;
+  max-width: 450px;
+  color: var(--muted);
+}
+
+/* Ladezustand im Studio-Pfad (PageState zeigt dort den Kompass): dunkel wie die Studio-Seite. */
+.page-state:has(> .compass) {
+  background: #0c0b0a;
+  color: var(--c-linen);
+  box-shadow: 0 0 0 100vmax #0c0b0a;
+  clip-path: inset(0 -100vmax);
+}
+
+.page-state:has(> .compass) .compass { color: var(--c-linen); }
+
+.page-state:has(> .compass) h1 { color: var(--c-linen); }
+
+.page-state:has(> .compass) p { color: color-mix(in srgb, var(--c-linen) 70%, transparent); }
+
+@media (max-width: 760px) {
+  .page-state h1 {
+    font-size: 48px;
+  }
+  .page-state p {
+    font-size: var(--fs-xs);
+  }
+}
+.connection-error,
+.inline-error {
+  padding: 25px;
+  background: var(--c-clay-soft);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.connection-error button,
+.inline-error button {
+  text-decoration: underline;
+  margin-left: 20px;
+}
+
+.login-page {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 90px;
+  padding-top: 100px;
+  padding-bottom: 120px;
+  align-items: center;
+  min-height: 75vh;
+}
+
+@media (max-width: 760px) {
+  .login-page {
+    display: block;
+    padding-top: 50px;
+    padding-bottom: 70px;
+  }
+}
+.login-copy h1 {
+  font-size: clamp(60px, 6.3vw, 105px);
+  margin: 30px 0;
+}
+
+.login-copy h1 em {
+  color: var(--olive);
+}
+
+.login-copy > p {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.login-copy > .compass {
+  margin-top: 45px;
+  width: 45px;
+  height: 45px;
+}
+
+@media (max-width: 760px) {
+  .login-copy h1 {
+    font-size: 64px;
+    margin: 25px 0;
+  }
+  .login-copy > .compass {
+    display: none;
+  }
+}
+.login-form {
+  border-left: 1px solid var(--line);
+  padding: 15px 0 15px 65px;
+  max-width: 450px;
+}
+
+.login-form > h2 {
+  font-size: 46px;
+  margin-top: 24px;
+}
+
+.login-form > p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 14px 0 25px;
+}
+
+.login-form > small {
+  font-size: 10px;
+  line-height: 1.8;
+  color: var(--muted);
+  display: block;
+  margin-top: 22px;
+}
+
+@media (max-width: 760px) {
+  .login-form {
+    padding: 37px 0 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin-top: 35px;
+    max-width: 100%;
+  }
+  .login-form > h2 {
+    font-size: 42px;
+  }
+  .login-copy > p {
+    font-size: 11px;
+  }
+}
+.studio-page {
+  padding-top: 70px;
+  padding-bottom: 110px;
+  min-height: 75vh;
+}
+
+@media (max-width: 760px) {
+  .studio-page {
+    padding-top: 45px;
+    padding-bottom: 65px;
+  }
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-xs);
+  color: var(--c-muted);
+}
+
+.status i {
+  display: block;
+  width: 5px;
+  height: 5px;
+  background: var(--c-sage);
+  border-radius: 50%;
+}
+
+.modal {
+  border: 1px solid var(--c-line);
+  background: var(--paper);
+  color: var(--ink);
+  width: min(620px, calc(100% - 36px));
+  max-height: 90svh;
+  padding: 0;
+  overflow-y: auto;
+}
+
+.modal::backdrop {
+  background: color-mix(in srgb, var(--c-night-deep) 70%, transparent);
+  backdrop-filter: blur(5px);
+}
+
+@media (max-width: 760px) {
+  .modal {
+    width: calc(100% - 24px);
+    max-height: 94svh;
+  }
+}
+.modal-inner {
+  padding: 47px 43px 40px;
+  position: relative;
+}
+
+@media (max-width: 760px) {
+  .modal-inner {
+    padding: 42px 23px 28px;
+  }
+}
+.modal-close {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 18px 20px;
+  background: var(--c-forest-raised);
+  color: var(--c-linen);
+  box-shadow: 0 10px 40px color-mix(in srgb, var(--c-night-deep) 16%, transparent);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: var(--fs-xs);
+  max-width: calc(100% - 32px);
+  width: max-content;
+  line-height: 1.7;
+  animation: toast-in 0.3s both;
+}
+
+.toast .compass {
+  width: 21px;
+  height: 21px;
+}
+
+.toast > button {
+  color: inherit;
+  padding: 5px;
+  display: flex;
+}
+
+@media (max-width: 760px) {
+  .toast {
+    font-size: var(--fs-xs);
+    bottom: 16px;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+}
+.toast {
+  animation: wander-toast-enter 320ms var(--ui-ease-enter) both;
+}
+
+@media (max-width: 760px) {
+  .toast {
+    font-size: 12px;
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    bottom: 15px;
+  }
+  to {
+    opacity: 1;
+    bottom: 25px;
+  }
+}
+
+@keyframes wander-toast-enter {
+  from { opacity: 0; translate: 0 10px; }
+}
+
+/* Variante B: Bewegungs-Schalter auf allen Studio-Routen ausblenden */
+html:has(.studio-header) .global-motion {
+  display: none;
+}
+
+.global-motion {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: color-mix(in srgb, var(--c-chalk) 95%, transparent);
+  border: 1px solid var(--c-line);
+  border-radius: 30px;
+  min-height: 44px;
+  padding: 10px 15px;
+  font-size: 12px;
+  box-shadow: 0 2px 14px color-mix(in srgb, var(--c-ink) 6%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+@media (max-width: 760px) {
+  .global-motion {
+    bottom: 14px;
+    right: 12px;
+    padding: 10px 12px;
+  }
+  .global-motion span {
+    display: none;
+  }
+  body:has(.modular-studio) .global-motion {
+    bottom: 80px;
+  }
+  /* The motion toggle is the global floating pill everywhere (no strip on narrow story pages). */
+  .global-motion {
+    bottom: max(16px, env(safe-area-inset-bottom));
+    right: max(12px, env(safe-area-inset-right));
+  }
+}
+body:has(.home-page) .global-motion {
+  box-shadow: none;
+  font-size: 13px;
+}
+
+.day-gallery > .modal-inner {
+  padding: 60px var(--gutter) 30px;
+}
+
+.day-gallery > .modal-inner > .modal-close {
+  position: fixed;
+  top: 18px;
+  right: var(--gutter);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  z-index: 4;
+}
+
+@media (max-width: 760px) {
+  .day-gallery > .modal-inner {
+    padding-top: 65px;
+  }
+}
+.module-photo-grid .picture {
+  width: 100%;
+  aspect-ratio: var(--module-ratio, auto);
+  display: block;
+}
+
+.module-photo-grid .picture[style*="aspect-ratio"] {
+  aspect-ratio: var(--module-ratio, auto);
+}
+
+.module-photo-grid .picture:not([style*="aspect-ratio"]) {
+  aspect-ratio: 3/4;
+}
+
+.module-image .picture {
+  aspect-ratio: 3/2;
+}
+
+.module-image .single-image .wall-group .picture {
+  width: 100%;
+  height: auto;
+  max-height: var(--single-max-h);
+  overflow: hidden;
+}
+
+.preview-document .global-motion {
+  display: none;
+}
+
+.photo-selected .picture {
+  outline: 3px solid var(--c-sage);
+  outline-offset: -4px;
+}
+
+.canvas-editable .picture-button {
+  cursor: crosshair;
+}
+
+.inspector-photo-picker .picture {
+  height: 100%;
+  aspect-ratio: 1;
+}
+
+.crop-surface .picture {
+  aspect-ratio: 3/2;
+  width: 100%;
+}
+
+.crop-surface .picture[style*="aspect-ratio"] {
+  height: auto;
+}
+
+.crop-surface .picture img {
+  pointer-events: none;
+}
+
+.crop-surface .picture,
+.placement-image .picture,
+.collection-grid .picture,
+.inspector-photo-picker .picture {
+  --active-hover: 1 !important;
+}
+
+.collection-grid .picture {
+  aspect-ratio: 1;
+  height: auto;
+}
+
+@media (max-width: 760px) {
+  .modular-studio ~ .global-motion,
+  .modular-studio .global-motion {
+    bottom: 80px;
+  }
+}
+.studio-workspace:has(.module-inspector):has(.studio-mobile-tabs)
+  .global-motion {
+  bottom: 80px;
+}
+
+.film-frame .picture,
+.film-frame .picture[style*="aspect-ratio"] {
+  height: clamp(150px, 15vw, 225px) !important;
+  aspect-ratio: auto !important;
+}
+
+.film-frame .picture img {
+  height: 100%;
+}
+
+.wall-group .picture img {
+  height: 100%;
+}
+
+.wall-miniature .wall-group .picture {
+  cursor: pointer;
+}
+
+.wall-miniature .wall-group .picture img {
+  height: 100%;
+}
+
+.wall-miniature .picture {
+  --active-hover: 1 !important;
+}
+
+.wall-balanced .wall-row .picture {
+  width: 100%;
+  height: 100%;
+  display: block;
+  aspect-ratio: auto !important;
+}
+
+.wall-balanced .wall-row .picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* --- aus story-fixes.css (Kaskadenreihenfolge) --- */
+/* Wall with a lone photograph (ratio tagged by StoryExperience as --pic-ratio). */
+.journal-canvas .photo-wall:not(.wall-miniature) .wall-group > figure:only-child > .picture[style*="--pic-ratio"] {
+  width: min(100%, calc(var(--read-max-h) * var(--pic-ratio)));
+  margin-inline: auto;
+}
+
+@media (max-width: 760px) {
+  .module-header .icon-button {
+    min-width: 34px;
+    width: 34px;
+    height: 42px;
+  }
+}
+.photo-rail-shell.editorial-carousel[data-size="large"] .carousel-track .picture {
+  width: min(100%, calc(82svh * var(--frame-ratio)));
+}
+
+@media (max-width: 760px) {
+  .photo-rail-shell.editorial-carousel[data-size="large"] .carousel-track .picture {
+    width: min(100%, calc(90svh * var(--frame-ratio)));
+  }
+}
+/* Keep the footer below the initial studio viewport through chunk, auth and
+   data loading (including errors). Header heights match styles.css. Content
+   remains free to grow; no fixed height, clipping or motion override. */
+.studio-route {
+  display: flow-root;
+  min-height: calc(100vh - 99px);
+  min-height: calc(100svh - 99px);
+}
+
+@media (max-width: 760px) {
+  .studio-route {
+    min-height: calc(100vh - 79px);
+    min-height: calc(100svh - 79px);
+  }
+}
+.studio-route {
+  min-height: calc(100vh - 64px);
+  min-height: calc(100svh - 64px);
+}
+
+.picture-status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: var(--canvas-paper, var(--paper, var(--c-paper)));
+  color: var(--canvas-ink, var(--ink, var(--c-ink)));
+  font: 500 12px/1.5 Manrope, sans-serif;
+  text-align: center;
+  pointer-events: none;
+}
+
+.editorial-carousel[data-whole] .carousel-track .picture {
+  width: min(100%, calc(65svh * var(--frame-ratio)));
+  --active-hover: 1 !important;
+}
+
+@media (max-width: 760px) {
+  .editorial-carousel .carousel-track .picture {
+    width: min(100%, calc(74svh * var(--frame-ratio)));
+  }
+  .editorial-carousel[data-whole] .carousel-track .picture {
+    width: min(100%, calc(76svh * var(--frame-ratio)));
+  }
+}
+[data-motion="off"] :is(.public-header ~ main#main, .toast),
+[data-motion="off"] :is(.home-cover-image, .selected-image-link, .archive-entry .picture, .home-day-card, .picture) img {
+  animation: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.home-cover-image, .selected-image-link, .archive-entry .picture, .home-day-card, .picture) img { transition: none; }
+}
+html[data-motion="off"] :is(.button, .icon-button, .view-switch button, .text-button, .rail-arrow, .header-action, .menu-toggle, .chapter-bar-toggle):active:not(:disabled) {
+  translate: none;
+}
+
+html body :is(.archive-heading, .about-opening) h1 {
+  margin: var(--kicker-gap) 0 var(--title-gap);
+  font: 400 var(--page-title-size) / 0.94 var(--serif);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+html body :is(.archive-heading, .about-opening) h1 em { color: var(--c-moss, var(--olive)); }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Fester Hover-Zoom (fixedMotion.ts): dezent, nur mit Maus, nie bei reduzierter Bewegung.
+   Die Stärke je Modulart liefert --image-hover-scale vom Modul; ohne Wert bleibt es bei 1. */
+  html:not([data-motion="off"]) .journal-module .picture-button:hover {
+    --active-hover: var(--image-hover-scale, 1);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  html:not([data-motion="off"]) .archive-page .am-grid .am-card:hover .am-cover .picture img {
+    transform: scale(1.05);
+    --active-hover: 1.05; /* Fotos mit Ausschnitt tragen ihr transform inline; die Variable greift dort. */
+    filter: brightness(1.1) saturate(1.06);
+  }
+}
+html:not([data-motion="off"]) .archive-page .am-grid .am-cover .picture img { transition: transform 1400ms cubic-bezier(0.2, 0.6, 0.2, 1), filter 900ms ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .archive-page .am-grid .am-cover .picture img { transition: none !important; }
+}

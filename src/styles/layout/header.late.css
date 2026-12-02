@@ -1,0 +1,239 @@
+/* Kopfzeile – zweiter Teil
+
+   Kopfzeile: Marke mit W-Animation, Navigation, Menü, schmale Leiste beim Scrollen, Studio-Kopf.
+   Geladen auf allen Seiten (Hauptpaket, Reihenfolge in src/main.tsx).
+
+   Muss nach diesen Dateien geladen werden, weil Regeln hier welche von dort überschreiben:
+     – styles/base/elements.css
+     – styles/base/motion.css
+     – styles/components/ui.css
+     – styles/journal/journal.late.css
+     – styles/layout/header.css
+     – styles/pages/about.late.css
+     – styles/pages/home.css
+     – styles/story/story.late.css
+*/
+
+@media (max-width: 699px) {
+  .menu-toggle {
+    display: flex;
+    margin-left: auto;
+  }
+}
+.studio-header-label {
+  --studio-label-gap: 46px;
+  --studio-label-track: 0.14em;
+  position: absolute;
+  left: 50%;
+  top: var(--studio-label-gap);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: var(--studio-label-track);
+  text-transform: none;
+  /* The last letter carries trailing tracking: pad the start so the word sits optically centred. */
+  padding-left: var(--studio-label-track);
+  color: color-mix(in srgb, var(--paper) 70%, transparent);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  opacity: 1;
+  transition: opacity 260ms ease;
+}
+
+@media (max-width: 699px) {
+  .studio-header-label { --studio-label-gap: 45px; font-size: 13px; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-header-label { transition: none; }
+}
+[data-motion="off"] .studio-header-label { transition: none; }
+
+.site-header:is(.public-header, .studio-header) {
+  /* Masthead choreography: the mountain W settles into the wordmark as its
+     initial. Mark and lettering use separate curves per axis so their paths
+     never cross;
+  transitions (not keyframes) keep interruptions continuous. */
+  --mast-out: cubic-bezier(0.16, 0.84, 0.24, 1);
+  --mast-inout: cubic-bezier(0.55, 0, 0.3, 1);
+  --mast-collapse: 700ms;
+  --mast-expand: 780ms;
+  background: var(--brand-frame);
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  height: 164px;
+  overflow: clip;
+  padding: 0 var(--gutter);
+  transition: height var(--mast-expand) var(--mast-out);
+}
+
+@media (max-width: 699px) {
+  .site-header.studio-header { height: 136px; }
+}
+.site-header .header-action {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-fog);
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+/* Running head: in the slim bar a journey names itself in small capitals,
+   like the head of a magazine page. Hidden while the masthead is open. */
+.site-header .header-running {
+  position: absolute;
+  top: 0;
+  left: calc(var(--gutter) + 60px);
+  height: 64px;
+  max-width: calc(50% - var(--gutter) - 190px);
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--c-fog);
+  font: 500 var(--fs-xs) / 1 Manrope, sans-serif;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0;
+  translate: 0 -4px;
+  pointer-events: none;
+  transition:
+    opacity 240ms var(--ui-ease-exit),
+    translate 240ms var(--ui-ease-exit);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header .header-running { transition: none; }
+}
+[data-motion="off"] .site-header .editorial-brand svg,
+[data-motion="off"] .site-header {
+  transition: none;
+}
+
+.site-header :is(nav a, .header-action, .menu-toggle) {
+  transition-timing-function: var(--ease-out-soft);
+}
+
+.site-header .header-action {
+  transition-duration: var(--dur-quick);
+  transition-timing-function: var(--ease-out-soft);
+}
+
+:is(.public-header, .studio-header) .editorial-brand {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  width: 268px;
+  height: 84px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+@media (max-width: 699px) {
+  :is(.public-header, .studio-header) .editorial-brand {
+    width: 218px;
+    height: 80px;
+  }
+  .public-header-slot,
+  .site-header.public-header {
+    height: 136px;
+  }
+}
+.public-header-slot { border: 0; margin-bottom: -1px; padding-bottom: 1px; }
+
+/* Studio reserves only the compact masthead and keeps editing controls below it. */
+.studio-header-slot {
+  height: 64px;
+}
+
+/* Editorial glass masthead (public pages).
+   Folding is compositor-only: the header box keeps its height and the frame
+   (::before) scales from the top edge, so no layout or full repaint happens per
+   frame. The hairline (::after) travels with the frame's lower edge. Folded,
+   the frame becomes darker frosted glass, still full width with straight edges. */
+.site-header.public-header,
+.site-header.public-header.is-compact {
+  height: 164px;
+  overflow: visible;
+  background: transparent;
+  border-bottom: 0;
+  transition: none;
+}
+
+.site-header.public-header.is-compact::before,
+.site-header.studio-header.is-compact {
+  /* 10.11.: darker but still translucent (user feedback). */
+  background: color-mix(in srgb, var(--brand-frame) 90%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+
+@media (max-width: 699px) {
+  .site-header.public-header,
+  .site-header.public-header.is-compact {
+    height: 136px;
+  }
+}
+/* Studio-Header: gleiche Masthead-Optik wie die öffentlichen Seiten – keine Linie, kein Schatten. */
+.site-header.studio-header,
+.site-header.studio-header.is-compact {
+  border-bottom: 0;
+  border-color: transparent;
+  box-shadow: none;
+  outline: 0;
+}
+
+.site-header.public-header.is-compact::before,
+.site-header.public-header.is-scrolled:not(.is-compact)::before {
+  background: var(--header-glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+
+.site-header.studio-header.is-compact { background: var(--header-glass); }
+
+/* Soft rising edge as HTML layers: the clip box moves up while its content moves down by the same
+   amount, so the letter stands still and only the edge travels. Both are pure transforms (GPU). The edge
+   spans 30 % of the letter height above the clip box (same shape as the former SVG mask). */
+.header-monogram .mono-clip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -30.1%;
+  height: 130.1%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 23.1%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 23.1%);
+}
+
+.header-monogram .mono-shift {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  top: 23.1%;
+  height: 76.9%;
+}
+
+/* Reise-Inhalt: steht wegen der Ladereihenfolge hier */
+.single-frame-crop {
+  margin-top: 12px;
+}
+
+/* Startseite: steht wegen der Ladereihenfolge hier */
+.home-page .home-hero {
+  --hero-slot: 0px;
+  height: 100svh;
+}

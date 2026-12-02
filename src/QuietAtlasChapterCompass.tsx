@@ -1,6 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { ChevronDown } from "lucide-react";
-import "./chapter-rail.css";
 import { t } from "./I18n";
 import { dateLabel } from "./components";
 import { useMotionOff } from "./Motion";

@@ -1,0 +1,456 @@
+/* Grundelemente
+
+   Grundlegende HTML-Elemente ohne Klassen: Seite, Überschriften, Links, Bilder, Formularfelder.
+   Geladen auf allen Seiten (Hauptpaket, Reihenfolge in src/main.tsx).
+*/
+
+:root {
+  font-family: Manrope, Arial, sans-serif;
+  color: var(--c-ink);
+  background: var(--c-chalk);
+  font-synthesis: none;
+  --paper: var(--c-paper);
+  --ink: var(--c-ink);
+  --olive: var(--c-muted);
+  --muted: var(--c-muted);
+  --line: var(--c-line);
+  --serif: Instrument, Georgia, serif;
+  --gutter: clamp(22px, 4.2vw, 80px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 30px;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+button {
+  cursor: pointer;
+  color: inherit;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+button {
+  background: none;
+  border: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a,
+button {
+  outline-offset: 5px;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--olive);
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+h1,
+h2,
+h3,
+p,
+figure,
+blockquote {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 400;
+}
+
+h1,
+h2 {
+  font-family: var(--serif);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+
+em {
+  font-family: var(--serif);
+  font-weight: 400;
+}
+
+p {
+  line-height: 1.85;
+}
+
+::selection {
+  background: var(--c-line);
+  color: var(--c-ink);
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+  border: 1px solid var(--c-line);
+  background: var(--c-chalk);
+  color: var(--ink);
+  border-radius: 0;
+  padding: 12px 13px;
+  width: 100%;
+  min-height: 45px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 1px solid var(--olive);
+  outline-offset: 1px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--olive);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --gutter: 22px;
+  }
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    font-size: 14px;
+    padding: 11px 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* Bewegung aus: Reset für Schalter html[data-motion="off"] */
+html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+[data-reveal="up"] {
+  --reveal-y: 38px;
+}
+
+[data-reveal="down"] {
+  --reveal-y: -38px;
+}
+
+[data-reveal="left"] {
+  --reveal-x: -42px;
+}
+
+[data-reveal="right"] {
+  --reveal-x: 42px;
+}
+
+[data-reveal="zoom"] {
+  --reveal-scale: 0.96;
+}
+
+[data-reveal="none"],
+[data-reveal]:focus-within {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  /* Studio polish: a quiet "Studio" label under the wordmark, and an overview whose
+   toolbar + journey heading stay pinned directly beneath the 64px studio masthead. */
+  html {
+    scroll-behavior: auto;
+  }
+  [data-reveal],
+  [data-motion="scroll"][data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+/* WANDER journal system: warm paper, generous photography, quiet controls. */
+:root {
+  --studio-paper: var(--c-stone);
+  --panel: var(--c-chalk);
+  --accent: var(--c-olive);
+  --ink-soft: var(--c-muted);
+}
+
+body {
+  line-height: 1.6;
+}
+
+button,
+input,
+select,
+textarea {
+  font-size: 14px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--c-sage);
+  outline-offset: 4px;
+}
+
+[data-motion="off"] [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+[data-motion="preview"] {
+  transition-delay: var(--reveal-delay, 0ms) !important;
+  transition-duration: var(--reveal-duration, 1000ms) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+[data-motion="preview"][data-reveal="up"] {
+  --reveal-y: var(--reveal-distance, 24px);
+}
+
+[data-motion="preview"][data-reveal="down"] {
+  --reveal-y: calc(-1 * var(--reveal-distance, 24px));
+}
+
+[data-motion="preview"][data-reveal="left"] {
+  --reveal-x: calc(-1 * var(--reveal-distance, 24px));
+}
+
+[data-motion="preview"][data-reveal="right"] {
+  --reveal-x: var(--reveal-distance, 24px);
+}
+
+[data-motion="scroll"] {
+  transition-delay: var(--reveal-delay, 0ms) !important;
+}
+
+:root {
+  --brand-frame: var(--c-ink-black);
+  --ui-duration-feedback: 140ms;
+  --ui-duration-compact: 200ms;
+  --ui-ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ui-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ui-control-gap: 8px;
+  --ui-field-gap: 16px;
+  --ui-group-gap: 32px;
+  --ui-section-gap: 48px;
+  --paper: var(--c-paper);
+  --studio-paper: var(--c-stone);
+  --panel: var(--c-chalk);
+  --ink: var(--c-ink);
+  --olive: var(--c-olive);
+  --line: var(--c-line);
+  background: var(--c-paper);
+  color: var(--c-ink);
+}
+
+body {
+  background: var(--paper);
+}
+
+/* Motion refinement (06.11.2026): one calm vocabulary for the public site.
+   Photographs share a single slow hover curve, small controls answer within
+   the feedback window, and public pages settle in with a short opacity fade
+   (opacity only, so fixed descendants such as the compass keep their place). */
+:root {
+  --ease-image: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-image: 900ms;
+}
+
+:root {
+  /* Vertical rhythm: small / medium / chapter pause. */
+  --story-s: 48px;
+  --story-m: 72px;
+  --story-l: 112px;
+  --story-chrome: 104px; /* site header, used to size immersive covers */
+}
+
+@media (min-width: 761px) {
+  :root {
+    --story-s: 72px;
+    --story-m: 120px;
+    --story-l: 176px;
+  }
+}
+:root {
+  --focus-ring: var(--c-olive);
+  --focus-ring-offset: 3px;
+  --press-opacity: 0.85;
+}
+
+/* Selection and tap highlight */
+::selection {
+  background: color-mix(in srgb, var(--c-olive) 26%, var(--c-chalk));
+  color: var(--c-ink);
+}
+
+:where(a, button, summary, [role="button"], label, select) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --page-gutter: var(--gutter);
+  --page-top: clamp(40px, 5.4vw, 78px);
+  --kicker-gap: clamp(14px, 1.5vw, 20px);
+  --title-gap: clamp(24px, 3vw, 44px);
+  --section-gap: clamp(56px, 8vw, 120px);
+  --page-title-size: clamp(52px, 8.4vw, 132px);
+  --page-title-compact: clamp(30px, 3.7vw, 56px);
+  --edition-pad: clamp(14px, 1.7vw, 24px);
+}
+
+/* ---------- Story routes: the reserved masthead space equals the compact header ---------- */
+/* ---------- Running line: soft entrance (opacity + slight lift on the glass, no hard edge) ---------- */
+/* ---------- Edition banner: never covered by the running line / chapter glass ---------- */
+/* ---------- One source of truth for the opening screen ---------- */
+/* --compact-header: the visible compact masthead (fixed box 164px, glass scaled to 64px, see
+   refinement.css). --story-top: everything above the cover = masthead + edition/draft bar
+   (--banner-h is measured by StoryExperience). Slot, covers and the chapter bar derive from it. */
+:root {
+  --compact-header: 64px;
+}
+
+/* Die Kopfzeile rahmt die Seite: sie ist nie heller als die Seite darunter. */
+:root { --brand-frame: #0a0908; }
+
+/* ---------- 5) Leiste beim Scrollen: dunkles Milchglas, ohne Verlauf ----------
+   Gilt für die schmale Leiste und für die aufgeklappte große Kopfzeile weiter unten auf der Seite
+   (Maus über WANDER). Ganz oben auf der Seite bleibt die Kopfzeile, wie sie ist. */
+:root { --header-glass: color-mix(in srgb, var(--brand-frame) 80%, transparent); }
+
+@keyframes intro-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes image-in {
+  from {
+    transform: scale(1.035);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes chapter-compass-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lightbox-image-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sample-drift {
+  to {
+    transform: translateX(-183px);
+  }
+}
+
+@keyframes wander-w-grow {
+  /* Starts fully below the W (nothing visible); a fast-starting curve
+     brings the soft edge to the base almost immediately. */
+  from { transform: translateY(560px); }
+  to { transform: translateY(-160px); }
+}
+
+/* Time-based reveals: scroll determines when the animation starts, not its speed. */
+.reveal {
+  display: block;
+}

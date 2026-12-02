@@ -43,7 +43,6 @@ import {
 } from "./photoRailModel";
 import type { Photo } from "./types";
 import { SignatureWordmark } from "./SignatureBrand";
-import "./focus-view.css";
 
 /** The element that was activated just before the view opened (Safari does not focus buttons). */
 let lastClick: { element: Element; time: number } | null = null;

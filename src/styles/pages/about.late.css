@@ -1,0 +1,78 @@
+/* Über WANDER – zweiter Teil
+
+   Über WANDER: Eröffnung, Porträts, Text, „Was WANDER nicht ist“, FAQ, Bildnachweis.
+   Geladen auf allen Seiten (Hauptpaket, Reihenfolge in src/main.tsx).
+
+   Muss nach diesen Dateien geladen werden, weil Regeln hier welche von dort überschreiben:
+     – styles/components/focus-view.css
+     – styles/components/ui.css
+     – styles/journal/canvas.css
+     – styles/journal/editor.css
+     – styles/journal/journal.late.css
+     – styles/layout/footer.css
+     – styles/pages/about.css
+     – styles/pages/archive.css
+     – styles/pages/home.css
+     – styles/pages/home.late.css
+     – styles/story/story.css
+     – styles/story/story.late.css
+*/
+
+/* About: an editorial essay – opening, framed plate, three thoughts, a dark band, two links, credits. */
+/* The written-out wordmark replaces the former single W wherever a quiet mark is needed. */
+.toast .brand-signature { height: 11px; width: auto; aspect-ratio: 736 / 84; flex: none; }
+
+:is(.page-state-mark, .empty-state .brand-signature, .home-feature-empty .brand-signature, .archive-end .brand-signature) {
+  display: block;
+  width: clamp(120px, 14vw, 168px);
+  height: auto;
+  aspect-ratio: 736 / 84;
+  opacity: 0.6;
+}
+
+.about-hero-layer { position: absolute; inset: -10% 0; transform: translate3d(0, var(--close-y, 0px), 0); will-change: transform; }
+
+[data-motion="off"] .about-hero-layer { transform: none; will-change: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .about-hero-layer { transform: none; will-change: auto; }
+}
+.about-portrait { margin: 0; }
+
+.about-portrait .picture { display: block; width: 100%; background: #131210; }
+
+.about-portrait figcaption { margin-top: 10px; font: 400 13px / 1.4 var(--sans, "Manrope", sans-serif); letter-spacing: 0.04em; color: var(--ab-soft); }
+
+@media (min-width: 900px) {
+  .about-portrait.is-1 > *, .about-portrait.is-2 > * { flex: 1 1 auto; min-height: 0; display: flex; }
+}
+/* Gestalten: drei hohe Filmbilder, Titel und Satz unten im Bild auf weichem Verlauf */
+.about-trio { list-style: none; margin: clamp(32px, 4vw, 56px) 0 0; padding: 0; display: grid; gap: clamp(8px, 1vw, 14px); }
+
+.about-note { max-width: 60ch; margin: clamp(24px, 2.6vw, 36px) 0 0; }
+
+/* Deine Fotos */
+.about-promises { list-style: none; margin: clamp(28px, 3.4vw, 48px) 0 0; padding: 0; max-width: 62ch; }
+
+/* Was WANDER nicht ist */
+.about-not { position: relative; isolation: isolate; overflow: hidden; margin-top: clamp(72px, 10vw, 150px); padding: clamp(80px, 12vw, 170px) var(--ab-edge); }
+
+.about-not-list { list-style: none; margin: clamp(20px, 3vw, 40px) 0 0; padding: 0; }
+
+.about-not-final { margin: clamp(28px, 4vw, 56px) 0 0; font: italic 400 clamp(28px, 4.4vw, 60px) / 1.1 var(--serif); color: var(--ab-ink); }
+
+/* Fragen */
+.about-faq-list { margin-top: clamp(28px, 3.4vw, 48px); max-width: 780px; border-top: 1px solid var(--ab-line); }
+
+@media (min-width: 900px) {
+  .about-faq-list { margin-top: 0; max-width: none; }
+}
+/* Abschluss */
+.about-closing { margin-top: clamp(72px, 10vw, 150px); }
+
+.about-cta.is-quiet { font-weight: 400; opacity: 0.8; }
+
+/* Über WANDER: bisher 84svh unter der 164px-Kopfzeile; jetzt füllt das Bild den ersten Bildschirm. */
+.about-mag .about-hero {
+  min-height: clamp(600px, 100svh, 1064px);
+}

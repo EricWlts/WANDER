@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
-const css = readFileSync(new URL("../src/journal.css", import.meta.url), "utf8");
+// All story-content and editor styles (src/styles/journal/*.css).
+const dir = new URL("../src/styles/journal/", import.meta.url);
+const css = readdirSync(dir).filter((f) => f.endsWith(".css")).sort().map((f) => readFileSync(new URL(f, dir), "utf8")).join("\n");
 
 /** All rules whose selector list names exactly the text and quote module, with their padding-block value. */
 function paddingBlockRules(): Array<{ selector: string; value: string }> {

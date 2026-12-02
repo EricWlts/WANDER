@@ -19,8 +19,6 @@ import {
 } from "./editionOverrides";
 import { defaultFocus, focusToPosition, HERO_DEVICES } from "./heroFocus";
 import type { Journey, Photo, SiteEdition } from "./types";
-import "./hero-editor.css";
-import "./edition-editor.css";
 
 const EDITIONS: { id: SiteEdition["id"]; name: () => string }[] = [
   { id: "quiet-atlas", name: () => t("First Light", "Erstes Licht") },

@@ -11,7 +11,6 @@ import { JournalCanvas } from "./JournalCanvas";
 import { useMotionOff } from "./Motion";
 import { isMotionOff } from "./motionState";
 import { contactSheet, countWord, flightOf, sheetGrid, type Box } from "./homeLightTable";
-import "./home-editions.css";
 
 /* G4: two home blocks that turn the promise into something to see.
    A – "Verwandlung": eight prints of the real example journey lie loose on a dark light table; the reader's click

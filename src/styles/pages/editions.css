@@ -1,0 +1,583 @@
+/* Editionen-Seite
+
+   Seite „Die Editionen“: geteilte Doppelseite Erstes Licht / Letztes Licht.
+   Geladen auf allen Seiten (Hauptpaket, Reihenfolge in src/main.tsx).
+*/
+
+/* Editions page: a two-page magazine spread. Two equal tall image panels,
+   a quiet type zone at the foot of each. Light edition: paper mist; dark: night. */
+html body .inspiration-page::before { content: none !important; display: none !important; background: none !important; }
+
+html body .inspiration-page { background: transparent; }
+
+html body .inspiration-page .ed-grid {
+  --ed-h: clamp(420px, calc(100svh - 330px), 760px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 24px);
+  padding: 0;
+}
+
+html body .inspiration-page .inspiration-head .page-lead { margin-bottom: clamp(20px, 2.4vw, 32px); }
+
+html body .inspiration-page .ed-card {
+  position: relative;
+  display: block;
+  height: var(--ed-h);
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--c-ink);
+  background: var(--c-stone);
+  text-decoration: none;
+  transition: box-shadow 0.5s ease;
+}
+
+html body .inspiration-page .ed-dark { color: var(--c-linen); background: var(--c-night); }
+
+html body .inspiration-page .ed-light { box-shadow: 0 0 0 1px var(--c-line) inset; }
+
+html body .inspiration-page .ed-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+html body .inspiration-page .ed-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+html body .inspiration-page .ed-light::before {
+  background: linear-gradient(to top,
+    color-mix(in srgb, var(--c-chalk) 98%, transparent) 0%,
+    color-mix(in srgb, var(--c-chalk) 94%, transparent) 26%,
+    color-mix(in srgb, var(--c-chalk) 0%, transparent) 62%);
+}
+
+html body .inspiration-page .ed-dark::before {
+  background: linear-gradient(to top,
+    color-mix(in srgb, var(--c-night) 96%, transparent) 0%,
+    color-mix(in srgb, var(--c-night) 86%, transparent) 28%,
+    color-mix(in srgb, var(--c-night) 0%, transparent) 64%);
+}
+
+html body .inspiration-page .ed-type {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0 clamp(18px, 2.2vw, 32px) clamp(16px, 1.9vw, 26px);
+}
+
+html body .inspiration-page .ed-kicker {
+  font: 500 var(--fs-xs) / 1.4 var(--sans);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--c-olive);
+}
+
+html body .inspiration-page .ed-dark .ed-kicker { color: var(--c-mist); }
+
+html body .inspiration-page .ed-type :is(h2, h3) {
+  margin: 8px 0 4px;
+  font: 400 clamp(38px, 4.4vw, 68px) / 0.98 var(--serif);
+  letter-spacing: -0.025em;
+}
+
+html body .inspiration-page .ed-type :is(h2, h3)::after { content: none; }
+
+html body .inspiration-page .ed-sample {
+  font: italic 400 clamp(15px, 1.35vw, 19px) / 1.3 var(--serif);
+  color: var(--c-ink-soft);
+}
+
+html body .inspiration-page .ed-dark .ed-sample { color: var(--c-fog); }
+
+html body .inspiration-page .ed-foot {
+  align-self: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 20px;
+  margin-top: clamp(12px, 1.4vw, 18px);
+  padding-top: 11px;
+  border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}
+
+html body .inspiration-page .ed-traits {
+  font: 500 var(--fs-xs) / 1.5 var(--sans);
+  font-variant-caps: all-small-caps;
+  text-transform: lowercase;
+  letter-spacing: 0.14em;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+html body .inspiration-page .ed-traits span + span::before { content: "\00b7"; margin: 0 0.7em; }
+
+html body .inspiration-page .ed-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 13px / 1.4 var(--sans);
+  color: var(--c-moss);
+}
+
+html body .inspiration-page .ed-dark .ed-link { color: var(--c-linen); }
+
+html body .inspiration-page .ed-link svg { transition: transform 0.4s ease; }
+
+html body .inspiration-page .ed-card:focus-visible {
+  box-shadow: 0 30px 50px -30px color-mix(in srgb, var(--c-ink-black) 55%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html body .inspiration-page .ed-card:hover {
+    box-shadow: 0 30px 50px -30px color-mix(in srgb, var(--c-ink-black) 55%, transparent);
+  }
+}
+html body .inspiration-page .ed-card:focus-visible .ed-image { transform: scale(1.02); }
+
+@media (hover: hover) and (pointer: fine) {
+  html body .inspiration-page .ed-card:hover .ed-image { transform: scale(1.02); }
+  html body .inspiration-page .ed-card:hover .ed-link svg { transform: translate(2px, -2px); }
+}
+html body .inspiration-page .ed-card:focus-visible { outline: 2px solid var(--c-moss); outline-offset: 3px; }
+
+@media (max-width: 760px) {
+  html body .inspiration-page .ed-grid { grid-template-columns: 1fr; gap: 16px; --ed-h: min(128vw, 560px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .inspiration-page .ed-image, html body .inspiration-page .ed-link svg { transition: none; }
+  @media (hover: hover) and (pointer: fine) {
+    html body .inspiration-page .ed-card:hover .ed-image { transform: none; }
+  }
+}
+html[data-motion="off"] body .inspiration-page .ed-image,
+html[data-motion="off"] body .inspiration-page .ed-link svg { transition: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-motion="off"] body .inspiration-page .ed-card:hover .ed-image,
+  html[data-motion="off"] body .inspiration-page .ed-card:hover .ed-link svg { transform: none; }
+}
+/* Studio-set cover crop on the edition cards (same breakpoints as the home hero). */
+html body .inspiration-page .ed-image.has-cover-focus { object-position: var(--cover-pos-desktop, 50% 50%); }
+
+@media (max-width: 1100px) {
+  html body .inspiration-page .ed-image.has-cover-focus { object-position: var(--cover-pos-tablet, 50% 50%); }
+}
+@media (max-width: 760px) {
+  html body .inspiration-page .ed-image.has-cover-focus { object-position: var(--cover-pos-mobile, 50% 50%); }
+}
+/* Mobile carousel: pager hidden on desktop. */
+html body .inspiration-page .ed-pager { display: none; }
+
+@media (max-width: 760px) {
+  html body .inspiration-page .ed-grid {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter, 20px) * -1);
+    padding-inline: var(--gutter, 20px);
+    scroll-padding-inline: var(--gutter, 20px);
+  }
+  html body .inspiration-page .ed-grid::-webkit-scrollbar { display: none; }
+  html body .inspiration-page .ed-card {
+    flex: 0 0 87vw;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  html:not([data-motion="off"]) body .inspiration-page .ed-grid { scroll-behavior: smooth; }
+  /* Light edition: passe-partout frame around the photo; dark stays full-bleed. */
+  html body .inspiration-page .ed-light { background: var(--c-paper); }
+  html body .inspiration-page .ed-light .ed-image {
+    inset: 12px 12px 12px 12px;
+    width: calc(100% - 24px);
+    height: calc(100% - 24px);
+    outline: 1px solid color-mix(in srgb, var(--c-ink) 18%, transparent);
+    outline-offset: 0;
+  }
+  html body .inspiration-page .ed-light::before { inset: 12px; }
+  html body .inspiration-page .ed-light .ed-type { padding-inline: 28px; padding-bottom: 28px; }
+  html body .inspiration-page .ed-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  html body .inspiration-page .ed-dot {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  html body .inspiration-page .ed-dot::after {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    border: 1px solid var(--c-ink-soft);
+    transition: background-color 0.3s ease;
+  }
+  html body .inspiration-page .ed-dot[aria-current="true"]::after { background: var(--c-moss); border-color: var(--c-moss); }
+  html body .inspiration-page .ed-dot:focus-visible { outline: 2px solid var(--c-moss); outline-offset: 1px; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  html body .inspiration-page .ed-grid { scroll-behavior: auto !important; }
+  html body .inspiration-page .ed-dot::after { transition: none; }
+}
+html[data-motion="off"] body .inspiration-page .ed-dot::after { transition: none; }
+
+/* A trait never breaks inside itself ("mit Rändern" moves to the next line as a whole). */
+html body .inspiration-page .ed-traits span { white-space: nowrap; display: inline-block; }
+
+/* Journey title images: no hover zoom; only the parallax wrapper moves them. */
+html body .inspiration-page .ed-card:focus-visible .ed-image {
+  transform: none !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html body .inspiration-page .ed-card:hover .ed-image {
+    transform: none !important;
+  }
+}
+/* ---------- Layout: whole page above the fold (desktop) ---------- */
+html body :is(main, section).inspiration-page { padding-top: clamp(16px, 1.6vw, 24px); padding-bottom: clamp(12px, 1.4vw, 22px); }
+
+html body :is(main, section).inspiration-page .inspiration-head :is(h1, h2) { margin: 10px 0 8px; }
+
+html body :is(main, section).inspiration-page .inspiration-head .page-lead { margin: 0 0 clamp(12px, 1.4vw, 20px); }
+
+html body :is(main, section).inspiration-page .ed-grid {
+  /* header (~165px) + compact title block (~150px) + breathing room */
+  --ed-h: clamp(420px, calc(100vh - 350px), 760px);
+  --ed-h: clamp(420px, calc(100svh - 350px), 760px);
+}
+
+html body :is(main, section).inspiration-page .reference-note { margin-top: 14px; }
+
+/* ---------- Hover: identical, calm on both cards ---------- */
+html body :is(main, section).inspiration-page .ed-card { transition: box-shadow 0.6s ease; }
+
+html body :is(main, section).inspiration-page .ed-image {
+  transition: filter 0.7s ease;
+}
+
+/* The dark image needs a lift to read the same: gentle brightening. */
+html body :is(main, section).inspiration-page .ed-dark:focus-visible .ed-image { filter: brightness(1.08) saturate(1.03); }
+
+@media (hover: hover) and (pointer: fine) {
+  html body :is(main, section).inspiration-page .ed-dark:hover .ed-image { filter: brightness(1.08) saturate(1.03); }
+}
+html body :is(main, section).inspiration-page .ed-light:focus-visible .ed-image { filter: brightness(1.02); }
+
+@media (hover: hover) and (pointer: fine) {
+  html body :is(main, section).inspiration-page .ed-light:hover .ed-image { filter: brightness(1.02); }
+}
+/* Edge light on both: hairline inset, stronger on hover. */
+html body :is(main, section).inspiration-page .ed-light:focus-visible {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-moss) 45%, transparent) inset,
+              0 30px 50px -30px color-mix(in srgb, var(--c-ink-black) 55%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html body :is(main, section).inspiration-page .ed-light:hover {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-moss) 45%, transparent) inset,
+                0 30px 50px -30px color-mix(in srgb, var(--c-ink-black) 55%, transparent);
+  }
+}
+html body :is(main, section).inspiration-page .ed-dark { box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-linen) 10%, transparent) inset; }
+
+html body :is(main, section).inspiration-page .ed-dark:focus-visible {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-linen) 38%, transparent) inset,
+              0 30px 50px -30px color-mix(in srgb, var(--c-ink-black) 70%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html body :is(main, section).inspiration-page .ed-dark:hover {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-linen) 38%, transparent) inset,
+                0 30px 50px -30px color-mix(in srgb, var(--c-ink-black) 70%, transparent);
+  }
+}
+/* Footer line + arrow move the same way on both. */
+html body :is(main, section).inspiration-page .ed-foot { transition: border-color 0.5s ease; }
+
+html body :is(main, section).inspiration-page .ed-card:focus-visible .ed-foot { border-top-color: color-mix(in srgb, currentColor 55%, transparent); }
+
+@media (hover: hover) and (pointer: fine) {
+  html body :is(main, section).inspiration-page .ed-card:hover .ed-foot { border-top-color: color-mix(in srgb, currentColor 55%, transparent); }
+}
+html body :is(main, section).inspiration-page .ed-card:focus-visible .ed-link svg { transform: translate(2px, -2px); }
+
+@media (max-width: 760px) {
+  html body :is(main, section).inspiration-page .ed-grid { --ed-h: min(124vw, 560px, calc(100svh - 200px)); }
+  html body :is(main, section).inspiration-page .ed-traits { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body :is(main, section).inspiration-page .ed-card, html body :is(main, section).inspiration-page .ed-image, html body :is(main, section).inspiration-page .ed-foot { transition: none; }
+}
+html[data-motion="off"] body :is(main, section).inspiration-page :is(.ed-card, .ed-image, .ed-foot) { transition: none; }
+
+/* 13.11.: Erstes Licht – eigener Hover-Moment „der Nebel lichtet sich“ (Gegenstück zur aufglühenden
+   Sonne bei Letztes Licht): der Papiernebel am unteren Rand zieht sich etwas zurück, das Bild wird
+   klarer und kühler. Nur mit Maus, nie bei reduzierter Bewegung. */
+html body .inspiration-page .ed-light::before {
+  transform-origin: 50% 100%;
+  transition: transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 1.1s ease;
+}
+
+html body .inspiration-page .ed-light .ed-image {
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), filter 1.1s ease;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) body .inspiration-page .ed-light:hover::before {
+    transform: scaleY(0.8);
+    opacity: 0.94;
+  }
+  html:not([data-motion="off"]) body .inspiration-page .ed-light:hover .ed-image {
+    filter: brightness(1.05) contrast(1.08) saturate(1.22);
+  }
+}
+html:not([data-motion="off"]) body .inspiration-page .ed-light:focus-visible::before { transform: scaleY(0.8); opacity: 0.94; }
+
+html:not([data-motion="off"]) body .inspiration-page .ed-light:focus-visible .ed-image { filter: brightness(1.05) contrast(1.08) saturate(1.22); }
+
+@media (prefers-reduced-motion: reduce) {
+  html body .inspiration-page .ed-light::before { transition: none; transform: none !important; }
+}
+html[data-motion="off"] body .inspiration-page .ed-light::before { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* 15.11. (überarbeitet) – Geteilte Editionen-Seite: eine Naht, ohne Layout pro Bild.
+   Beide Hälften liegen als volle Ebenen übereinander; die dunkle zeigt sich per clip-path erst ab der
+   Naht (50 %, beim Überfahren 56 % bzw. 44 %). Die Bilder stehen still, die Überschrift auf der Naht färbt sich
+   per clip-path um, die Texte stehen still. Keine animierte Variable an <html>. Die Kopfzeile (header.css)
+   folgt derselben Naht. Nur Desktop. */
+  html body main#main.inspiration-page .ed-traits { transition: none !important; }
+}
+html[data-motion="off"] body main#main.inspiration-page .ed-traits { transition: none !important; }
+
+html body main#main.inspiration-page .ed-seam-title { display: none; }
+
+@media (min-width: 761px) {
+  html:root body main#main.inspiration-page .ed-grid { grid-template-columns: minmax(0, 1fr); }
+  html:root body main#main.inspiration-page .ed-grid > .ed-card { grid-area: 1 / 1; }
+  html:root body main#main.inspiration-page .ed-dark {
+    clip-path: inset(0 0 0 50%);
+    transition: clip-path 900ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.6s ease;
+  }
+  /* Bilder decken die größte Hälfte (56 %) ab und stehen still; die Naht gibt nur mehr oder weniger frei. */
+  html:root body main#main.inspiration-page .ed-light .ed-image,
+  html:root body main#main.inspiration-page .ed-light::before { inset: 0 auto 0 0; width: 56%; }
+  html:root body main#main.inspiration-page .ed-dark .ed-image { inset: 0 0 0 auto; width: 56%; }
+  /* Texte stehen fest in den äußeren 44 %: dort liegt nie die andere Hälfte, auch beim Überfahren nicht. */
+  html:root body main#main.inspiration-page .ed-light .ed-type { inset: auto 56% 0 0; }
+  html:root body main#main.inspiration-page .ed-dark .ed-type { inset: auto 0 0 56%; }
+  /* Kein dunkler Verlauf über der hellen Hälfte. */
+  html:root body main#main.inspiration-page .ed-light::after { content: none; }
+  html:root body main#main.inspiration-page .ed-traits,
+  html:root body main#main.inspiration-page .ed-card .ed-link { transition: opacity 420ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  html:root body main#main.inspiration-page .ed-card .ed-link { flex: none; white-space: nowrap; }
+  /* Merkmale und Verweis in beiden Hälften gleich: Verweis immer in eigener Zeile darunter. */
+  html:root body main#main.inspiration-page .ed-card .ed-foot { flex-wrap: wrap; row-gap: 10px; }
+  html:root body main#main.inspiration-page .ed-card .ed-foot .ed-traits { flex: 1 1 100%; }
+  @media (hover: hover) and (pointer: fine) {
+    html:root body main#main.inspiration-page .ed-grid:has(.ed-light:hover) .ed-dark { clip-path: inset(0 0 0 56%); }
+    html:root body main#main.inspiration-page:has(.ed-light:hover) .ed-seam-title { --seam-shift: 6vw; }
+    html:root body main#main.inspiration-page .ed-grid:has(.ed-dark:hover) .ed-dark { clip-path: inset(0 0 0 44%); }
+    html:root body main#main.inspiration-page:has(.ed-dark:hover) .ed-seam-title { --seam-shift: -6vw; }
+    html:root body main#main.inspiration-page .ed-grid:has(.ed-dark:hover) .ed-light .ed-image { filter: brightness(0.93) saturate(0.94); }
+    html:root body main#main.inspiration-page .ed-grid:has(.ed-light:hover) .ed-dark .ed-image { filter: brightness(0.82); }
+  }
+  html:root body main#main.inspiration-page .ed-grid:has(.ed-light:focus-visible) .ed-dark { clip-path: inset(0 0 0 56%); }
+  html:root body main#main.inspiration-page:has(.ed-light:focus-visible) .ed-seam-title { --seam-shift: 6vw; }
+  html:root body main#main.inspiration-page .ed-grid:has(.ed-dark:focus-visible) .ed-dark { clip-path: inset(0 0 0 44%); }
+  html:root body main#main.inspiration-page:has(.ed-dark:focus-visible) .ed-seam-title { --seam-shift: -6vw; }
+  /* Die echte Überschrift bleibt für Screenreader; sichtbar ist die Fassung auf der Naht. */
+  html:root body main#main.inspiration-page .inspiration-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  html:root body main#main.inspiration-page .ed-seam-title {
+    --seam-shift: 0vw;
+    position: absolute;
+    z-index: 2;
+    top: clamp(132px, 19svh, 200px);
+    left: calc(50% - 50vw);
+    width: 100vw;
+    display: grid;
+    overflow: clip;
+    pointer-events: none;
+  }
+  /* Zwei deckungsgleiche Kopien, an der Naht (50vw + --seam-shift) geschnitten: links hell (Leinen), rechts dunkel (Tinte). */
+  html:root body main#main.inspiration-page .ed-seam-copy {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    transition: clip-path 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  html:root body main#main.inspiration-page .ed-seam-copy.is-ink {
+    color: var(--c-linen);
+    text-shadow: none;
+    clip-path: inset(-24px calc(50% - var(--seam-shift)) -24px -24px);
+  }
+  html:root body main#main.inspiration-page .ed-seam-copy.is-linen {
+    color: var(--c-ink);
+    text-shadow: none;
+    clip-path: inset(-24px -24px -24px calc(50% + var(--seam-shift)));
+  }
+  html:root body main#main.inspiration-page .ed-seam-line {
+    font: 400 clamp(34px, 3.5vw, 58px) / 1.04 var(--serif);
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+  }
+  html:root body main#main.inspiration-page .ed-seam-line.is-italic { font-style: italic; }
+  /* Italic line: same tone as the first line, just quieter – no extra colour. */
+  html:root body main#main.inspiration-page .is-ink .ed-seam-line.is-italic { color: color-mix(in srgb, var(--c-linen) 72%, transparent); }
+  html:root body main#main.inspiration-page .is-linen .ed-seam-line.is-italic { color: color-mix(in srgb, var(--c-ink) 72%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root body main#main.inspiration-page :is(.ed-dark, .ed-seam-copy, .ed-card .ed-link) { transition: none !important; }
+}
+html[data-motion="off"] body main#main.inspiration-page :is(.ed-dark, .ed-seam-copy, .ed-card .ed-link) { transition: none !important; }
+
+/* Kein heller Streifen zwischen den Bildern und der Fußzeile. */
+html body main#main.inspiration-page { padding-bottom: 0; }
+
+/* ---------- 4) Editionen: geteilter erster Bildschirm (TEST) ----------
+   Links „Erstes Licht“, rechts „Letztes Licht“, Kopfzeile auf der Naht. Gilt nur für die eigene
+   Seite (main), nicht für eingebettete Abschnitte. */
+html body main#main.inspiration-page {
+  position: relative;
+  padding-top: 0;
+  --ed-head: 164px;
+  --ed-edge: max(var(--gutter, 24px), calc((100vw - 1680px) / 2));
+  --ed-bar: clamp(72px, 9svh, 88px);
+}
+
+html body main#main.inspiration-page .ed-grid {
+  --ed-h: max(560px, 100svh);
+  width: 100vw;
+  max-width: 100vw;
+  margin: 0 calc(50% - 50vw);
+  gap: 0;
+  min-height: var(--ed-h);
+  background: var(--c-night);
+}
+
+/* Einstieg klein oben links auf dem Bild, wie im Archiv. */
+html body main#main.inspiration-page .inspiration-head {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--ed-head) + clamp(4px, 1.2svh, 16px));
+  left: 0;
+  right: 50%;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  color: var(--c-linen);
+  text-shadow: 0 1px 18px rgba(12, 11, 10, 0.45);
+}
+
+html body main#main.inspiration-page .inspiration-head :is(h1, h2) {
+  margin: 8px 0 0;
+  color: var(--c-linen);
+  font-size: clamp(24px, 2.3vw, 34px);
+  line-height: 1.12;
+}
+
+html body main#main.inspiration-page .inspiration-head :is(h1, h2) em { display: block; color: color-mix(in srgb, var(--c-linen) 72%, transparent); }
+
+/* Abdunklung oben auf beiden Hälften, damit Logo, Navigation und Einstieg lesbar bleiben. */
+html body main#main.inspiration-page .ed-card { box-shadow: none; }
+
+html body main#main.inspiration-page .ed-card::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 360px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(12, 11, 10, 0.62) 0, rgba(12, 11, 10, 0.32) 170px, rgba(12, 11, 10, 0) 100%);
+}
+
+/* Text unten: links bündig zum Seitenrand, unten über dem schwebenden „Bewegung“-Knopf. */
+html body main#main.inspiration-page .ed-type {
+  padding: 0 clamp(24px, 3.2vw, 56px) var(--ed-bar);
+}
+
+html body main#main.inspiration-page .ed-card:first-child .ed-type { padding-left: var(--ed-edge); }
+
+html body main#main.inspiration-page .ed-card:last-child .ed-type { padding-right: var(--ed-edge); }
+
+@media (max-width: 760px) {
+  html body main#main.inspiration-page { --ed-head: 136px; }
+  /* Handy: kein Karussell, die Hälften stehen übereinander (hell oben, dunkel unten). */
+  html body main#main.inspiration-page .ed-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    overflow: visible;
+    padding-inline: 0;
+    margin: 0 calc(50% - 50vw);
+    scroll-snap-type: none;
+  }
+  html body main#main.inspiration-page .ed-card { flex: none; height: max(360px, 50svh); }
+  html body main#main.inspiration-page .ed-card:first-child { height: max(440px, 56svh); }
+  html body main#main.inspiration-page .ed-card:last-child::after { content: none; }
+  html body main#main.inspiration-page .ed-light .ed-image { inset: 0; width: 100%; height: 100%; outline: 0; }
+  html body main#main.inspiration-page .ed-light::before { inset: 0; }
+  html body main#main.inspiration-page .ed-type,
+  html body main#main.inspiration-page .ed-light .ed-type { padding: 0 var(--gutter, 20px) 24px; }
+  html body main#main.inspiration-page .ed-card:last-child .ed-type { padding-bottom: var(--ed-bar); }
+  html body main#main.inspiration-page .inspiration-head { right: 0; }
+  html body main#main.inspiration-page .ed-pager { display: none; }
+}
+html body :is(.archive-heading, .about-opening, .inspiration-head) > .eyebrow {
+  display: block;
+  margin: 0;
+  font: 500 var(--fs-xs) / 1.6 var(--sans);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--c-olive, var(--olive));
+}
+
+/* Editions: compact full-width masthead */
+html body .inspiration-head { max-width: none; }
+
+html body .inspiration-head :is(h1, h2) {
+  margin: var(--kicker-gap) 0 12px;
+  font: 400 var(--page-title-compact) / 1.06 var(--serif);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+html body .inspiration-head :is(h1, h2) em { color: var(--c-moss, var(--olive)); font-style: italic; }
+
+.home-page #editionen { max-width: 1680px; }

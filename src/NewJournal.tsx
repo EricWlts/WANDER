@@ -40,8 +40,6 @@ import { readLights, type PhotoLight } from "./photoMood";
 import { editionTraits } from "./editionCopy";
 import { StoryCreating } from "./StoryCreating";
 import type { Journey } from "./types";
-import "./edition-editor.css";
-import "./new-story.css";
 
 /** A print mounts blurred and pale and "develops" once its image has loaded. */
 const develop = (e: SyntheticEvent<HTMLImageElement>) => e.currentTarget.setAttribute("data-developed", "");

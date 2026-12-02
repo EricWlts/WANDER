@@ -252,10 +252,40 @@ function StudioRoute({ page }: { page: StudioPageName }) {
 // The mountain-W build-up plays once per page load, and never while the header
 // is (or becomes) compact, so the W can never be missing from the wordmark.
 let brandIntroPlayed = false;
+/** Resolves once the page has its data and first photo decoded (at most `maxMs`), then after two frames:
+ *  the W intro then no longer competes with the page load for the main thread (stutter in Chrome). */
+function waitForCalmStart(maxMs = 900): Promise<void> {
+  return new Promise((resolve) => {
+    let done = false;
+    let decoding = false;
+    const go = () => {
+      if (done) return;
+      done = true;
+      observer.disconnect();
+      window.clearTimeout(cap);
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve()));
+    };
+    const check = () => {
+      if (done || decoding) return;
+      const main = document.getElementById("main");
+      if (!main || main.getAttribute("data-page-ready") === "false" || main.getAttribute("aria-busy") === "true") return;
+      decoding = true;
+      const img = main.querySelector("img");
+      if (!img) return go();
+      img.decode().catch(() => undefined).then(go);
+    };
+    const observer = new MutationObserver(check);
+    const cap = window.setTimeout(go, maxMs);
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-page-ready", "aria-busy", "src"] });
+    window.setTimeout(check, 0);
+  });
+}
 function Header() {
   const { authenticated, logout } = useApp();
   const [intro, setIntro] = useState(() => !brandIntroPlayed);
   const [introRun, setIntroRun] = useState(0);
+  // The intro waits (paused, letter hidden) until the page below has settled.
+  const [introGo, setIntroGo] = useState(false);
   const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -312,6 +342,7 @@ function Header() {
     scrollState.current = resetHeaderGesture(scrollState.current, 0, performance.now());
     setCompact(false);
     if (isMotionOff()) return;
+    setIntroGo(false);
     setIntro(true);
     setIntroRun((n) => n + 1);
   };
@@ -338,11 +369,18 @@ function Header() {
   const visualCompact = headerIsCompact(compact, publicHeader, hovered, focused, menu ? menuCompact : null);
   useEffect(() => {
     if (!intro) return;
-    const end = () => { brandIntroPlayed = true; setIntro(false); };
+    let cancelled = false;
+    void waitForCalmStart().then(() => { if (!cancelled) setIntroGo(true); });
+    return () => { cancelled = true; };
+  }, [intro, introRun]);
+  useEffect(() => {
+    if (!intro) return;
+    const end = () => { brandIntroPlayed = true; setIntro(false); setIntroGo(false); };
     if (visualCompact) { end(); return; }
-    const timer = window.setTimeout(end, 3450);
+    if (!introGo) return;
+    const timer = window.setTimeout(end, 3050);
     return () => window.clearTimeout(timer);
-  }, [intro, introRun, visualCompact]);
+  }, [intro, introGo, introRun, visualCompact]);
   // Layout effect: the compact state is set before the browser paints the new route.
   useLayoutEffect(() => {
     const story = isStoryPath(location.pathname);
@@ -437,7 +475,7 @@ function Header() {
         aria-hidden="true"
       />
       <header
-        className={`site-header ${publicHeader ? "public-header" : "studio-header"}${visualCompact ? " is-compact" : ""}${scrolled ? " is-scrolled" : ""}${isStoryPath(location.pathname) ? " is-story" : ""}${intro ? " brand-intro" : ""}${menu ? " has-open-menu" : ""}`}
+        className={`site-header ${publicHeader ? "public-header" : "studio-header"}${visualCompact ? " is-compact" : ""}${scrolled ? " is-scrolled" : ""}${isStoryPath(location.pathname) ? " is-story" : ""}${intro ? " brand-intro" : ""}${intro && introGo ? " brand-intro-go" : ""}${menu ? " has-open-menu" : ""}`}
         onPointerEnter={cancelHoverClose}
         onPointerLeave={closeHover}
         onPointerCancel={() => { cancelHoverClose(); setHovered(false); }}
@@ -563,26 +601,27 @@ function OriginalBrand({
   const id = tone ? `-${tone}` : "";
   const paint = tone ? "currentColor" : "#fff";
   if (part === "monogram") {
+    // HTML layers instead of an animated SVG mask: the letter rises behind a soft edge that moves by
+    // transform only, so every browser (Chrome too) can run it on the GPU while the page is still loading.
     return (
-      <svg className={className} viewBox="65 74 279 145" aria-hidden="true" focusable="false">
-        <defs>
-          {/* Soft-edged rising mask: the letter grows from its base upward. */}
-          <linearGradient id={`wander-mono-rise-edge${id}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#000" />
-            <stop offset="0.12" stopColor="#fff" />
-            <stop offset="1" stopColor="#fff" />
-          </linearGradient>
-          <mask id={`wander-mono-mask${id}`} maskUnits="userSpaceOnUse" x="-50" y="-700" width="1100" height="2400">
-            <rect className="mono-riser" x="-50" y="0" width="1100" height="1300" fill={`url(#wander-mono-rise-edge${id})`} />
-          </mask>
-        </defs>
-        <g transform="translate(65 74) scale(0.28)">
-          <path className="mono-fill" d={MONOGRAM_PATH} fill={paint} mask={`url(#wander-mono-mask${id})`} />
-          {/* The mountain ridge inside the W, drawn before the letter grows. */}
-          <path className="mono-ridge" d={MONOGRAM_RIDGE} fill="none" stroke={paint}
-            strokeWidth="11" strokeLinejoin="round" strokeLinecap="round" pathLength={1} />
-        </g>
-      </svg>
+      <span className={className} aria-hidden="true">
+        <span className="mono-clip">
+          <span className="mono-shift">
+            <svg viewBox="65 74 279 145" focusable="false">
+              <g transform="translate(65 74) scale(0.28)">
+                <path className="mono-fill" d={MONOGRAM_PATH} fill={paint} />
+              </g>
+            </svg>
+          </span>
+        </span>
+        {/* The mountain ridge inside the W, drawn before the letter grows. */}
+        <svg className="mono-ridge-layer" viewBox="65 74 279 145" focusable="false">
+          <g transform="translate(65 74) scale(0.28)">
+            <path className="mono-ridge" d={MONOGRAM_RIDGE} fill="none" stroke={paint}
+              strokeWidth="11" strokeLinejoin="round" strokeLinecap="round" pathLength={1} />
+          </g>
+        </svg>
+      </span>
     );
   }
   return (

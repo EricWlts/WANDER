@@ -496,14 +496,12 @@ html:has(.public-header) {
 }
 /* Doubled class weight outranks every masthead state rule above. */
 [data-motion="off"] .site-header.site-header:is(.public-header, .studio-header),
-[data-motion="off"] .site-header.site-header:is(.public-header, .studio-header) *,
-[data-motion="off"] body:has(.public-header) .chapter-compass {
+[data-motion="off"] .site-header.site-header:is(.public-header, .studio-header) * {
   transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .site-header.site-header.site-header:is(.public-header, .studio-header),
-  .site-header.site-header.site-header:is(.public-header, .studio-header) *,
-  body:has(.public-header) .chapter-compass {
+  .site-header.site-header.site-header:is(.public-header, .studio-header) * {
     transition: none;
   }
 }
@@ -675,21 +673,69 @@ body:has(.home-page) .public-header nav {
    mountain ridge inside it is drawn in one clean stroke, then the letter
    grows upward out of that ridge, and the line dissolves into the finished
    mark. Resting state (and reduced motion): the filled W only. */
+.editorial-brand .header-monogram {
+  display: block;
+  position: absolute;
+  transform-origin: top left;
+  pointer-events: auto;
+}
+/* Soft rising edge as HTML layers: the clip box moves up while its content moves down by the same
+   amount, so the letter stands still and only the edge travels. Both are pure transforms (GPU). The edge
+   spans 30 % of the letter height above the clip box (same shape as the former SVG mask). */
+.header-monogram .mono-clip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -30.1%;
+  height: 130.1%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 23.1%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 23.1%);
+}
+.header-monogram .mono-shift {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  top: 23.1%;
+  height: 76.9%;
+}
+.editorial-brand .header-monogram :is(.mono-shift > svg, .mono-ridge-layer) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  pointer-events: none;
+}
 .header-monogram .mono-ridge { stroke-dasharray: 1; stroke-dashoffset: 0; stroke-opacity: 0; }
-.header-monogram .mono-riser { transform: translateY(-160px); }
 .site-header.public-header.brand-intro .header-monogram .mono-ridge {
-  animation: wander-ridge-draw 3300ms cubic-bezier(0.4, 0, 0.3, 1) 600ms both;
+  animation: wander-ridge-draw 3300ms cubic-bezier(0.4, 0, 0.3, 1) 200ms both;
 }
-.site-header.public-header.brand-intro .header-monogram .mono-riser {
-  animation: wander-w-grow 1200ms cubic-bezier(0.1, 0.75, 0.25, 1) 1950ms both;
+.site-header.public-header.brand-intro .header-monogram .mono-clip {
+  animation: wander-w-clip 1200ms cubic-bezier(0.1, 0.75, 0.25, 1) 1550ms both;
 }
-[data-motion="off"] .site-header .header-monogram :is(.mono-ridge, .mono-riser),
+.site-header.public-header.brand-intro .header-monogram .mono-shift {
+  animation: wander-w-shift 1200ms cubic-bezier(0.1, 0.75, 0.25, 1) 1550ms both;
+}
+/* Until the page has settled the intro holds its first frame (letter hidden). */
+.site-header.public-header.brand-intro:not(.brand-intro-go) .header-monogram :is(.mono-ridge, .mono-clip, .mono-shift) {
+  animation-play-state: paused;
+}
+@keyframes wander-w-clip {
+  from { transform: translateY(106.2%); }
+  to { transform: translateY(0); }
+}
+@keyframes wander-w-shift {
+  from { transform: translateY(-138.2%); }
+  to { transform: translateY(0); }
+}
+[data-motion="off"] .site-header .header-monogram :is(.mono-ridge, .mono-clip, .mono-shift),
 [data-motion="off"] .site-header .header-running {
   animation: none;
   transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .site-header .header-monogram :is(.mono-ridge, .mono-riser) { animation: none; }
+  .site-header .header-monogram :is(.mono-ridge, .mono-clip, .mono-shift) { animation: none; }
   .site-header .header-running { transition: none; }
 }
 /* Elastic overscroll (macOS/iOS) reveals the canvas above the page. Give the

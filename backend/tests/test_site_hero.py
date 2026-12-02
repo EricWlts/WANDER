@@ -152,3 +152,31 @@ def test_invalid_upload_rejected(client):
                            data={"file": (io.BytesIO(b"not an image"), "x.jpg")}, content_type="multipart/form-data")
     assert response.status_code == 400
     assert client.get("/api/site/hero/uploads").json == []
+
+
+def test_deleted_hero_photo_is_forgotten_and_reused_id_stays_private(client, app):
+    headers = auth(client)
+    _, photo_id = journey_with_photo(client, headers)
+    assert client.put("/api/site/hero", json={"photo_id": photo_id, "focus": FOCUS}, headers=headers).status_code == 200
+    assert client.delete(f"/api/photos/{photo_id}", headers=headers).status_code == 200
+    assert client.get("/api/site/hero").json["photo"] is None
+    # SQLite hands the freed id to the next upload; that draft photograph must not become public.
+    _, reused = journey_with_photo(client, headers)
+    public = app.test_client()
+    assert reused != photo_id or public.get(f"/media/{reused}/640").status_code == 404
+
+
+def test_hero_holder_journey_cannot_be_deleted_or_published(client, app):
+    headers = auth(client)
+    uploaded = client.post("/api/site/hero/photo", headers=headers,
+                           data={"file": (image_file(), "h.jpg")}, content_type="multipart/form-data")
+    assert uploaded.status_code == 201, uploaded.json
+    with app.app_context():
+        from backend.models import Journey
+        holder_id = db.session.scalar(db.select(Journey.id).where(Journey.slug == "__site-hero__"))
+    assert client.delete(f"/api/journeys/{holder_id}", headers=headers).status_code == 403
+    assert client.patch(f"/api/journeys/{holder_id}", json={"published": True}, headers=headers).status_code == 403
+
+
+def test_non_ascii_csrf_token_is_rejected_cleanly(client):
+    assert client.post("/api/journeys", json={}, headers={"X-CSRF-Token": "é"}).status_code == 403

@@ -140,7 +140,8 @@ def create_app(config=None):
     def csrf():
         if request.method in {"POST", "PATCH", "PUT", "DELETE"}:
             token = request.headers.get("X-CSRF-Token", "")
-            if not token or not hmac.compare_digest(token, session.get("csrf", "")):
+            # Compare bytes: compare_digest raises TypeError (a 500) on non-ASCII str input.
+            if not token or not hmac.compare_digest(token.encode(), session.get("csrf", "").encode()):
                 abort(403, description="Your session has expired. Refresh the page and try again.")
 
     @app.after_request
@@ -342,6 +343,8 @@ def create_app(config=None):
         return value
 
     def update_journey(journey, data):
+        if journey.slug == HERO_HOLDER_SLUG and data.get("published"):
+            abort(403, description="This helper journey cannot be published.")
         if editions_j.is_edition_slug(journey.slug) and (
                 data.get("story_template", journey.story_template) != journey.story_template
                 or data.get("preset", journey.preset) != journey.preset or data.get("published") is False):
@@ -609,7 +612,39 @@ def create_app(config=None):
             names = [f"{photo.filename}-{size}.webp" for size in VARIANT_SIZES]
             names += [f"{photo.filename}-master{suffix}" for suffix in MASTER_SUFFIXES]
             for name in names:
-                (Path(app.config["UPLOAD_FOLDER"]) / name).unlink(missing_ok=True)
+                try:
+                    (Path(app.config["UPLOAD_FOLDER"]) / name).unlink(missing_ok=True)
+                except OSError:
+                    # The database row is already gone; a leftover file must not turn into a 500.
+                    app.logger.exception("Could not remove %s", name)
+
+    def forget_site_references(photo_ids=(), journey_id=None):
+        """Drop deleted photographs/journeys from the site settings. SQLite reuses freed ids, so a stale
+        reference could otherwise make a later draft photograph or journey publicly visible."""
+        photo_ids = set(photo_ids)
+        hit = lambda ref: type(ref) is int and ref in photo_ids
+        row = db.session.get(SiteSetting, HERO_KEY)
+        if row and hit(hero_photo_id()):
+            db.session.delete(row)
+        for edition in EDITION_IDS:
+            row = db.session.get(SiteSetting, edition_key(edition))
+            if not row or not isinstance(row.value, dict):
+                continue
+            value = dict(row.value)
+            slots = value.get("slots") if isinstance(value.get("slots"), list) else []
+            if hit(value.get("cover_photo_id")) or any(hit(ref) for ref in slots):
+                if hit(value.get("cover_photo_id")):
+                    value["cover_photo_id"] = None
+                value["slots"] = [None if hit(ref) else ref for ref in slots]
+                row.value = value
+        if journey_id is not None:
+            row = db.session.get(SiteSetting, EXAMPLES_KEY)
+            if row and isinstance(row.value, dict) and journey_id in row.value.values():
+                value = {edition: ref for edition, ref in row.value.items() if ref != journey_id}
+                if value:
+                    row.value = value
+                else:
+                    db.session.delete(row)
 
     @app.delete("/api/journeys/<int:journey_id>")
     @admin_required
@@ -617,7 +652,10 @@ def create_app(config=None):
         journey = db.get_or_404(Journey, journey_id)
         if editions_j.is_edition_slug(journey.slug):
             abort(403, description="Editions cannot be deleted.")
+        if journey.slug == HERO_HOLDER_SLUG:
+            abort(403, description="This helper journey cannot be deleted.")
         photos = list(journey.photos)
+        forget_site_references((p.id for p in photos), journey.id)
         db.session.delete(journey)
         db.session.commit()
         for photo in photos:
@@ -871,6 +909,7 @@ def create_app(config=None):
         # A permanent source deletion also removes public references before its files disappear.
         if journey.published_data:
             journey.published_data = remove_from_snapshot(journey.published_data, photo.id)
+        forget_site_references([photo.id])
         db.session.delete(photo)
         response = finish_journey_write(journey)
         remove_photo_files(photo)

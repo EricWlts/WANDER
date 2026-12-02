@@ -1,109 +1,196 @@
-# WANDER
+<p align="center">
+  <img src=".github/readme/home.jpg" alt="WANDER – Startseite: „Manche Momente bleiben.“ über einer Berglandschaft im Abendlicht" width="100%">
+</p>
 
-Ein lokal ausführbares Fotojournal mit React, TypeScript, Vite, Flask, SQLAlchemy und SQLite. Neutrales Hellgrau, atmosphärische dunkle Flächen, Instrument Serif und Manrope bilden das Gestaltungssystem; eigene Bilder und Texte bleiben von der Oberflächensprache unabhängig.
+<h1 align="center">WANDER</h1>
 
-## Start
+<p align="center">
+  <strong>Ein Fotojournal für Reisen, Momente und Sammlungen – erzählt wie in einem Magazin.</strong><br>
+  <a href="https://ericwlts.github.io/WANDER/">Live ansehen</a> ·
+  <a href="#zwei-editionen">Editionen</a> ·
+  <a href="#so-entsteht-eine-geschichte">So entsteht eine Geschichte</a> ·
+  <a href="#technik">Technik</a> ·
+  <a href="#lokal-starten">Lokal starten</a>
+</p>
 
-Voraussetzungen: Python ab 3.11 und Node.js ab 22.12.
+---
 
-```sh
-sh setup.sh
-npm start
+## Die Idee
+
+Wir fotografieren viel. Die schönsten Bilder gehen trotzdem unter: irgendwo zwischen viertausend anderen
+auf dem Handy, ohne Zusammenhang und ohne Geschichte.
+
+**WANDER gibt ihnen einen Platz.** Aus einer Handvoll Fotos wird in wenigen Minuten eine ruhige, editoriale
+Bildstrecke mit großen Bildern, viel Weißraum und klarer Typografie. Sie liest sich wie eine Reportage, nicht
+wie ein Feed.
+
+<p align="center">
+  <img src=".github/readme/home-lighttable.jpg" alt="Leuchttisch: vierzehn unsortierte Fotos, bereit für eine Geschichte" width="100%">
+</p>
+
+<p align="center"><em>Vierzehn Fotos. Irgendwo zwischen viertausend anderen. Daraus wird eine Geschichte.</em></p>
+
+## Zwei Editionen
+
+Jede Geschichte bekommt ihr Licht. Die Edition bestimmt Farbwelt, Bildrahmen, Typografie und Rhythmus.
+Gestalten musst du dafür nichts, und sie lässt sich trotzdem Modul für Modul mischen.
+
+<p align="center">
+  <img src=".github/readme/editions.jpg" alt="Die Editionen: Erstes Licht (hell) und Letztes Licht (dunkel) nebeneinander" width="100%">
+</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src=".github/readme/story-light.jpg" alt="Erstes Licht: „Zwischen Schnee und Stille“, gerahmtes Titelbild über dem Berner Oberland">
+      <p><strong>Erstes Licht</strong><br>Hell, gerahmt, still. Papierrand um die Bilder, Bildunterschriften in Serife, viel Luft.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src=".github/readme/story-dark.jpg" alt="Letztes Licht: „Elf Sommertage auf Teneriffa.“, randloses dunkles Titelbild">
+      <p><strong>Letztes Licht</strong><br>Dunkel, randlos, filmisch. Die Bilder laufen bis an den Rand, die Seite wird zur Leinwand.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src=".github/readme/story-light-inside.jpg" alt="Innenseite in Erstes Licht: Tagesüberschrift, Text und gerahmtes Bild am Genfersee">
+    </td>
+    <td width="50%" valign="top">
+      <img src=".github/readme/story-dark-inside.jpg" alt="Innenseite in Letztes Licht: Bildpaar aus dem Flugzeugfenster">
+    </td>
+  </tr>
+</table>
+
+## So entsteht eine Geschichte
+
+1. **Fotos hochladen.** Einfach hineinziehen, gern auch HEIC direkt vom iPhone.
+2. **Licht wählen.** Erstes Licht oder Letztes Licht.
+3. **Ordnen lassen.** Nach Tagen (aus den Aufnahmedaten) oder als einzelner Moment. Auf Wunsch schreibst du zu
+   einzelnen Tagen ein paar Worte. Das lässt sich auch überspringen und später nachholen.
+4. **Feinschliff im Studio.** Der Editor zeigt die Seite genau so, wie Besucher sie sehen. Texte bearbeitest du
+   direkt im Bild, Module ziehst du an ihren Platz, und die Vorschau wechselt zwischen Desktop und Handy.
+5. **Veröffentlichen.** Die Geschichte bekommt einen eigenen Link. Entwürfe bleiben privat, bis du sie freigibst.
+
+**Bausteine:** Kapitel bzw. Tag, Titelbild, Einzelbild, Bildpaar, Fotowand, Bildreihe, laufender Filmstreifen,
+Text und Zitat, jeweils mit eigenem Bildausschnitt pro Verwendung. Bewegung wie Einblenden oder Parallax ist
+sorgfältig abgestimmt und lässt sich jederzeit ausschalten.
+
+## Das Archiv
+
+Alle Reisen als Magazin: Jede Geschichte ein breites Filmband, die jüngste groß als Titel.
+
+<p align="center">
+  <img src=".github/readme/archive.jpg" alt="Archiv: Reisen als breite Filmbänder untereinander" width="100%">
+</p>
+
+## Für das Handy gemacht
+
+Mobile First: Jede Seite ist für 390 px gestaltet und wächst von dort. Kapitelleiste, Fokus-Ansicht und
+Editor funktionieren auch am Handy.
+
+<p align="center">
+  <img src=".github/readme/mobile-home.jpg" alt="Startseite auf dem Handy" width="31%">
+  &nbsp;
+  <img src=".github/readme/mobile-story.jpg" alt="Reise in Erstes Licht auf dem Handy" width="31%">
+  &nbsp;
+  <img src=".github/readme/mobile-editions.jpg" alt="Die Editionen auf dem Handy" width="31%">
+</p>
+
+## Was WANDER nicht ist
+
+Kein Feed. Keine Likes. Keine Werbung. Kein Algorithmus.
+Veröffentlichte Geschichten sind nur über ihren Link erreichbar. Entwürfe bleiben privat, und beim Upload werden private Metadaten wie GPS-Koordinaten entfernt.
+
+<p align="center">
+  <img src=".github/readme/about.jpg" alt="Über WANDER: „Manche Momente bleiben. Hier finden sie ihren Platz.“" width="100%">
+</p>
+
+---
+
+## Technik
+
+| Bereich | Umsetzung |
+| --- | --- |
+| Frontend | React 19, TypeScript (strict), Vite 8, React Router 7 |
+| Backend | Python, Flask 3, Flask-SQLAlchemy, SQLite |
+| Bilder | Pillow (mit HEIC-Unterstützung), WebP-Varianten 640 / 1280 / 2200 / 3840 px plus Vollauflösung |
+| Gestaltung | Eigenes CSS ohne Framework, Instrument Serif und Manrope, Farb-Tokens für beide Editionen |
+| Schaufenster | Statischer Export auf GitHub Pages (`npm run pages`) |
+| Tests | Frontend-Tests mit `node --test`, Backend-Tests mit pytest, Ende-zu-Ende mit Playwright |
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    P["Öffentliche Seiten<br/>Startseite · Archiv · Editionen · Reisen"]
+    S["Studio<br/>Editor · Neue Geschichte · Titelbild"]
+  end
+  P -- "/api (lesen)" --> F["Flask-API"]
+  S -- "/api (schreiben, CSRF-geschützt)" --> F
+  F --> DB[("SQLite<br/>Reisen · Module · Fotos")]
+  F --> IMG["Bild-Pipeline<br/>WebP-Varianten · Vollauflösung"]
+  P -. "statischer Export" .-> GH["GitHub Pages<br/>Schaufenster"]
 ```
 
-[WANDER öffnen](http://127.0.0.1:5173). Frontend: Port 5173, Backend: Port 5001, jeweils nur auf dem lokalen Rechner. Beide Prozesse enden mit Strg+C. Nach Änderungen am Python-Backend neu starten. Der gebaute Stand kann mit `npm run backend` auch allein auf Port 5001 ausgeliefert werden.
+**Ein paar Entscheidungen dahinter**
 
-Das zufällige Studio-Passwort erscheint nur beim allerersten Start im Terminal. Ein bestehendes Passwort wird durch das Update nicht verändert. Zurücksetzen:
+- **Eine Darstellung für alles.** Besucherseite, Editor-Vorschau und Schaufenster nutzen dieselbe Komponente.
+  Was du im Studio siehst, ist exakt das, was veröffentlicht wird.
+- **Speichern ohne Verlust.** Der Editor speichert automatisch. Jede Änderung an Reise, Modulen und Bildern läuft
+  in einer einzigen Datenbank-Transaktion: Entweder alles wird gespeichert oder nichts. Veröffentlicht wird nur
+  ausdrücklich, als eigener Stand.
+- **Ein Foto, viele Ausschnitte.** Bilder liegen einmal in der Sammlung einer Reise. Jede Verwendung in einem
+  Modul hat ihren eigenen Ausschnitt, ohne neue Dateien.
+- **Bildqualität vor Dateigröße.** Jedes Gerät bekommt per `srcset` die passende Größe,
+  Bilder weiter unten laden erst beim Scrollen.
+- **Ruhige Bewegung.** Alle Animationen laufen nur über `transform` und `opacity` und schalten sich ab, wenn
+  das System reduzierte Bewegung wünscht oder man sie selbst ausschaltet.
+- **Zweisprachig.** Die Oberfläche gibt es auf Deutsch und Englisch, die Inhalte bleiben in der Sprache des Autors.
+
+### Projektstruktur
+
+```
+src/
+  main.tsx, App.tsx          Einstieg, Routen, Kopf- und Fußzeile
+  Public.tsx                 Startseite, Archiv, Über WANDER
+  StoryExperience.tsx        Reiseseite, Editionen, Kapitelleiste
+  JournalCanvas.tsx          Die Module einer Geschichte (öffentlich und im Editor)
+  ModularEditor.tsx, editor/ Studio-Editor mit Inspektor
+  NewJournal.tsx             Assistent „Neue Geschichte“
+  styles/                    Alle Styles nach Bereichen (siehe src/styles/README.md)
+backend/
+  app.py                     API, Anmeldung, Uploads, Veröffentlichung
+  models.py, migrations.py   Datenmodell und Migrationen mit Sicherung
+  image_pipeline.py          Bildaufbereitung
+tests/, backend/tests/, e2e/ Tests
+```
+
+## Lokal starten
+
+Voraussetzungen: **Python 3.11+** und **Node.js 22.12+**.
+
+```sh
+sh setup.sh      # Python-Umgebung und Abhängigkeiten
+npm start        # Frontend (Port 5173) und Backend (Port 5001)
+```
+
+Danach <http://127.0.0.1:5173> öffnen. Das Studio-Passwort erscheint beim allerersten Start im Terminal.
+Zurücksetzen:
 
 ```sh
 .venv/bin/python -m flask --app backend.app:create_app reset-password
 ```
 
-Das neue Passwort wird verdeckt abgefragt; mindestens zwölf Zeichen. `.env.example` dokumentiert optionale Variablen. `.env` wird nicht automatisch geladen.
-
-## KI-gestützte Entwicklung
-
-Entwicklungswünsche direkt im WANDER-Chat in Codex beschreiben, zum Beispiel:
-„Mach den Abstand unter dem Titel auf Mobilgeräten kleiner. Zeig mir zuerst eine Vorschau.“
-Codex nutzt native Subagenten nach Aufwand (Luna → Sol → Astra nur bei Eskalation),
-prüft einen isolierten Entwurf und öffnet die lokale Browser-Vorschau. Feedback bleibt
-im selben Entwurf; erst „Diesen Stand übernehmen“ gibt die lokale Übernahme frei.
-Push und Deployment brauchen eine eigene Freigabe.
-
-Einrichtung, Modellgrenzen und Vorschau mit Testdaten: [Entwicklungsworkflow](docs/DEVELOPMENT.md).
-Der vorhandene Python-Orchestrator bleibt erhalten, wird für diesen Ablauf aber nicht verwendet.
-
-## Reisen gestalten
-
-1. **Mein Studio → Neue Reise:** Edition als Startpunkt wählen und Fotos hochladen. Erst beim Upload entsteht ein privater Entwurf. Anschließend „Deine Reise gestalten“ öffnen.
-2. **Direkt in der Vorschau auswählen:** Ein Bild öffnet Zuschnitt und Bilddetails; Überschriften und Modulflächen öffnen ihre passenden Einstellungen. Links stehen die Module, rechts die Einstellungen. Auf kleinen Geräten wechseln die drei unteren Schaltflächen zwischen Modulen, Vorschau und Einstellungen.
-3. **Module hinzufügen:** Tag/Kapitel, Titelbild, Einzelbild, Bildpaar/Gruppe, manuelle horizontale Bildreihe, laufender Fotostreifen, Fotowand, Text oder Zitat. Neue Module können auch innerhalb eines Tages liegen. Pfeile ändern die Lesereihenfolge; Duplizieren verwendet dieselben Fotos. Entfernen eines Moduls erhält seine Ausgangsfotos. Die Fotosammlung bietet Upload, Bildbearbeitung und eine eigene Reihenfolge.
-4. **Gestaltung kombinieren:** Quiet Atlas verbindet neutrales Hellgrau mit offenen Kompositionen und ins Titelbild integrierter Schrift. After Hours verwendet dunkle Flächen und filmische Bildflächen. Jedes Modul kann die Reiseedition übernehmen oder ausdrücklich eine andere Edition nutzen. Reise und Module besitzen Farbvorschläge, Farbwähler, HEX-Eingabe und Rücksetzung; die Standardschriftfarbe passt sich dem Hintergrund an.
-5. **Layouts anpassen:** Bildformat, Abstände, Spalten, Zeilen, Spaltenversatz und Typografie sind einstellbar. Fotowände bieten editierbare Plus-/Minus-Felder für 1–8 Spalten und 1–12 Zeilen pro Gruppe sowie eine echte Live-Miniatur. Zusätzliche Fotos beginnen eine weitere Rastergruppe; die letzte Zeile darf unvollständig sein. Negative Abstände erzeugen Überlagerungen, positive und negative Versätze verändern mittlere oder einzelne Spalten. Fokussierte Fotos rücken nach vorne. Mobile Spalten übernehmen höchstens zwei Desktopspalten; Versätze entfallen auf kleinen Bildschirmen. Leere mobile Abstandsfelder übernehmen die Desktopwerte; eigene mobile Werte überschreiben diese Vererbung.
-6. **Bilder bearbeiten:** Originalformat, freies Seitenverhältnis, 1:1, 3:2, 4:3, 4:5 und 16:9. Ziehen verschiebt den Ausschnitt, Klicken setzt den Fokus; Schieberegler ermöglichen dieselben Änderungen per Tastatur. Vollständige Darstellung, flächenfüllender Zuschnitt, Zoom und Zurücksetzen sind verfügbar. Jede Verwendung desselben Bildes besitzt einen eigenen Ausschnitt. „Bild auswählen“ ersetzt sie durch ein vorhandenes Foto; „Neues Bild hochladen“ ergänzt genau einen Sammlungseintrag. Der sichtbare Zurück-Button und Browser-Zurück führen zur Fotowand zurück. Bearbeitung aus der Fotosammlung setzt die allgemeinen Bildwerte. Titel sind standardmäßig aus. „Titel anzeigen“ aktiviert sie ausdrücklich; alternative Beschreibungen bleiben davon unabhängig. Neue Uploads übernehmen keinen Dateinamen als Bildtitel.
-7. **Text und Bewegung:** Position links/mittig/rechts/volle Breite und Textausrichtung sind getrennt. Vier Schriftgrößenvorgaben, Zeilenbreite, Schriftstil und Textfarbe sind direkt verfügbar; Feineinstellungen bleiben aufklappbar. Neue Textmodule sind statisch. Aktivierte Reveals blenden um die Bildschirmmitte kontinuierlich in beiden Scrollrichtungen ein und aus. Der Reiseschalter deaktiviert alle Textanimationen, ohne ihre individuellen Einstellungen zu löschen. Bildmodule bieten Einblenden, vier Richtungen, Zoom und gegebenenfalls Parallax. Dauer, Verzögerung und Intensität liegen unter den erweiterten Einstellungen. Die Systemeinstellung für reduzierte Bewegung und der gespeicherte Bewegungsschalter werden beachtet.
-8. **Prüfen und speichern:** Desktopvorschau mit 1200 Pixeln und Mobilvorschau mit 390 Pixeln verwenden dieselbe Darstellung wie die Reiseseite und skalieren in den verfügbaren Platz. Die Besuchervorschau entfernt Auswahlrahmen und Bearbeitungsflächen. Änderungen werden nach kurzer Eingabepause automatisch als privater Arbeitsstand gespeichert; während einer laufenden Speicherung vorgenommene Änderungen werden anschließend übernommen. Der Status nennt offene, gespeicherte und unveröffentlichte Änderungen. Speicherfehler bieten einen erneuten Versuch, lokale Wiederherstellung schützt ungesicherte Änderungen beim Neuladen. „Veröffentlichen“ aktualisiert ausdrücklich die öffentliche Version.
-
-DE/EN oben in der Navigation wechselt die gesamte primäre Oberfläche und speichert die Auswahl lokal. Datumsangaben folgen dieser Wahl; persönliche Reiseinhalte werden nicht übersetzt.
-
-## Galerien und Uploads
-
-- Die manuelle Bildreihe unterstützt Trackpad, Touch, Mausziehen und Tastatur. Sie bleibt frei an jeder Zwischenposition stehen, ohne Scroll-Snapping oder künstliche Hinweisbewegung. Scrollbalken, Hover-Pfeil und Scroll-Hinweis entfallen. Eine angeschnittene nächste Fotografie vermittelt die horizontale Fortsetzung. Jedes Bild öffnet seine eigene Position in der Lightbox, auch bei wiederholten Motiven.
-- Der laufende Fotostreifen hält beim Darüberfahren nicht an. Ein kleiner zugänglicher Pausenschalter sowie der globale Bewegungsschalter steuern ihn. Außerhalb des Sichtbereichs und in inaktiven Tabs wird pausiert. Reduzierte Bewegung erzeugt eine statisch scrollbar nutzbare Folge.
-- Die Lightbox unterstützt Pfeile, Tastatur, horizontales Trackpad und Touch-Wischen. Eine Geste wechselt höchstens ein Bild; das nächste Bild wird erst nach einer Ruhephase freigegeben. Browser-Zurück schließt zuerst die Lightbox. Dialoge stellen Fokus und Seitenposition wieder her; die Bildreihe bleibt montiert und behält ihre Position.
-- Uploads zeigen Dateiname, „Bild X von Y“, echten Übertragungsfortschritt und anschließend eine unbestimmte Aktivitätsanzeige für die Bildaufbereitung. Es gibt keine erfundenen Verarbeitungsprozente oder Restzeit. Fehler erscheinen pro Bild und lassen sich einzeln wiederholen. Uploadschlüssel verhindern doppelte Einträge bei Wiederholung derselben Anfrage.
-- Uploads direkt im gespeicherten Tag erscheinen in der zentralen Sammlung und sind diesem Tag zugeordnet. Auch eine ausdrückliche Bildauswahl des Tages wird erweitert. Ein neuer Tag wird vor dem direkten Upload gespeichert.
-
-## Architektur und Datenbestand
-
-| Bereich | Verantwortung |
+| Befehl | Zweck |
 | --- | --- |
-| `App.tsx`, `Studio.tsx` | Navigation, Anmeldung, Zugriffsschutz und Reisebibliothek |
-| `NewJournal.tsx` | Fotoorientierter Einstieg mit privatem Entwurf |
-| `ModularEditor.tsx` | Arbeitsstand, Auswahl, Seitenvorschau und Einstellungsbereiche |
-| `JournalCanvas.tsx` | Gemeinsame Darstellung für Editor, Besucher und Tagesansicht |
-| `journalModel.ts`, `PhotoWall.tsx` | Bildverwendungen, speichersichere Zusammenführung und gemeinsame Fotowand-Geometrie |
-| `EditorControls.tsx`, `ModuleSettings.tsx`, `ModulePhotographs.tsx` | Farben, Zahlenfelder, Typografie, Wandvorschau und Bildverwendungen |
-| `ImageControls.tsx`, `Upload.tsx` | Bildausschnitt, Bildmetadaten und Uploadwarteschlange |
-| `Motion.tsx`, `Reveal.tsx`, `MotionControl.tsx` | Bewegungseinstellungen, Parallax und reduzierte Bewegung |
-| `StoryExperience.tsx` | Editionen, Bildreihen, Fotostreifen, Lightbox und Tagesgalerie |
-| `I18n.tsx`, `translations.json` | Sprachwahl, Übersetzungen und Fehlermeldungen |
-| `journal.css`, `refinement.css` | Gemeinsame Gestaltungsregeln, neutrale Farbwerte und responsive Editoransichten |
-| `backend/app.py` | API, Validierung, atomare Kompositionsspeicherung und Veröffentlichungsstände |
-| `backend/models.py`, `backend/migrations.py` | Datenmodell und additive Migration mit vorheriger Sicherung |
+| `npm test` | Backend-Tests |
+| `npm run test:frontend` | Frontend-Tests |
+| `npm run build` | Produktions-Build |
+| `npm run pages` | Statisches Schaufenster nach `docs/` exportieren |
 
-Eine Reise besitzt geordnete `Chapter`-Module und eine zentrale `Photo`-Sammlung. Vorhandene `chapter_id`- und `layout.photo_ids`-Zuordnungen bleiben gültig. Neue Bildverwendungen stehen in `layout.placements`: Jede hat eine stabile eigene ID, eine `photo_id` und optionale Anzeigeeinstellungen. Dasselbe Foto kann dadurch mehrfach mit verschiedenen Ausschnitten vorkommen, ohne weitere Dateien anzulegen. `layout.parent_id` ordnet Module einem Tag zu. JSON-Einstellungen speichern Layouts und Farben; `Photo.edits` enthält allgemeine Bildwerte. `Journey.published_data` hält den zuletzt ausdrücklich veröffentlichten Stand.
+Optionale Einstellungen stehen in `.env.example`.
 
-`PATCH /api/journeys/:id/composition` validiert und speichert Reise, Module, Reihenfolge und Bildbearbeitungen in einer Datenbanktransaktion. Ungültige Änderungen werden vollständig zurückgerollt. Bestehende CRUD-, Upload- und Medienrouten bleiben verfügbar. Anmeldung, CSRF-Prüfung, Entwurfszugriff und lokale Dateispeicherung werden weiterverwendet.
+---
 
-Die Migration ergänzt nur Spalten. Vor einer Änderung an einer bestehenden SQLite-Datenbank entsteht eine transaktionale Sicherung in `.instance/backups/`. Die Demo wird weiterhin nur bei einer neu angelegten Datenbank eingefügt. Bestehende Reisen, Bilddateien, Texte, Zuordnungen und Reihenfolgen werden beim Update nicht umgeschrieben.
-
-## Routen
-
-| Route | Inhalt |
-| --- | --- |
-| `/`, `/archive`, `/about` | Journal, Archiv und Informationen |
-| `/inspiration` | Vergleich der Editionen mit identischem Beispielbild und Titel; mobil umschaltbar |
-| `/inspiration/:id` | Vorhandene fiktive Referenzessays |
-| `/journeys/:slug` | Besucherseite des veröffentlichten Standes; für angemeldete Nutzer auch private Entwürfe |
-| `/studio` | Anmeldung und Reisebibliothek |
-| `/studio/new` | Neue Reise, Fotos zuerst |
-| `/studio/:slug`, `/studio/:slug/edit` | Direkter modularer Editor |
-| `/studio/:slug/setup` | Erhaltener älterer geführter Ablauf |
-
-## Bilddateien und Zugriff
-
-JPEG, PNG und WebP bis 128 MiB und 100 Megapixel werden geprüft, nach EXIF-Orientierung und gegebenenfalls sRGB-Konvertierung normalisiert und ohne private EXIF/GPS-Metadaten gespeichert. Die verlustfreie Vollauflösungskopie ist keine bytegleiche Archivierung der hochgeladenen Datei. Anzeigevarianten bis 640, 1280, 2200 und 3840 Pixel sind optimierte WebP-Dateien; es wird nicht hochskaliert. Das Layout speichert Ausschnitte ausschließlich als Einstellungen und verändert diese Bilddateien nicht.
-
-Medien liegen außerhalb des öffentlichen Frontends. Entwürfe und neue noch unveröffentlichte Medien sind nicht öffentlich abrufbar. Ein veröffentlichter Link ist keine private Freigabe. Mitgelieferte Bildquellen und Schriftlizenzen stehen in `ASSETS.md` und auf der About-Seite.
-
-## Prüfungen und Grenzen
-
-```sh
-npm run test:all
-npm run build
-```
-
-Tests verwenden eigene Datenbanken und Uploadverzeichnisse. Den Abnahmeumfang und verbleibende Grenzen dokumentiert [IMPLEMENTATION.md](IMPLEMENTATION.md).
-
-WANDER bleibt eine lokale App mit einem Administrator. Cloudhosting, Mehrbenutzerkonten, Bildexport mit eingebranntem Zuschnitt und private Freigabelinks gehören nicht zu dieser Umsetzung. Für Hosting sind unter anderem HTTPS, ein Produktionsserver, dauerhafte Uploadspeicherung und Backups erforderlich.
+<p align="center">
+  Alle Fotografien: Eric Wilts &amp; Dustin Brandl · Schriften: Instrument Serif, Manrope (SIL Open Font License)<br>
+  <em>Manche Momente bleiben.</em>
+</p>

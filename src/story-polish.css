@@ -64,13 +64,8 @@
 }
 /* Two automatic photos: equal row height, widths weighted by frame ratio
    (portrait narrower, landscape wider) so both carry a similar visual mass. */
-@media (min-width: 761px) {
-  .cover-overlap h1 {
-    font-size: clamp(28px, var(--cover-title-size, clamp(56px, 7.2vw, 100px)), 160px);
-  }
-}
 
 /* ---------- 7. Minimum 12px for story-facing small text ---------- */
-.journal-canvas .eyebrow, .favorite-frame figcaption {
+.journal-canvas .eyebrow {
   font-size: 12px;
 }

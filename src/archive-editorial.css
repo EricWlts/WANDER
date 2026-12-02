@@ -50,14 +50,7 @@
   display: flex; flex-direction: column; justify-content: center;
   max-width: none;
 }
-.am-grid .am-card .am-no {
-  position: absolute; z-index: 2; top: clamp(24px, 3.2vw, 44px); left: var(--am-edge);
-  margin: 0; padding-bottom: 10px;
-  font: 500 13px / 1 var(--sans);
-  letter-spacing: 0.22em; font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--c-linen) 85%, transparent);
-}
-.am-grid .am-card .am-no::after { content: ""; display: block; width: 28px; height: 1px; margin-top: 10px; background: color-mix(in srgb, var(--c-linen) 50%, transparent); }
+
 .am-grid .am-title {
   margin: 0; max-width: 14ch;
   font: 400 clamp(36px, 4.4vw, 64px) / 1.02 var(--serif);
@@ -135,23 +128,6 @@ html body .archive-page .sort-toggle:focus-visible { outline: 1px solid currentC
 @media (max-width: 760px) { html body .archive-page .sort-toggle { font-size: 14px; } }
 
 .sort-toggle .sort-toggle-label { color: var(--muted); margin-right: 2px; }
-
-.archive-invite {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  padding-top: 115px;
-  padding-bottom: 115px;
-  gap: 40px;
-}
-
-.archive-invite h2 {
-  margin-top: 25px;
-}
-
-.archive-invite h2 em {
-  color: var(--olive);
-}
 
 .archive-page {
   padding-top: 78px;
@@ -249,7 +225,6 @@ html body .archive-page .sort-toggle:focus-visible { outline: 1px solid currentC
   display: none;
 }
 
-
 @media (max-width: 1099.98px) {
   .archive-entries.index .archive-entry {
     grid-template-columns: 32px 90px minmax(0, 1fr);
@@ -265,15 +240,6 @@ html body .archive-page .sort-toggle:focus-visible { outline: 1px solid currentC
 }
 
 @media (max-width: 760px) {
-  .archive-invite {
-    padding-top: 70px;
-    padding-bottom: 65px;
-    display: block;
-  }
-  .archive-invite h2 {
-    font-size: 55px;
-    margin-top: 25px;
-  }
   .archive-page {
     padding-top: 50px;
   }
@@ -327,10 +293,6 @@ html body .archive-page .sort-toggle:focus-visible { outline: 1px solid currentC
   }
 }
 
-.archive-invite h2 {
-  font-size: clamp(44px, 5.4vw, 76px);
-}
-
 .archive-studio-link {
   color: var(--muted);
   font-size: 13px;
@@ -355,14 +317,6 @@ html body .archive-page .sort-toggle:focus-visible { outline: 1px solid currentC
   align-content: start;
   padding: 0 0 28px;
   border-bottom: 1px solid var(--line);
-}
-
-.archive-entries.editorial .archive-entry--lead {
-  grid-column: 1 / -1;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  align-items: center;
-  gap: var(--ui-section-gap);
-  padding: 0 0 48px;
 }
 
 .archive-entries.editorial .entry-number {
@@ -396,10 +350,6 @@ html body .archive-page .sort-toggle:focus-visible { outline: 1px solid currentC
   font-size: clamp(28px, 3.4vw, 52px);
   line-height: 1.08;
   overflow-wrap: anywhere;
-}
-
-.archive-entries.editorial .archive-entry--lead .archive-entry-copy h2 {
-  font-size: clamp(44px, 4.5vw, 72px);
 }
 
 .archive-entries.editorial .archive-entry-copy > p {
@@ -520,14 +470,8 @@ html body .archive-page .sort-toggle:focus-visible { outline: 1px solid currentC
     grid-template-columns: minmax(0, 1fr);
     row-gap: 32px;
   }
-  .archive-entries.editorial .archive-entry--lead {
-    grid-column: auto;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-    padding-bottom: 32px;
-  }
-  .archive-entries.editorial .archive-entry-copy h2,
-  .archive-entries.editorial .archive-entry--lead .archive-entry-copy h2 {
+
+  .archive-entries.editorial .archive-entry-copy h2 {
     font-size: clamp(34px, 9vw, 48px);
   }
   .archive-entries.editorial .archive-entry-copy > p {
@@ -579,334 +523,47 @@ html body .archive-page .sort-toggle:focus-visible { outline: 1px solid currentC
   .archive-heading > p {
     font-size: 12px;
   }
-  .archive-invite .eyebrow {
-    font-size: 12px;
-  }
+
   .archive-entries.index .entry-foot > span {
     font-size: 12px;
   }
 }
 
-.mag-cover.has-cover-focus .picture img,
 .archive-entry.has-cover-focus .picture img {
   object-position: var(--cover-pos-desktop, 50% 50%) !important;
 }
 
 @media (max-width: 1099.98px) {
-  .mag-cover.has-cover-focus .picture img,
   .archive-entry.has-cover-focus .picture img {
     object-position: var(--cover-pos-tablet, 50% 50%) !important;
   }
 }
 
 @media (max-width: 760px) {
-  .mag-cover.has-cover-focus .picture img,
   .archive-entry.has-cover-focus .picture img {
     object-position: var(--cover-pos-mobile, 50% 50%) !important;
   }
 }
 
-.archive-magazine {
-  --mag-gap: clamp(64px, 8vw, 120px);
-  --mag-hdr: 64px; /* compact header height used for snapping */
-  --mag-h: clamp(360px, calc(100svh - var(--header-h, 88px) - 64px), 860px);
-  display: grid;
-  gap: var(--mag-gap);
-  padding-top: clamp(32px, 4vw, 64px);
-  padding-bottom: clamp(24px, 4vw, 56px);
-}
-
-.mag-spread {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-template-rows: minmax(0, 1fr);
-  column-gap: clamp(16px, 2vw, 32px);
-  height: var(--mag-h);
-  align-items: stretch;
-  color: inherit;
-  text-decoration: none;
-  border-radius: 2px;
-}
-
-.mag-spread:not(:first-child)::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(var(--mag-gap) / -2);
-  height: 1px;
-  background: var(--line);
-  opacity: 0.7;
-}
-
-.mag-spread:focus-visible {
-  outline: 2px solid var(--olive, currentColor);
-  outline-offset: 12px;
-}
-
 /* Cover: full spread height. */
-
-.mag-cover {
-  grid-row: 1;
-  min-height: 0;
-  overflow: hidden;
-  background: var(--c-stone-deep, var(--c-stone));
-}
-
-.mag-cover .picture,
-.mag-fav-frame .picture {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto !important;
-  --active-hover: 1;
-}
-
-.mag-cover .picture img,
-.mag-fav-frame .picture img {
-  /* Magazine crop: always fill the frame (beats inline object-fit from photo.edits.fit). */
-  width: 100%;
-  height: 100%;
-  object-fit: cover !important;
-  transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
 
 /* Side column: text on top, favourites pinned to the bottom edge of the cover. */
 
-.mag-side {
-  position: relative;
-  grid-row: 1;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: clamp(16px, 2vh, 28px);
-}
-
-.mag-copy {
-  position: relative;
-  z-index: 1;
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.mag-title { min-width: 0; }
-
-.mag-num {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 14px;
-  margin: 0 0 clamp(14px, 2.4vh, 28px);
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--line);
-  font: 600 var(--fs-xs)/1.4 var(--sans, "Manrope", system-ui, sans-serif);
-  text-transform: uppercase;
-  color: var(--olive);
-}
-
-.mag-no { white-space: nowrap; }
-
-.mag-num { font-weight: 500; letter-spacing: 0.26em; }
-
-.mag-place { color: var(--muted); }
-
-.mag-place::before { content: "\2014\00a0\00a0"; }
-
-.mag-copy h2 {
-  /* Room for descenders (g, y, p) inside the clamp box; the negative margin keeps the layout unchanged. */
-  margin: 0 0 calc(clamp(10px, 1.6vh, 18px) - 0.14em);
-  padding-bottom: 0.14em;
-  font: 400 clamp(32px, min(6.2vw, 11svh), 112px) / 0.9 var(--serif);
-  letter-spacing: -0.025em;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-  text-decoration: underline transparent 1px;
-  text-underline-offset: 0.12em;
-  transition: text-decoration-color 500ms ease;
-}
-
-.mag-copy p {
-  max-width: 32ch;
-  margin: 0;
-  font: italic 400 clamp(17px, 1.6vw, 24px) / 1.25 var(--serif);
-  color: var(--muted);
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
-
-.mag-copy .entry-foot {
-  margin-top: clamp(12px, 2vh, 22px);
-  padding: 0;
-  max-width: none;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--muted);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-}
-
-.mag-copy .entry-foot svg {
-  flex: 0 0 auto;
-  transition: translate 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
 /* Favourites: one tight row, equal frames, magazine captions. */
-
-.mag-favs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(8px, 1vw, 14px);
-  align-items: end;
-  min-width: 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-
-.mag-spread--f1 .mag-favs { grid-template-columns: minmax(0, 1fr); }
-
-.mag-spread--f2 .mag-favs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-.mag-fav {
-  margin: 0;
-  min-width: 0;
-}
-
-.mag-fav-frame {
-  overflow: hidden;
-  aspect-ratio: 4 / 5;
-  max-height: calc(var(--mag-h) * 0.3);
-  background: var(--c-stone-deep, var(--c-stone));
-}
-
-.mag-spread--f1 .mag-fav-frame { aspect-ratio: 16 / 9; }
-
-.mag-spread--f2 .mag-fav-frame { aspect-ratio: 1 / 1; }
-
-.mag-fav figcaption {
-  margin-top: 8px;
-  font: 600 var(--fs-xs)/1.2 var(--sans, "Manrope", system-ui, sans-serif);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
 
 /* Variant A (even): cover left, text right. Variant B (odd): mirrored. */
 
-.mag-spread--a .mag-cover { grid-column: 1 / 8; }
-
-.mag-spread--a .mag-side { grid-column: 8 / 13; padding-left: clamp(8px, 2vw, 32px); }
-
-.mag-spread--b .mag-cover { grid-column: 6 / 13; }
-
-.mag-spread--b .mag-side { grid-column: 1 / 6; padding-right: clamp(8px, 2vw, 32px); }
-
 /* No favourites: text block stays top-aligned beside the cover. */
-
-.mag-spread--f0 .mag-side { justify-content: flex-start; }
 
 /* Hover: pointer devices only, calm. */
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="off"]) .mag-spread:hover .mag-cover .picture { --active-hover: 1.02; }
-  html:not([data-motion="off"]) .mag-spread:hover .mag-copy h2,
-  html:not([data-motion="off"]) .mag-spread:focus-visible .mag-copy h2 { text-decoration-color: currentColor; }
-  html:not([data-motion="off"]) .mag-spread:hover .entry-foot svg { translate: 3px -3px; }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .mag-cover .picture:hover,
-  .mag-fav-frame .picture:hover { --active-hover: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mag-cover .picture img,
-  .mag-fav-frame .picture img,
-  .mag-copy h2,
-  .mag-copy .entry-foot svg { transition: none; }
-}
-
-[data-motion="off"] :is(.mag-cover, .mag-fav-frame) .picture img,
-[data-motion="off"] .mag-copy h2,
-[data-motion="off"] .mag-copy .entry-foot svg { transition: none; }
-
-.mag-spread:focus-visible .mag-copy h2 { text-decoration-color: currentColor; }
+[data-motion="off"] :is(.mag-cover, .mag-fav-frame) .picture img { transition: none; }
 
 /* Short windows: drop the subtitle, keep the title to two lines so the spread still fits. */
 
-@media (min-width: 761px) and (max-height: 640px) {
-  .mag-copy p { display: none; }
-  .mag-copy h2 { -webkit-line-clamp: 2; }
-  .mag-num { margin-bottom: 10px; }
-}
-
 /* Tablet: same page, two columns, within about one screen. */
 
-@media (max-width: 1099.98px) {
-  .archive-magazine { --mag-h: clamp(360px, calc(100svh - var(--header-h, 88px) - 48px), 900px); }
-  .mag-spread--a .mag-cover { grid-column: 1 / 7; }
-  .mag-spread--a .mag-side { grid-column: 7 / 13; padding-left: 0; }
-  .mag-spread--b .mag-cover { grid-column: 7 / 13; }
-  .mag-spread--b .mag-side { grid-column: 1 / 7; padding-right: 0; }
-  .mag-copy h2 { font-size: clamp(30px, min(5.6vw, 8svh), 56px); }
-}
-
 /* Phone: cover (4:5, max 60svh), title block, then three squares in a row. */
-
-@media (max-width: 760px) {
-  .archive-magazine {
-    --mag-gap: 56px;
-    --mag-avail: calc(100svh - var(--mag-hdr) - 16px); /* one whole spread fits here */
-    --mag-text-h: 196px;
-    --mag-fav-h: min(22vw, 96px);
-    --mag-favs-h: calc(var(--mag-fav-h) + 36px);
-    padding-top: 32px;
-  }
-  .mag-spread {
-    display: flex;
-    flex-direction: column;
-    height: auto;
-    max-height: var(--mag-avail);
-    gap: 12px;
-  }
-  .mag-spread .mag-cover,
-  .mag-spread .mag-side {
-    grid-column: auto;
-    padding: 0;
-  }
-  .mag-cover {
-    aspect-ratio: 4 / 5;
-    max-height: max(140px, calc(var(--mag-avail) - var(--mag-text-h) - var(--mag-favs-h) - 24px));
-    width: 100%;
-    flex: none;
-  }
-  .mag-side { gap: 12px; justify-content: flex-start; }
-  .mag-copy { flex: none; display: block; max-height: var(--mag-text-h); overflow: hidden; }
-  .mag-num { margin-bottom: 10px; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
-  .mag-place { overflow: hidden; text-overflow: ellipsis; }
-  .mag-copy h2 { font-size: clamp(30px, 9vw, 40px); -webkit-line-clamp: 2; }
-  .mag-copy p { font-size: 16px; max-width: none; -webkit-line-clamp: 1; }
-  .mag-num { font-size: 12px; }
-  .mag-favs { padding-top: 12px; }
-  .mag-fav-frame,
-  .mag-spread--f1 .mag-fav-frame,
-  .mag-spread--f2 .mag-fav-frame { aspect-ratio: auto; height: var(--mag-fav-h); max-height: none; }
-  .mag-spread--f1 .mag-favs { grid-template-columns: minmax(0, 1fr); }
-  .mag-fav figcaption { font-size: var(--fs-xs); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-}
 
 /* Gentle page rhythm: each journey page settles softly when the reader stops near it.
    Only the journey pages are snap targets (never the overview or the top of the page), so
@@ -956,16 +613,6 @@ html body .archive-page .archive-toolbar {
   border-bottom: 1px solid var(--c-line, var(--line));
 }
 
-html body .archive-page .view-switch { gap: 28px; }
-
-html body .archive-page .view-switch button {
-  font: 500 var(--page-ui-size, 15px) / 1.2 var(--sans);
-  gap: 9px;
-  padding: 6px 0;
-}
-
-html body .archive-page .view-switch button svg { width: 17px; height: 17px; }
-
 html body .archive-page .am-meta { display: flex; align-items: center; gap: clamp(12px, 1.6vw, 24px); }
 
 html body .archive-page .am-count {
@@ -978,78 +625,15 @@ html body .archive-page .am-count {
 
 html body .archive-page .am-count strong { font: italic 400 20px / 1 var(--serif); letter-spacing: 0; color: var(--c-moss); margin-right: 4px; }
 
-html body .archive-page .sort-control { gap: 0; font-size: 15px; letter-spacing: 0; white-space: nowrap; }
-
-html body .archive-page .sort-control select {
-  font: 500 var(--page-ui-size, 15px) / 1.2 var(--sans);
-  letter-spacing: 0;
-  padding: 6px 4px;
-  max-width: none;
-}
-
 @media (max-width: 760px) {
-  html body .archive-page .view-switch { gap: 16px; }
-  html body .archive-page .view-switch button { font-size: 14px; }
   html body .archive-page .am-count { display: none; }
-  html body .archive-page .sort-control select { font-size: 14px; }
 }
 
 /* Journey pages: each is exactly one screen below the compact header.
    Page height  --mag-h = 100svh - 64px  (64px = compact header; the header is fixed and shrinks to 64px on scroll).
    The spread inside is centred with --mag-pad above and below. */
 
-html body .archive-page .archive-magazine {
-  --mag-pad: clamp(16px, 3svh, 36px);
-  --mag-h: max(480px, calc(100vh - 64px));
-  --mag-h: max(480px, calc(100svh - 64px));
-  display: block;
-  padding: 0;
-  gap: 0;
-}
-
-html body .archive-page .mag-page {
-  box-sizing: border-box;
-  height: var(--mag-h);
-  display: grid;
-  align-items: center;
-  padding-block: var(--mag-pad);
-  scroll-snap-align: start;
-  scroll-margin-top: 64px;
-  background: var(--paper); /* opaque: nothing of the neighbouring pages shows through */
-  position: relative;
-  z-index: 1;
-}
-
-html body .archive-page .mag-page + .mag-page { border-top: 1px solid var(--c-line, var(--line)); }
-
 /* Spread = page minus padding, capped so the cover keeps magazine proportions (centred in the page). */
-
-html body .archive-page .mag-spread { height: min(calc(var(--mag-h) - 2 * var(--mag-pad)), 720px); }
-
-html body .archive-page .mag-side { justify-content: flex-end; gap: clamp(14px, 2vh, 24px); }
-
-html body .archive-page .mag-copy { flex: 0 1 auto; justify-content: flex-start; }
-
-html body .archive-page .mag-copy h2 {
-  font-size: clamp(34px, min(5vw, 8.5svh), 84px);
-  line-height: 0.95;
-  -webkit-line-clamp: 2;
-}
-
-html body .archive-page .mag-copy p { font-size: clamp(16px, 1.3vw, 20px); -webkit-line-clamp: 2; }
-
-html body .archive-page .mag-fav-frame { max-height: min(calc(var(--mag-h) * 0.3), 220px); }
-
-html body .archive-page .mag-fav .picture-status { display: none; }
-
-@media (max-width: 760px) {
-  html body .archive-page .archive-magazine { --mag-h: auto; --mag-pad: 0px; }
-  html body .archive-page .mag-page { height: auto; display: block; padding-block: 28px; scroll-snap-align: none; }
-  html body .archive-page .mag-spread { height: auto; }
-  html body .archive-page .mag-side { justify-content: flex-start; }
-  html body .archive-page .mag-copy { flex: none; }
-  html body .archive-page .mag-copy h2 { font-size: clamp(30px, 9vw, 40px); }
-}
 
 /* Overview: the first "page", same height as a journey page. */
 
@@ -1097,25 +681,7 @@ html body .archive-page .archive-stats dd {
 
 html body .archive-page .archive-overview .am-count { display: none; }
 
-html body .archive-page .archive-sheet {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  flex: 1 1 0;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: repeat(var(--sheet-cols, 5), minmax(0, 1fr));
-  grid-template-rows: repeat(var(--sheet-rows, 1), minmax(0, 1fr));
-  gap: clamp(12px, 2svh, 24px) clamp(12px, 1.6vw, 24px);
-}
-
 /* Few journeys: bigger tiles, bounded width, not lost in a five-column grid. */
-
-html body .archive-page .archive-sheet[data-few] { max-width: calc(var(--sheet-cols, 1) * 380px); }
-
-html body .archive-page .archive-sheet li { min-height: 0; min-width: 0; }
-
-html body .archive-page .archive-sheet a { display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; }
 
 html body .archive-page .sheet-frame {
   display: block;
@@ -1131,43 +697,10 @@ html body .archive-page .sheet-frame .picture img { width: 100%; height: 100%; o
 
 html body .archive-page .sheet-frame .picture-status { display: none; }
 
-html body .archive-page .archive-sheet a:focus-visible .picture img { transform: scale(1.04); }
-
-@media (hover: hover) and (pointer: fine) {
-  html body .archive-page .archive-sheet a:hover .picture img { transform: scale(1.04); }
-}
-
-html body .archive-page .sheet-no {
-  display: block;
-  flex: none;
-  margin-top: 8px;
-  font: italic 400 15px / 1 var(--serif);
-  color: var(--c-moss);
-}
-
-html body .archive-page .sheet-title {
-  display: block;
-  flex: none;
-  margin-top: 2px;
-  font: 400 clamp(18px, 1.5vw, 22px) / 1.15 var(--serif);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-html body .archive-page .sheet-more {
-  align-self: flex-start;
-  font: 500 var(--page-ui-size, 15px) / 1.2 var(--sans);
-  color: var(--c-moss);
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
-
 @media (max-width: 760px) {
   html body .archive-page .archive-overview { margin-bottom: 0; height: auto; min-height: 0; overflow: visible; padding-bottom: 28px; }
   html body .archive-page .archive-overview-top { grid-template-columns: 1fr; }
-  html body .archive-page .archive-sheet,
-  html body .archive-page .archive-sheet[data-few] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: auto; max-width: none; flex: none; }
+
   html body .archive-page .sheet-frame { flex: none; aspect-ratio: 4 / 3; }
 }
 
@@ -1184,8 +717,7 @@ html body .archive-entries .entry-number {
   white-space: nowrap;
 }
 
-.archive-entry .picture img,
-.mag-cover .picture img {
+.archive-entry .picture img {
   transition: transform var(--dur-slow) var(--ease-image);
 }
 
@@ -1197,20 +729,10 @@ html body .archive-entries .entry-number {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mag-cover .picture img {
-    transition: none;
-  }
-}
-
 @media (hover: hover) and (pointer: fine) {
   html body .archive-entry:hover .picture img {
     transform: none !important;
   }
-}
-
-html body .mag-cover .picture {
-  --active-hover: 1 !important;
 }
 
 /* Remainder of the former masthead polish layer. All header rules now live in header.css;
@@ -1258,38 +780,6 @@ body:has(.inspiration-page) { overflow-x: clip; }
 
 /* Kopf als Diptychon: linke Hälfte hell auf Dunkel (rechtsbündig zur Naht),
    rechte Hälfte dunkel auf Hell (linksbündig ab der Naht). */
-.inspiration-page .split-heading { max-width: none; width: 100%; margin: 0; text-align: left; }
-.inspiration-page .split-heading .split-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: calc(var(--split-pad-x) * 2);
-  align-items: baseline;
-  width: 100%;
-  max-width: none;
-  margin-left: 0;
-  margin-right: 0;
-}
-.inspiration-page .split-heading .split-l { text-align: right; }
-.inspiration-page .split-heading .split-r { text-align: left; }
-.inspiration-page .split-heading .split-eyebrow {
-  grid-template-columns: 1fr auto 1fr;
-  column-gap: clamp(18px, 2vw, 32px);
-  align-items: center;
-  margin-bottom: clamp(18px, 2.2vw, 28px);
-}
-.inspiration-page .split-heading .split-seam {
-  width: 1px;
-  height: 28px;
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--c-linen) 55%, var(--c-ink)) 50%, transparent);
-}
-.inspiration-page .split-heading .split-eyebrow .split-l { color: var(--c-ink); }
-.inspiration-page .split-heading .split-eyebrow .split-r { color: var(--c-linen); }
-.inspiration-page .split-heading h1 { margin: 0 0 clamp(16px, 2vw, 24px); }
-.inspiration-page .split-heading h1 .split-l { color: var(--c-ink); }
-.inspiration-page .split-heading h1 .split-r { color: var(--c-linen); }
-.inspiration-page .split-heading p { margin: 0; }
-.inspiration-page .split-heading p .split-l { color: var(--c-ink); }
-.inspiration-page .split-heading p .split-r { color: var(--c-linen); }
 
 .inspiration-page .reference-note {
   max-width: calc(50vw - var(--split-pad-x) - 48px);
@@ -1299,17 +789,7 @@ body:has(.inspiration-page) { overflow-x: clip; }
 }
 @media (max-width: 760px) {
   .inspiration-page::before { background: var(--c-stone); }
-  .inspiration-page .editorial-heading,
   .inspiration-page .reference-note { max-width: none; }
-  .inspiration-page .split-heading .split-row { display: block; }
-  .inspiration-page .split-heading .split-l,
-  .inspiration-page .split-heading .split-r { text-align: left; }
-  .inspiration-page .split-heading .split-seam { display: none; }
-  .inspiration-page .split-heading .split-eyebrow .split-r::before { content: " / "; }
-  .inspiration-page .split-heading .split-eyebrow .split-r { color: var(--c-olive); }
-  .inspiration-page .split-heading h1 .split-l { display: block; }
-  .inspiration-page .split-heading h1 .split-r { color: var(--c-ink-soft); }
-  .inspiration-page .split-heading p .split-r { color: var(--c-ink-soft); }
 }
 /* SPLIT-STAGE (Test) — end */
 
@@ -1339,10 +819,7 @@ html body .archive-page .archive-toolbar {
   margin-bottom: 0;
   padding: 14px 0;
 }
-html body .archive-page .view-switch button { color: var(--am-ink-soft); }
-html body .archive-page .view-switch button.selected,
-html body .archive-page .view-switch button[aria-pressed="true"] { color: #fff; border-color: currentColor; }
-html body .archive-page .view-switch button:focus-visible,
+
 html body .archive-page .sort-toggle:focus-visible { outline: 2px solid var(--am-ink); outline-offset: 3px; }
 html body .archive-page .sort-toggle { color: var(--am-ink); }
 html body .archive-page .sort-toggle .sort-toggle-label { color: var(--am-ink-soft); }

@@ -46,55 +46,12 @@ html body .home-page .home-transform-head p {
 }
 
 /* Vorher: Kontaktstreifen über die ganze Breite, bewusst klein und gedämpft. */
-html body .home-page .home-transform-before {
-  grid-area: before;
-  align-self: auto;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: baseline;
-  gap: 0 16px;
-  margin-top: clamp(36px, 6svh, 72px);
-}
-html body .home-page .home-transform-before .home-transform-label {
-  margin: 0;
-  padding: 0 0 12px;
-  border: 0;
-  color: var(--c-mist);
-}
-html body .home-page .home-transform-before figcaption {
-  grid-column: 2;
-  grid-row: 1;
-  margin: 0;
-  color: var(--c-fog);
-}
-html body .home-page .home-transform-roll {
-  grid-column: 1 / -1;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 3px;
-  padding-block: 6px;
-  border-block: 1px solid color-mix(in srgb, var(--c-linen) 18%, transparent);
-}
-html body .home-page .home-transform-thumb { background: var(--c-night-deep, var(--c-night)); }
-@media (min-width: 640px) {
-  html body .home-page .home-transform-thumb { aspect-ratio: 3 / 2; }
-}
-html body .home-page .home-transform-turn { display: none; }
 
 /* Nachher: die gesetzte Geschichte, groß. Helle Seiten von „Erstes Licht“ auf dunklem Grund. */
-html body .home-page .home-transform-after {
-  grid-area: after;
-  align-self: auto;
-  margin-top: clamp(28px, 4.5svh, 56px);
-}
+
 html body .home-page .hs-bar { align-items: center; margin-bottom: 14px; border-bottom: 0; }
 html body .home-page .hs-bar .home-transform-label { padding: 0; color: var(--c-linen); border: 0; }
-html body .home-page .home-transform-after > figcaption { margin-top: 14px; color: var(--c-fog); }
-html body .home-page .home-transform-cta {
-  grid-area: cta;
-  justify-self: start;
-  margin-top: clamp(22px, 3svh, 36px);
-  color: var(--c-linen);
-}
+
 /* ==========================================================================
    13.11. nachmittags – „Vorher · Nachher“ passt auf einen Bildschirm (wie das Titelbild).
    Kopf: Überschrift links, rechts Satz + Link. Darunter der Kontaktstreifen, dann füllt die
@@ -102,7 +59,7 @@ html body .home-page .home-transform-cta {
    ========================================================================== */
 html body .home-page .home-transform-side { display: grid; gap: 14px; justify-items: start; }
 html body .home-page .home-transform-head .home-transform-side p { margin: 18px 0 0; }
-html body .home-page .home-transform-cta { grid-area: auto; margin-top: 0; }
+
 html body .home-page .hs-bar .home-transform-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; color: var(--c-mist); }
 html body .home-page .hs-bar-note {
   color: var(--c-fog);
@@ -131,17 +88,8 @@ html body .home-page .hs-bar-note {
     margin-top: 12px;
     font-size: clamp(34px, min(4.6vw, 8svh), 76px);
   }
-  html body .home-page .home-transform-before { margin-top: clamp(14px, 2.6svh, 34px); }
-  html body .home-page .home-transform-before .home-transform-label { padding-bottom: 8px; }
-  html body .home-page .home-transform-thumb { aspect-ratio: auto; height: clamp(48px, 8.4svh, 92px); }
-  html body .home-page .home-transform-after {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    margin-top: clamp(12px, 2.4svh, 30px);
-  }
+
   html body .home-page .hs-bar { flex: none; margin-bottom: clamp(6px, 1.2svh, 14px); }
-  html body .home-page .home-transform-reveal { flex: 1 1 auto; min-height: 0; }
 }
 @media (max-width: 639px) {
   html body .home-page .hs-bar .home-transform-label { flex: 1 1 auto; min-width: 0; }
@@ -367,7 +315,6 @@ html[data-motion="off"] body .home-page .ht-print { transition: opacity 420ms li
   html body .home-page .ht-stage { margin-top: 18px; }
   html body .home-page .ht-table { padding-block: 8px; }
 }
-
 
 /* ==========================================================================
    19.11.2026 – Nachher = die echte Reise. Die Seite von /inspiration/quiet-atlas (JournalCanvas) steht in einem

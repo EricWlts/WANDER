@@ -11,7 +11,6 @@ import {
   type ReactElement,
 } from "react";
 import { Minus, Plus, RotateCcw } from "lucide-react";
-import { Field } from "./components";
 import { t } from "./I18n";
 import { applyPreset, variantState, type StylePreset } from "./editorPresets";
 import { JournalCanvas } from "./JournalCanvas";
@@ -88,97 +87,6 @@ export function NumberStepper({
           <Plus size={15} />
         </button>
       </div>
-    </div>
-  );
-}
-export function ColorControl({
-  label,
-  value,
-  fallback,
-  onChange,
-  resetLabel,
-}: {
-  label: string;
-  value?: string;
-  fallback: string;
-  resetLabel?: string;
-  onChange: (v: string | undefined) => void;
-}) {
-  const [raw, setRaw] = useState(value || ""),
-    [invalid, setInvalid] = useState(false);
-  useEffect(() => {
-    setRaw(value || "");
-    setInvalid(false);
-  }, [value]);
-  function change(s: string) {
-    setRaw(s);
-    const valid = /^#[\da-f]{3}([\da-f]{3})?$/i.test(s);
-    setInvalid(!valid && s !== "");
-    if (valid) onChange(s.toUpperCase());
-    if (s === "") onChange(undefined);
-  }
-  return (
-    <div className="color-control">
-      <Field label={label}>
-        <div className="color-input">
-          <input
-            type="color"
-            aria-label={t("Choose colour", "Farbe wählen") + ": " + label}
-            value={
-              (value || fallback).length === 4
-                ? "#" +
-                  (value || fallback)
-                    .slice(1)
-                    .split("")
-                    .map((c) => c + c)
-                    .join("")
-                : value || fallback
-            }
-            onChange={(e) => change(e.target.value)}
-          />
-          <input
-            aria-label={t("HEX colour", "HEX-Farbwert") + ": " + label}
-            aria-invalid={invalid}
-            placeholder={fallback}
-            value={raw}
-            maxLength={7}
-            spellCheck={false}
-            onChange={(e) => change(e.target.value)}
-          />
-        </div>
-      </Field>
-      {invalid && (
-        <small className="form-error" role="alert">
-          {t("Use #RGB or #RRGGBB.", "Bitte #RGB oder #RRGGBB eingeben.")}
-        </small>
-      )}
-      <div className="color-swatches">
-        {["#EEECE6", "#f4f4f3", "#e1e0dd", "#cdcac5", "#1c1b19", "#22201d"].map(
-          (c) => (
-            <button
-              type="button"
-              key={c}
-              aria-label={label + " " + c}
-              aria-pressed={value?.toUpperCase() === c}
-              style={{ background: c }}
-              onClick={() => change(c)}
-            />
-          ),
-        )}
-      </div>
-      <button
-        type="button"
-        className="text-link"
-        onClick={() => {
-          setRaw("");
-          setInvalid(false);
-          onChange(undefined);
-        }}
-      >
-        <RotateCcw size={13} />
-        {resetLabel ||
-          t("Reset to theme colour", "Theme-Farbe wiederherstellen")}
-      </button>
     </div>
   );
 }

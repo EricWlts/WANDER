@@ -89,10 +89,6 @@ export function ensurePool(fetcher: PoolFetcher = defaultFetcher): Promise<void>
   return running;
 }
 
-export function resetPool() {
-  if (!running) set(idle);
-}
-
 const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => void listeners.delete(l);

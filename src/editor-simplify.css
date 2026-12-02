@@ -13,8 +13,7 @@
   touch-action: none;
   user-select: none;
 }
-.title-position-preview:focus-visible,
-.title-grid button:focus-visible {
+.title-position-preview:focus-visible {
   outline: 2px solid var(--c-moss);
   outline-offset: 2px;
 }
@@ -184,33 +183,7 @@
 }
 
 /* Einfacher Inspector: Stil-Kacheln, Basis-Regler, Feinschliff */
-.module-inspector .preset-label {
-  font-size: 12px;
-}
-.module-inspector .preset-tile {
-  min-height: 44px;
-}
-.style-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 44px;
-  margin: -6px 0 12px;
-}
-.style-actions .text-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 4px;
-  font-size: 13px;
-}
-.style-actions .preset-custom {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--c-moss);
-}
+
 .segmented-field {
   margin-bottom: 14px;
 }
@@ -686,9 +659,6 @@
 }
 .modular-studio .margin-field-head > output + .margin-reset {
   margin-left: 0;
-}
-.modular-studio .module-inspector .inspector-fine-pane {
-  padding-top: 2px;
 }
 
 /* ── Bühne: Etikett und Aktionen (im Vorschau-Dokument) ──────────────── */

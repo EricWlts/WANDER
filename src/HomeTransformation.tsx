@@ -637,37 +637,3 @@ export function MoodSwitch({ mood, onChange }: { mood: Mood; onChange: (mood: Mo
    the seam ("Hell | oder dunkel."), so the heading itself shows both moods. On small screens it
    falls back to one plain heading block. The decorative halves are hidden from assistive tech;
    the real heading is the h2. */
-export function HomeEditions() {
-  return (
-    <section id="editionen" className="home-duo" aria-labelledby="editions-heading" tabIndex={-1}>
-      <div className="home-duo-plain">
-        <span className="eyebrow">{t("Two editions", "Zwei Editionen")}</span>
-        <h2 id="editions-heading">
-          {t("Light or dark.", "Hell oder dunkel.")}{" "}
-          <em>{t("Two lights, two moods.", "Zwei Lichter, zwei Stimmungen.")}</em>
-        </h2>
-      </div>
-      <div className="home-duo-stage">
-        <div className="home-duo-half is-light">
-          <span className="home-duo-kicker" aria-hidden="true">{t("Two", "Zwei")}</span>
-          <span className="home-duo-line" aria-hidden="true">{t("Light", "Hell")}</span>
-          <span className="home-duo-line is-italic" aria-hidden="true">{t("Two lights,", "Zwei Lichter,")}</span>
-          <p className="home-duo-lead">
-            {t(
-              "Choose the light that suits your journey – or combine both, module by module.",
-              "Wähle das Licht, das zu deiner Reise passt – oder kombiniere beide Modul für Modul.",
-            )}
-          </p>
-        </div>
-        <div className="home-duo-half is-dark">
-          <span className="home-duo-kicker" aria-hidden="true">{t("editions", "Editionen")}</span>
-          <span className="home-duo-line" aria-hidden="true">{t("or dark.", "oder dunkel.")}</span>
-          <span className="home-duo-line is-italic" aria-hidden="true">{t("two moods.", "zwei Stimmungen.")}</span>
-          <Link to="/inspiration" className="text-link home-duo-link">
-            {t("See both editions", "Beide Editionen ansehen")} <ArrowUpRight size={18} />
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}

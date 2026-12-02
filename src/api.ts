@@ -71,7 +71,10 @@ async function request<T>(
     throw new ApiError(t(data.error || "Something went wrong. Please try again."), data.code, data.module_id, data.key);
   }
   if (response.status === 204) return undefined as T;
-  const data = await response.json();
+  // A 200 with HTML (wrong route, proxy page) must not surface as a raw JSON parser error.
+  const data = await response.json().catch(() => {
+    throw new Error(t("WANDER is not reachable right now. Please try again in a moment.", "WANDER ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal."));
+  });
   if (data.csrf_token) csrfToken = data.csrf_token;
   return data;
 }
@@ -79,13 +82,6 @@ export const json = (method: string, value: unknown): RequestInit => ({
   method,
   body: JSON.stringify(value),
 });
-
-const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
-/** Lenient client-side check; browsers often report "" for HEIC. The backend is the real validator. */
-export function isPhotoFile(file: File): boolean {
-  if (PHOTO_TYPES.includes(file.type.toLowerCase())) return true;
-  return (!file.type || file.type === "application/octet-stream") && /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name);
-}
 
 export function uploadPhoto<T>(
   path: string,
@@ -163,5 +159,7 @@ async function staticRequest<T>(path: string, options: RequestInit): Promise<T> 
     throw new Error(t("WANDER is not reachable right now. Please try again in a moment.", "WANDER ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal."));
   }
   if (!response.ok) throw new ApiError(t("This story is out of reach."), "not_found");
-  return (await response.json()) as T;
+  return (await response.json().catch(() => {
+    throw new ApiError(t("This story is out of reach."), "not_found");
+  })) as T;
 }

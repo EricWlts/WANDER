@@ -267,9 +267,6 @@ export function dateRange(start: string, end: string) {
     ? dateLabel(start)
     : `${dateLabel(start, { day: "2-digit", month: "short" })} — ${dateLabel(end)}`;
 }
-export function dayCount(start: string, end: string) {
-  return Math.round((Date.parse(end) - Date.parse(start)) / 86400000) + 1;
-}
 export function Field({
   label,
   children,

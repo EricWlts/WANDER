@@ -114,38 +114,7 @@ html body .journal-canvas .journal-postscript > p + p {
    Modul-/Canvas-Brücken (journal.css), .story-experience.template-after-hours
    und .story-progress-bar (story-chrome.css), Kapitelleiste (chapter-rail.css).
    ========================================================================== */
-.template-after-hours .day-heading {
-  align-items: center;
-}
-.template-after-hours .day-heading h2 {
-  font-style: italic;
-}
-.template-after-hours .single-frame .day-favorites {
-  width: 100%;
-}
-.template-after-hours .day-favorites {
-  gap: 70px;
-}
-.template-after-hours .day-spread {
-  padding-top: 70px;
-  padding-bottom: 100px;
-}
-.template-after-hours .day-spread-1 {
-  width: calc(100% + var(--gutter) * 2);
-  margin-left: calc(-1 * var(--gutter));
-  padding-left: var(--gutter);
-  padding-right: var(--gutter);
-  background: var(--ed-overlay);
-}
-@media (max-width: 760px) {
-  .template-after-hours .day-spread {
-    padding-top: 40px;
-    padding-bottom: 45px;
-  }
-  .template-after-hours .day-favorites {
-    gap: 25px;
-  }
-}
+
 .canvas-theme-quiet-atlas .module-chapter {
   scroll-margin-top: 80px;
 }
@@ -153,60 +122,7 @@ html body .journal-canvas .journal-postscript > p + p {
   font-weight: 400;
   letter-spacing: -0.045em;
 }
-.template-after-hours .story-hero {
-  height: calc(100svh - 90px);
-  min-height: 650px;
-  margin: 0;
-}
-.template-after-hours .story-hero-photo {
-  width: 100%;
-  margin: 0;
-}
-.template-after-hours .story-hero-shade {
-  display: block;
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ed-overlay) 25%, transparent), transparent 30%, color-mix(in srgb, var(--ed-overlay) 70%, transparent));
-  pointer-events: none;
-}
-.template-after-hours .story-hero-top {
-  left: var(--gutter);
-  right: var(--gutter);
-  top: 32px;
-}
-.template-after-hours .story-hero-title {
-  background: transparent;
-  padding: 0;
-  left: var(--gutter);
-  bottom: 95px;
-  width: min(740px, 80%);
-}
-.template-after-hours .story-hero-title h1 {
-  font-size: clamp(68px, 7.6vw, 118px);
-}
-.template-after-hours .story-hero-title p {
-  max-width: 500px;
-}
-.template-after-hours .story-start {
-  left: var(--gutter);
-  bottom: 30px;
-}
-@media (max-width: 760px) {
-  .template-after-hours .story-hero {
-    min-height: 600px;
-    height: 85svh;
-  }
-  .template-after-hours .story-hero-photo {
-    height: 100%;
-  }
-  .template-after-hours .story-hero-title {
-    width: 85%;
-    bottom: 80px;
-  }
-  .template-after-hours .story-hero-title h1 {
-    font-size: 66px;
-  }
-}
+
 .canvas-theme-after-hours .journal-cover > .parallax-frame {
   width: 100%;
   margin: 0;
@@ -237,13 +153,4 @@ html body .canvas-theme-after-hours .journal-cover.journal-cover > .parallax-fra
 html body .canvas-theme-quiet-atlas .journal-cover.journal-cover > .parallax-frame {
   width: 100%;
   margin: 0;
-}
-html body .canvas-theme-after-hours .journal-cover.cover-below,
-html body .canvas-theme-quiet-atlas .journal-cover.cover-below {
-  height: auto;
-}
-html body .canvas-theme-after-hours .journal-cover.cover-below > .parallax-frame,
-html body .canvas-theme-quiet-atlas .journal-cover.cover-below > .parallax-frame {
-  height: max(280px, calc(100svh - var(--story-top, var(--compact-header)) - 2 * var(--cover-gap) - 150px));
-  max-height: none;
 }

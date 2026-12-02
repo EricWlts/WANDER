@@ -83,8 +83,7 @@
   color: var(--c-ink-soft);
   font: 400 clamp(15px, 1.1vw, 16px) / 1.6 var(--sans, "Manrope", sans-serif);
 }
-.home-page .home-transform-before,
-.home-page .home-transform-after { min-width: 0; margin: 0; }
+
 .home-page .home-transform-label {
   display: block;
   margin-bottom: 12px;
@@ -95,72 +94,10 @@
   letter-spacing: 0.26em;
   text-transform: uppercase;
 }
-.home-page .home-transform-after .home-transform-label { color: var(--c-moss); border-bottom-color: var(--c-line-strong, var(--c-line)); }
-.home-page .home-transform-before figcaption,
-.home-page .home-transform-after figcaption {
-  margin-top: 12px;
-  color: var(--c-muted, var(--c-ink-soft));
-  font: italic 400 clamp(15px, 1.2vw, 17px) / 1.35 var(--serif);
-}
-.home-page .home-transform-aside {
-  margin-left: 0.6em;
-  padding-left: 0.9em;
-  border-left: 1px solid var(--c-line);
-  color: var(--c-ink-soft);
-  font: 400 13px / 1.4 var(--sans, "Manrope", sans-serif);
-  font-style: normal;
-}
+
 /* Vorher: dicht, gleichförmig, leicht entsättigt – eine Kamerarolle. */
-.home-page .home-transform-roll {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 3px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.home-page .home-transform-thumb { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--c-stone); }
-.home-page .home-transform-thumb img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: saturate(0.55) contrast(0.94);
-}
-.home-page .home-transform-more {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--c-linen);
-  background: color-mix(in srgb, var(--c-night) 58%, transparent);
-  font: 400 clamp(18px, 1.6vw, 24px) / 1 var(--serif);
-  letter-spacing: -0.01em;
-}
+
 /* Übergang: nur eine Haarlinie mit schlichtem Pfeil. */
-.home-page .home-transform-turn {
-  position: relative;
-  display: grid;
-  place-items: center;
-  height: 28px;
-}
-.home-page .home-transform-turn::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  border-top: 1px solid var(--c-line);
-}
-.home-page .home-transform-arrow {
-  position: relative;
-  padding: 0 14px;
-  color: var(--c-moss);
-  background: var(--c-paper);
-  font: 400 22px / 1 var(--serif);
-  rotate: 90deg;
-}
-.home-page .home-transform-cta { justify-self: start; }
 
 /* Desktop: Kopf und Rolle links, Doppelseite rechts – alles auf einem Bildschirm. */
 @media (min-width: 1024px) {
@@ -176,42 +113,17 @@
     row-gap: 0;
   }
   .home-page .home-transform-head { grid-area: head; }
-  .home-page .home-transform-before { grid-area: before; align-self: end; margin-top: clamp(20px, 3svh, 36px); }
-  .home-page .home-transform-cta { grid-area: cta; margin-top: clamp(14px, 2.2svh, 24px); }
-  .home-page .home-transform-after { grid-area: after; align-self: center; }
-  .home-page .home-transform-turn {
-    grid-area: turn;
-    align-self: stretch;
-    width: 28px;
-    height: auto;
-  }
-  .home-page .home-transform-turn::before {
-    left: 50%;
-    right: auto;
-    top: 0;
-    bottom: 0;
-    border-top: 0;
-    border-left: 1px solid var(--c-line);
-  }
-  .home-page .home-transform-arrow { padding: 14px 0; rotate: 0deg; }
 }
 @media (min-width: 1024px) and (max-height: 760px) {
   .home-page .home-transform-head h2 { font-size: clamp(30px, 2.8vw, 40px); }
 }
 /* Tablet: untereinander, die Rolle in sechs Spalten, damit kein Leerlauf entsteht. */
 @media (min-width: 640px) and (max-width: 1023px) {
-  .home-page .home-transform-roll { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .home-page .home-transform-head h2 { max-width: 16ch; }
 }
 /* Handy: „Vorher“ kompakt in einer Reihe, der Streifen ist die Hauptsache. */
 @media (max-width: 639px) {
   .home-page .home-transform-inner { gap: 24px; }
-  .home-page .home-transform-roll { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; }
-  .home-page .home-transform-more { font-size: 15px; }
-  .home-page .home-transform-turn { display: none; }
-}
-@media (max-width: 639px) {
-  .home-page .home-transform-aside { display: block; margin: 4px 0 0; padding: 0; border: 0; }
 }
 
 /* „Vorher“ und „Nachher“ tragen eine Leiste mit Etikett und kursiver Notiz (Feinschliff in home-cinema.css). */

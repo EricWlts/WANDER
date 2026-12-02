@@ -5,11 +5,6 @@ import { t } from "./I18n";
 import { initialDraftMode, type JourneyForm } from "./journeyForm";
 import type { DraftMode } from "./storyDraft";
 
-/** "Nach Tagen" is the default when at least half of the photographs carry a date. */
-export function defaultDraftMode(total: number, dated: number): DraftMode {
-  return total > 0 && dated * 2 >= total ? "days" : "mood";
-}
-
 export function StoryDraftDialog({
   total,
   dated,

@@ -35,9 +35,7 @@ import { t, useLocale } from "./I18n";
 import { api } from "./api";
 import { PageState, useApp } from "./App";
 import { dateLabel, dateRange, Modal, Picture } from "./components";
-import { formDateText, formOf, type JourneyForm } from "./journeyForm";
-import { Reveal } from "./Reveal";
-import { fixedReveal } from "./fixedMotion";
+import { formDateText, formOf } from "./journeyForm";
 import { clamp01, cloneOpacity, dockProgress, dockRange, flightPose, smoothDamp } from "./titleDock";
 import { coverFocusVars } from "./editionOverrides";
 import { editionSampleTitle, editionTraits } from "./editionCopy";
@@ -48,7 +46,6 @@ import type {
   Chapter,
   Journey,
   Photo,
-  RevealConfig,
   StoryTemplate,
 } from "./types";
 
@@ -364,93 +361,6 @@ function StoryLoader({
       journey={current.journey}
       showcase={showcase}
     />
-  );
-}
-export function DayTeaser({
-  day,
-  photos,
-  index,
-  onOpen,
-  onPhoto,
-  motion,
-  textMotion,
-  form = "journey",
-}: {
-  form?: JourneyForm;
-  day: Chapter;
-  photos: Photo[];
-  index: number;
-  onOpen: () => void;
-  onPhoto: (photo: Photo) => void;
-  motion?: RevealConfig;
-  textMotion?: RevealConfig;
-}) {
-  const favorites = photos.filter((photo) => photo.featured);
-  const shown = favorites.length ? favorites : photos.slice(0, 1);
-  const more = photos.length > shown.length;
-  return (
-    <section
-      className={`day-spread day-spread-${index % 2} ${shown.length === 1 ? "single-frame" : ""}`}
-      id={`day-${day.id}`}
-    >
-      <div className="day-heading">
-        <Reveal config={textMotion || fixedReveal("chapter")}>
-          <span className="eyebrow">
-            {form === "journey" ? tr("DAY") : t("CHAPTER", "KAPITEL")}
-            {String(index + 1).padStart(2, "0")}
-            {day.date
-              ? ` / ${dateLabel(day.date, { day: "2-digit", month: "long" })}`
-              : ""}
-          </span>
-          <h2>
-            {more ? (
-              <button onClick={onOpen}>
-                {day.title}
-                <ArrowUpRight size={23} strokeWidth={1} />
-              </button>
-            ) : (
-              day.title
-            )}
-          </h2>
-          {day.story && <p>{day.story}</p>}
-          {day.quote && <blockquote>{day.quote}</blockquote>}
-        </Reveal>
-        {more && (
-          <button className="text-link day-open" onClick={onOpen}>
-            {tr("Inside this day")}
-            <span>
-              {photos.length} {tr("photographs")}
-            </span>
-            <ArrowUpRight size={18} />
-          </button>
-        )}
-      </div>
-      <div className="day-favorites">
-        {shown.map((photo, i) => (
-          <figure
-            key={photo.id}
-            className={`favorite-frame ${i % 2 ? "detail-frame" : "main-frame"}`}
-          >
-            <Picture
-              photo={photo}
-              animate
-              motion={motion}
-              actionLabel={
-                more
-                  ? t(`Explore ${day.title}: ${photos.length} photographs`, `Entdecken: ${day.title}, ${photos.length} Fotografien`)
-                  : undefined
-              }
-              onClick={more ? onOpen : () => onPhoto(photo)}
-              sizes="(max-width: 760px) 100vw, 75vw"
-            />
-            <figcaption>
-              {photo.edits?.show_title && <span>{photo.title}</span>}
-              <span>{String(i + 1).padStart(2, "0")}</span>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-    </section>
   );
 }
 /** Drift of the running filmstrip in px per second. */
@@ -1229,64 +1139,5 @@ export function StoryExperience({ journey, showcase, preview = false }: { journe
         </Modal>
       )}
     </main>
-  );
-}
-export function HomeDays({ slug }: { slug: string }) {
-  const [journey, setJourney] = useState<Journey | null>(null);
-  useEffect(() => {
-    let alive = true;
-    api<Journey>(`/journeys/${slug}?public=1`)
-      .then((value) => {
-        if (alive) setJourney(value);
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [slug]);
-  const days =
-    journey?.chapters.filter(
-      (day) =>
-        day.kind === "chapter" &&
-        journey.photos.some((photo) => photo.chapter_id === day.id),
-    ) || [];
-  if (!journey || !days.length) return null;
-  return (
-    <section className="home-days page-width">
-      <div className="section-index">
-        <span>{tr("INSIDE THE JOURNEY / THE DAYS")}</span>
-        <Link to={`/journeys/${slug}`}>{tr("The complete story ↗")}</Link>
-      </div>
-      <div className="home-day-grid">
-        {days.map((day, index) => {
-          const photos = journey.photos.filter(
-            (photo) => photo.chapter_id === day.id,
-          );
-          const favorite = photos.find((photo) => photo.featured) || photos[0];
-          return (
-            <Link
-              to={`/journeys/${slug}?day=${day.id}`}
-              className="home-day-card"
-              key={day.id}
-            >
-              <Picture
-                photo={favorite}
-                animate
-                sizes="(max-width: 760px) 100vw, 38vw"
-              />
-              <span className="eyebrow">
-                {formOf(journey) === "journey" ? tr("DAY") : t("CHAPTER", "KAPITEL")}
-                {String(index + 1).padStart(2, "0")} / {photos.length}{" "}
-                {tr("PHOTOGRAPHS")}
-              </span>
-              <h3>
-                {day.title}
-                <ArrowUpRight size={19} />
-              </h3>
-            </Link>
-          );
-        })}
-      </div>
-    </section>
   );
 }

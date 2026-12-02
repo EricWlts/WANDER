@@ -35,150 +35,11 @@ html body:has(.chapter-bar.is-docked) .story-running-line::before {
     --story-line-h: 54px;
   }
 }
-.story-chapter {
-  padding-top: 85px;
-  padding-bottom: 0;
-}
-.story-form {
-  display: grid;
-  grid-template-columns: 1.8fr 1fr;
-  gap: 8vw;
-}
-@media (max-width: 1100px) {
-  .story-form {
-    gap: 45px;
-  }
-}
-@media (max-width: 760px) {
-  .story-chapter {
-    padding-top: 47px;
-  }
-  .story-form {
-    display: block;
-  }
-}
+
 .story-experience {
   overflow-x: clip;
 }
-.story-hero {
-  position: relative;
-  height: min(850px, 86svh);
-  min-height: 580px;
-  margin: 30px var(--gutter) 0;
-}
-.story-hero-photo {
-  height: 100%;
-  width: 82%;
-  margin-left: 18%;
-}
-.story-hero-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.story-hero-shade {
-  display: none;
-}
-.story-hero-top {
-  position: absolute;
-  top: 24px;
-  left: 0;
-  right: 26px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  font-size: var(--fs-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.story-hero-top a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.story-hero-top > span {
-  color: var(--c-white);
-  text-shadow: 0 1px 10px var(--c-night-deep);
-}
-.story-hero-title {
-  position: absolute;
-  bottom: 65px;
-  left: 0;
-  width: 39%;
-  background: var(--paper);
-  padding: 32px 35px 30px 0;
-}
-.story-hero-title .eyebrow {
-  font-size: var(--fs-xs);
-  color: var(--olive);
-}
-.story-hero-title h1 {
-  font-size: clamp(58px, 6.2vw, 96px);
-  margin: 22px 0;
-  letter-spacing: -0.035em;
-  line-height: 0.95;
-}
-.story-hero-title > p {
-  font-size: 14px;
-  max-width: 300px;
-}
-.story-start {
-  position: absolute;
-  left: 0;
-  bottom: 14px;
-  font-size: var(--fs-xs);
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  letter-spacing: 0.08em;
-}
-.story-facts {
-  padding: 23px 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  border-bottom: 1px solid var(--line);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.story-facts > div {
-  display: flex;
-  gap: 25px;
-  align-items: center;
-}
-.story-facts button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.story-prologue {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  padding-top: 85px;
-  padding-bottom: 85px;
-  gap: 50px;
-}
-.story-prologue p {
-  font-family: var(--serif);
-  font-size: clamp(25px, 2.3vw, 34px);
-  line-height: 1.45;
-  max-width: 700px;
-  white-space: pre-wrap;
-}
-.story-postscript {
-  padding: 80px 0 65px;
-  max-width: 740px;
-  text-align: center;
-}
-.story-postscript p {
-  font-family: var(--serif);
-  font-size: clamp(26px, 3vw, 40px);
-  line-height: 1.45;
-  margin-top: 22px;
-  white-space: pre-wrap;
-}
+
 .story-end {
   display: flex;
   justify-content: space-between;
@@ -191,120 +52,13 @@ html body:has(.chapter-bar.is-docked) .story-running-line::before {
   text-align: center;
 }
 
-.story-cover-preview {
-  height: 420px;
-  position: relative;
-  overflow: hidden;
-}
-.story-cover-preview::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(transparent 10%, color-mix(in srgb, var(--c-night-deep) 70%, transparent));
-}
-.story-cover-preview > div:last-child {
-  position: absolute;
-  bottom: 28px;
-  left: 30px;
-  right: 30px;
-  color: var(--c-white);
-  z-index: 1;
-}
-.story-cover-preview h2 {
-  font-size: clamp(38px, 3.8vw, 58px);
-  margin: 10px 0;
-}
-.story-cover-preview p {
-  font-size: 12px;
-}
-@media (min-width: 1700px) {
-  .story-hero {
-    max-width: 1680px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-}
-@media (max-width: 1050px) {
-  .story-hero-title {
-    width: 48%;
-  }
-}
 @media (max-width: 760px) {
-  .story-hero {
-    height: 75svh;
-    min-height: 580px;
-    margin: 20px var(--gutter) 0;
-  }
-  .story-hero-photo {
-    width: 100%;
-    margin: 0;
-    height: 75%;
-  }
-  .story-hero-top {
-    top: 18px;
-    left: 18px;
-    right: 18px;
-    color: var(--c-white);
-  }
-  .story-hero-top > span {
-    display: none;
-  }
-  .story-hero-title {
-    bottom: 35px;
-    left: -1px;
-    width: 88%;
-    padding: 24px 22px 18px 0;
-  }
-  .story-hero-title h1 {
-    font-size: clamp(49px, 13vw, 70px);
-    margin: 17px 0;
-  }
-  .story-hero-title p {
-    font-size: 12px;
-  }
-  .story-start {
-    bottom: 5px;
-  }
-  .story-facts {
-    align-items: start;
-  }
-  .story-facts > span {
-    max-width: 60%;
-    line-height: 1.8;
-  }
-  .story-facts > div {
-    gap: 10px;
-    flex-direction: column;
-    align-items: end;
-  }
-  .story-prologue {
-    grid-template-columns: 1fr;
-    gap: 19px;
-    padding-top: 45px;
-    padding-bottom: 45px;
-  }
-  .story-prologue p {
-    font-size: 25px;
-  }
-  .story-postscript {
-    padding-top: 45px;
-    padding-bottom: 45px;
-  }
   .story-end {
     padding-bottom: 35px;
     align-items: start;
   }
   .story-end .text-link {
     gap: 10px;
-  }
-
-  
-  
-  .story-cover-preview {
-    height: 430px;
-  }
-  .story-cover-preview h2 {
-    font-size: 47px;
   }
 }
 /* Route continuity keeps the public cover visible without implying a matching crop. */
@@ -339,10 +93,7 @@ html body:has(.chapter-bar.is-docked) .story-running-line::before {
     padding: 16px 18px 32px;
   }
 }
-.story-facts {
-  font-size: 12px;
-  line-height: 1.6;
-}
+
 .journal-cover {
   position: relative;
   margin: 24px clamp(20px, 4vw, 72px) 0;
@@ -381,11 +132,7 @@ html body:has(.chapter-bar.is-docked) .story-running-line::before {
   line-height: 1.7;
   font-size: 16px;
 }
-.cover-overlap .journal-cover-copy {
-  padding: 25px 30px 16px 0;
-  width: min(48%, 620px);
-  bottom: -12px;
-}
+
 .cover-overlay .journal-cover-copy {
   width: 80%;
 }
@@ -393,12 +140,7 @@ html body:has(.chapter-bar.is-docked) .story-running-line::before {
 .cover-overlay .journal-cover-copy {
   z-index: 2;
 }
-.cover-below .journal-cover-copy {
-  position: relative;
-  width: 100%;
-  padding: 26px 0;
-  bottom: auto;
-}
+
 @media (max-width: 760px) {
   .journal-cover {
     min-height: 450px;
@@ -413,11 +155,7 @@ html body:has(.chapter-bar.is-docked) .story-running-line::before {
     width: 100%;
     bottom: 0;
   }
-  .cover-overlap .journal-cover-copy {
-    width: 87%;
-    padding: 20px 20px 8px 0;
-    bottom: -10px;
-  }
+
   .journal-cover h1 {
     font-size: clamp(28px, calc(28px + (var(--cover-title-size, 100px) - 28px) * 0.2575758), 62px);
   }
@@ -431,13 +169,8 @@ html body:has(.chapter-bar.is-docked) .story-running-line::before {
   .cover-overlay .journal-cover-copy {
     width: 85%;
   }
-  .cover-below .journal-cover-copy {
-    padding: 22px 0;
-  }
 }
-.cover-overlap .journal-cover-copy {
-  background: var(--canvas-paper);
-}
+
 .cover-overlay .journal-cover-copy {
   color: var(--c-linen);
   text-shadow: 0 2px 22px color-mix(in srgb, var(--c-night-deep) 40%, transparent);
@@ -520,8 +253,6 @@ html body:has(.chapter-bar.is-docked) .story-running-line::before {
     font-size: clamp(28px, var(--cover-title-size, clamp(56px, 7.2vw, 100px)), 160px);
   }
   /* After Hours: immersive, edge-to-edge opening that fills the first screen. */
-
-  
 }
 .journal-cover .journal-cover-copy p {
   font: italic 400 clamp(18px, calc(11px + 1.1vw), 28px) / 1.3 var(--serif);
@@ -534,18 +265,6 @@ html body:has(.chapter-bar.is-docked) .story-running-line::before {
   font-size: 12px;
 }
 @media (max-width: 760px) {
-  .story-hero-top {
-    font-size: 12px;
-  }
-  .story-hero-title .eyebrow {
-    font-size: 12px;
-  }
-  .story-start {
-    font-size: 12px;
-  }
-  .story-facts {
-    font-size: 12px;
-  }
   .story-end .text-link {
     font-size: 12px;
   }
@@ -648,91 +367,14 @@ body:has(.public-header.is-compact) {
   padding: clamp(48px, 8vw, 112px) var(--gutter) clamp(56px, 8vw, 120px);
   border-top: 1px solid var(--line, var(--c-line));
 }
-.next-journey-link {
-  position: relative;
-  display: grid;
-  gap: 14px;
-  max-width: 1280px;
-  margin-inline: auto;
-  color: inherit;
-  text-decoration: none;
-}
-.next-journey-kicker {
-  font: 500 12px/1 Manrope, Arial, sans-serif;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  opacity: 0.7;
-}
+
 .next-journey-title {
   margin: 0;
   font: 400 clamp(40px, 6.5vw, 96px) / 1.04 var(--serif);
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
-.next-journey-meta {
-  font: 500 12px/1.6 Manrope, Arial, sans-serif;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  opacity: 0.6;
-}
-.next-journey-image {
-  display: block;
-  margin-top: clamp(14px, 2vw, 28px);
-  aspect-ratio: 21 / 9;
-  overflow: hidden;
-  background: var(--c-stone);
-}
-.next-journey-image .picture,
-.next-journey-image .picture[style*="aspect-ratio"] {
-  width: 100%;
-  height: 100% !important;
-  aspect-ratio: auto !important;
-}
-.next-journey-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 900ms cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-.next-journey-link:focus-visible .next-journey-image img {
-  transform: scale(1.025);
-}
-@media (hover: hover) and (pointer: fine) {
-  .next-journey-link:hover .next-journey-image img {
-    transform: scale(1.025);
-  }
-}
-.next-journey-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  justify-self: end;
-  font: 500 12px/1 Manrope, Arial, sans-serif;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-.next-journey-link:focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: 10px;
-}
-@media (max-width: 760px) {
-  .next-journey-image {
-    aspect-ratio: 4 / 3;
-  }
-  .next-journey-cta {
-    justify-self: start;
-  }
-}
-[data-motion="off"] .next-journey-image img {
-  transition: none;
-  transform: none !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  .next-journey-image img {
-    transition: none;
-    transform: none !important;
-  }
-}
+
 /* ======================================================================
    Chapter bar docked into the masthead (all widths)
    At the top of the story the list rests in the page as before. Once it
@@ -912,22 +554,14 @@ body:has(.chapter-bar.is-docked) .story-running-line {
   object-position: var(--cover-pos-desktop, 50% 50%) !important;
 }
 /* Studio-set cover crop of a normal journey: the story cover (editor canvas) and the journey cards. */
-.home-more-entry.has-cover-focus .picture img {
-  object-position: var(--cover-pos-desktop, 50% 50%) !important;
-}
+
 @media (max-width: 1100px) {
   .journal-cover.has-cover-focus .journal-cover-photo img {
-    object-position: var(--cover-pos-tablet, 50% 50%) !important;
-  }
-  .home-more-entry.has-cover-focus .picture img {
     object-position: var(--cover-pos-tablet, 50% 50%) !important;
   }
 }
 @media (max-width: 760px) {
   .journal-cover.has-cover-focus .journal-cover-photo img {
-    object-position: var(--cover-pos-mobile, 50% 50%) !important;
-  }
-  .home-more-entry.has-cover-focus .picture img {
     object-position: var(--cover-pos-mobile, 50% 50%) !important;
   }
 }

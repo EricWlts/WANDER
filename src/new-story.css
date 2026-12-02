@@ -1122,8 +1122,7 @@ body:has(.new-story[data-step="2"][data-light="after-hours"]) {
   --ns-done: var(--c-sage);
   color: var(--c-linen);
 }
-.new-story .new-story-heading h1,
-.new-story .new-story-studio-link {
+.new-story .new-story-heading h1 {
   color: var(--ns-fg);
   transition: color var(--ns-base) var(--ns-ease);
 }

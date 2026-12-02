@@ -93,20 +93,8 @@
 [data-motion="off"] .edition-slot { transition: none; }
 
 /* New journey: edition cards show the real editions (same cover, crop and title as /inspiration). */
-html body .new-edition > div { aspect-ratio: 3 / 2; height: auto; background: var(--c-line); }
-html body .new-edition > div.is-loading { background: color-mix(in srgb, var(--c-line) 70%, transparent); }
-html body .new-edition.after-hours > div.is-loading { background: color-mix(in srgb, var(--c-night) 85%, var(--c-linen)); }
-html body .new-edition img { width: 100%; }
-html body .new-edition img.has-cover-focus { object-position: var(--cover-pos-desktop, 50% 50%); }
-@media (max-width: 1100px) { html body .new-edition img.has-cover-focus { object-position: var(--cover-pos-tablet, 50% 50%); } }
-@media (max-width: 760px) { html body .new-edition img.has-cover-focus { object-position: var(--cover-pos-mobile, 50% 50%); } }
 
 /* Edition cards as miniatures of the result: light = photograph in a paper frame, dark = full-bleed. */
-html body .new-edition > div { position: relative; box-sizing: border-box; }
-html body .new-edition.quiet-atlas > div { padding: 7%; background: var(--c-paper); }
-html body .new-edition.quiet-atlas > div.is-loading { background: var(--c-paper); }
-html body .new-edition.after-hours img { filter: none; }
-html body .new-edition > div img { display: block; height: 100%; object-fit: cover; }
 
 /* Upload list with thumbnails and remove buttons (new journey). */
 .upload-thumb { width: 44px; height: 44px; flex: 0 0 44px; object-fit: cover; border-radius: 2px; background: var(--c-line); }

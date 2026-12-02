@@ -80,9 +80,7 @@
 @media (hover: hover) and (pointer: fine) {
   .text-link:hover { gap: 20px; }
 }
-@media (hover: hover) and (pointer: fine) {
-  .builder-savebar .text-link:hover { gap: 9px; }
-}
+
 @media (hover: hover) and (pointer: fine) {
   .photo-delete-actions .text-link:hover { gap: 8px; }
 }
@@ -90,14 +88,9 @@
   @media (hover: hover) and (pointer: fine) {
     .footer-top .text-link:hover { gap: 10px; }
   }
-  @media (hover: hover) and (pointer: fine) {
-    .journey-utility .text-link:hover { gap: 8px; }
-  }
+
   @media (hover: hover) and (pointer: fine) {
     .filmstrip-heading .text-link:hover { gap: 9px; }
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .builder-savebar .text-link:hover { gap: 8px; }
   }
 }
 @media (hover: hover) and (pointer: fine) {
@@ -142,32 +135,10 @@
     background-color var(--dur-quick) var(--ease-out-soft),
     opacity var(--dur-quick) var(--ease-out-soft);
 }
-.view-switch button {
-  transition: color var(--dur-quick) var(--ease-out-soft), text-decoration-color var(--dur-quick) var(--ease-out-soft);
-  text-decoration: underline transparent;
-  text-underline-offset: 6px;
-}
-.view-switch button.selected {
-  text-decoration-color: currentColor;
-}
-.lightbox-controls > button {
-  transition:
-    background-color var(--dur-quick) var(--ease-out-soft),
-    color var(--dur-quick) var(--ease-out-soft),
-    opacity var(--dur-quick) var(--ease-out-soft);
-}
-@media (hover: hover) and (pointer: fine) {
-  .lightbox-controls > button:hover {
-    transition-duration: var(--dur-quick);
-    transition-timing-function: var(--ease-out-soft);
-  }
-}
+
 .round-arrow {
   transition-duration: var(--dur-base);
   transition-timing-function: var(--ease-out-soft);
-}
-.sort-control select {
-  transition: color var(--dur-quick) var(--ease-out-soft), background-color var(--dur-quick) var(--ease-out-soft);
 }
 
 :is(.button, .icon-button, .view-switch button, .text-button, .rail-arrow, .lightbox-controls > button, .header-action, .menu-toggle, .chapter-bar-toggle):active:not(:disabled) {
@@ -181,28 +152,6 @@
 }
 
 /* Photographs: one slow, restrained zoom on pointer devices (max 1.03). */
-.home-cover-image img,
-.selected-image-link img,
-.home-day-card img,
-.home-feature-image img,
-.home-page .home-band.is-more .home-more-entry img {
-  transition: transform var(--dur-slow) var(--ease-image);
-}
-@media (hover: hover) and (pointer: fine) {
-  .cover-link:hover img { transform: none; }
-}
-
-@media (hover: none), (pointer: coarse) {
-  @media (hover: hover) and (pointer: fine) {
-    .cover-link:hover img,
-    .selected-image-link:hover img,
-    .home-day-card:hover img,
-    .home-feature-image-link:hover img,
-    .home-more-entry:hover img {
-      transform: none;
-    }
-  }
-}
 
 /* Reduced motion: no transforms or timed transitions from this file; colour
    changes stay (instant). Focus rings are unaffected. */
@@ -213,32 +162,21 @@
   .footer-bottom a,
   .button,
   .icon-button,
-  .view-switch button,
-  .lightbox-controls > button,
-  .round-arrow,
-  .sort-control select,
-  .home-cover-image img,
-  .selected-image-link img,
-  .home-day-card img,
-  .home-feature-image img {
+  .round-arrow {
     transition: none;
   }
   .text-link:focus-visible svg { translate: none; }
   @media (hover: hover) and (pointer: fine) {
     .text-link:hover svg { translate: none; }
   }
-  @media (hover: hover) and (pointer: fine) {
-    .cover-link:hover img { transform: none; }
-  }
+
   :is(.button, .icon-button, .view-switch button, .text-button, .rail-arrow, .header-action, .menu-toggle, .chapter-bar-toggle):active:not(:disabled) {
     translate: none;
   }
 }
 
 html[data-motion="off"] :is(.text-link:hover svg, .text-link:focus-visible svg) { translate: none; }
-@media (hover: hover) and (pointer: fine) {
-  html[data-motion="off"] .cover-link:hover img { transform: none; }
-}
+
 html[data-motion="off"] :is(.button, .icon-button, .view-switch button, .text-button, .rail-arrow, .header-action, .menu-toggle, .chapter-bar-toggle):active:not(:disabled) {
   translate: none;
 }
@@ -248,12 +186,7 @@ html body .inspiration-page .ed-card:focus-visible .ed-image {
   transform: none !important;
 }
 @media (hover: hover) and (pointer: fine) {
-  html body .cover-link:hover img,
-  html body .selected-image-link:hover img,
   html body .inspiration-page .ed-card:hover .ed-image {
     transform: none !important;
   }
-}
-html body .cover-link .picture {
-  --active-hover: 1 !important;
 }

@@ -235,11 +235,6 @@ function readLight(src: string): Promise<PhotoLight | null> {
   return job;
 }
 
-/** Light of a photograph if it was read already (null = reading failed, undefined = not yet). */
-export function cachedLight(photo: LightSource): PhotoLight | null | undefined {
-  return settled.get(smallestVariant(photo));
-}
-
 /** Lights of all photographs when every one was read already, else undefined. */
 export function cachedLights(photos: readonly (LightSource & { id: number })[]): Record<number, PhotoLight | null> | undefined {
   const out: Record<number, PhotoLight | null> = {};

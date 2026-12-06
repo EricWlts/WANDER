@@ -148,6 +148,9 @@ export function StageOverlay({
   const [cropBox, setCropBox] = useState<Box | null>(null);
   const cropDrag = useRef<{ x: number; y: number; px: number; py: number; pointerId: number } | null>(null);
   const pointer = useRef<{ x: number; y: number } | null>(null);
+  /** The pointer rests on the „+“ (outside the preview): the line stays until it leaves. */
+  const onPlus = useRef(false);
+  const leaveTimer = useRef(0);
   const hovered = useRef<number | null>(null);
   const dragging = useRef<{ id: number; pointerId: number; x: number; y: number; sx: number; sy: number; drop: StageDrop | null } | null>(null);
   const frameId = useRef(0);
@@ -190,15 +193,21 @@ export function StageOverlay({
   useEffect(() => {
     const run = () => measureRef.current();
     const move = (e: PointerEvent) => {
+      window.clearTimeout(leaveTimer.current);
       pointer.current = { x: e.clientX, y: e.clientY };
       const module = (e.target as Element | null)?.closest?.(MODULE);
       hovered.current = module ? idOf(module) : null;
       run();
     };
+    // Leaving the preview towards the „+“ must not take the „+“ away: wait a moment, then clear.
     const leave = () => {
-      pointer.current = null;
-      hovered.current = null;
-      run();
+      window.clearTimeout(leaveTimer.current);
+      leaveTimer.current = window.setTimeout(() => {
+        if (onPlus.current) return;
+        pointer.current = null;
+        hovered.current = null;
+        run();
+      }, 160);
     };
     const observer = new ResizeObserver(run);
     observer.observe(doc.body);
@@ -208,6 +217,7 @@ export function StageOverlay({
     doc.documentElement.addEventListener("pointerleave", leave);
     return () => {
       cancelAnimationFrame(frameId.current);
+      window.clearTimeout(leaveTimer.current);
       observer.disconnect();
       win.removeEventListener("scroll", run);
       win.removeEventListener("resize", run);
@@ -317,18 +327,42 @@ export function StageOverlay({
           className="stage-hover-label"
           style={{ top: Math.max(hover.box.top + 8, 8), left: hover.box.left + 8 }}
           onClick={() => onSelect(hover.id)}
+          onPointerEnter={() => {
+            onPlus.current = true;
+            window.clearTimeout(leaveTimer.current);
+          }}
+          onPointerLeave={() => {
+            onPlus.current = false;
+          }}
           tabIndex={-1}
         >
           {labelOf(hover.id)}
         </button>
       )}
       {gap && !drag && !photoDrop && (
-        <div className="stage-insert" style={{ top: gap.y * scale, left: gap.left * scale, width: gap.width * scale }}>
+        <div
+          className="stage-insert"
+          style={{ top: gap.y * scale, left: gap.left * scale, width: gap.width * scale }}
+          onPointerEnter={() => {
+            onPlus.current = true;
+            window.clearTimeout(leaveTimer.current);
+          }}
+          onPointerLeave={() => {
+            onPlus.current = false;
+            leaveTimer.current = window.setTimeout(() => {
+              pointer.current = null;
+              setGap(null);
+            }, 160);
+          }}
+        >
           <button
             type="button"
             aria-label={t("Insert module here", "Hier Modul einfügen")}
             title={t("Insert module here", "Hier Modul einfügen")}
-            onClick={() => onInsert({ before: gap.before, after: gap.after })}
+            onClick={() => {
+              onInsert({ before: gap.before, after: gap.after });
+              onPlus.current = false;
+            }}
           >
             <Plus size={16} aria-hidden="true" />
           </button>

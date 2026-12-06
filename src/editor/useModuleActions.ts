@@ -4,10 +4,10 @@ import { initialLayoutFor } from "../editorPresets";
 import { t } from "../I18n";
 import { formOf } from "../journeyForm";
 import { moduleNames, type Selection } from "../JournalCanvas";
-import { placementsFor } from "../journalModel";
+import { placementsFor, suggestModules } from "../journalModel";
 import { removeModuleFromDraft, selectionAfterModuleRemoval } from "../moduleDeletion";
 import type { Chapter, Journey } from "../types";
-import type { InsertSlot } from "./StageOverlay";
+import type { InsertSlot, PhotoTarget } from "./StageOverlay";
 import type { useComposition } from "./useComposition";
 import type { EditorTab } from "./useStageSelection";
 
@@ -57,17 +57,23 @@ export function useModuleActions({
       ) - 1
     );
   }
-  function add(kind: Chapter["kind"], slot: InsertSlot | null = insertAt) {
-    if (!journey) return;
+  /**
+   * New modules at one place: the „+“ on the stage, else right after the selected module, else
+   * at the end. `photos` fills each one (light table). One change, so one step of „Rückgängig“.
+   */
+  function insertModules(
+    groups: { kind: Chapter["kind"]; photoIds?: number[] }[],
+    slot: InsertSlot | null,
+  ): Chapter[] {
+    if (!journey || !groups.length) return [];
     const list = [...journey.chapters];
-    // Where it goes: the „+“ on the stage, else right after the selected module, else at the end.
     let ref = slot
       ? list.find((c) => c.id === (slot.before ?? slot.after))
       : selected.type === "module"
         ? list.find((c) => c.id === selected.id)
         : undefined;
     let after = slot ? slot.before === null : true;
-    if (kind === "chapter" && ref?.layout?.parent_id) {
+    if (groups.some((g) => g.kind === "chapter") && ref?.layout?.parent_id) {
       // Days never sit inside a day: the new day follows the day around the reference.
       ref = list.find((c) => c.id === ref?.layout?.parent_id) ?? ref;
       after = true;
@@ -80,39 +86,77 @@ export function useModuleActions({
       if (after && ref.kind === "chapter" && slot)
         index = Math.max(index, ...list.map((c, i) => (c.layout?.parent_id === ref!.id ? i + 1 : 0)));
     }
-    const day = kind !== "chapter" ? ref?.layout?.parent_id : undefined;
-    const c: Chapter = {
-      id: nextModuleId(),
-      kind,
-      title: kind === "chapter" && formOf(journey) !== "journey" ? t("Chapter", "Kapitel") : t(...moduleNames[kind]),
-      date: kind === "chapter" ? journey.start_date : "",
-      story: "",
-      quote: "",
-      position: journey.chapters.length,
-      reveal: {
-        effect: kind === "text" || kind === "quote" ? "none" : "fade",
-        duration: 1000,
-      },
-      gallery_mode: "editorial",
-      layout: {
-        edition: "inherit",
-        ...initialLayoutFor(kind),
-        ...(day ? { parent_id: day } : {}),
-        ...(kind === "pair" ? { columns: 2 } : {}),
-        ...(kind === "wall" ? { wall_mode: "balanced" as const, gap: 12 } : {}),
-        ...(kind === "hero" ? { parallax: true, title_style: "overlay" } : {}),
-        show_title: ![
-          "image",
-          "pair",
-          "rail",
-          "filmstrip",
-          "wall",
-          "gallery",
-        ].includes(kind),
-      },
-    };
-    list.splice(index, 0, c);
+    let id = nextModuleId();
+    const made = groups.map(({ kind, photoIds }) => {
+      const day = kind !== "chapter" ? ref?.layout?.parent_id : undefined;
+      const c: Chapter = {
+        id: id--,
+        kind,
+        title: kind === "chapter" && formOf(journey) !== "journey" ? t("Chapter", "Kapitel") : t(...moduleNames[kind]),
+        date: kind === "chapter" ? journey.start_date : "",
+        story: "",
+        quote: "",
+        position: journey.chapters.length,
+        reveal: {
+          effect: kind === "text" || kind === "quote" ? "none" : "fade",
+          duration: 1000,
+        },
+        gallery_mode: "editorial",
+        layout: {
+          edition: "inherit",
+          ...initialLayoutFor(kind),
+          ...(day ? { parent_id: day } : {}),
+          ...(kind === "pair" ? { columns: 2 } : {}),
+          ...(kind === "wall" ? { wall_mode: "balanced" as const, gap: 12 } : {}),
+          ...(kind === "hero" ? { parallax: true, title_style: "overlay" } : {}),
+          show_title: !["image", "pair", "rail", "filmstrip", "wall", "gallery"].includes(kind),
+          ...(photoIds?.length
+            ? { placements: photoIds.map((photo_id) => ({ id: crypto.randomUUID(), photo_id })) }
+            : {}),
+        },
+      };
+      return c;
+    });
+    list.splice(index, 0, ...made);
     change({ chapters: list });
+    return made;
+  }
+  /**
+   * Photographs from the light table: onto a module with several photos they are added, onto a
+   * single image or the cover they replace it, between modules (or with no target: after the
+   * selected module) they become a new module as suggested by suggestModules.
+   */
+  function placePhotos(ids: number[], target: PhotoTarget | null) {
+    const current = draftRef.current;
+    if (!current || !ids.length) return;
+    const photos = ids.flatMap((id) => current.photos.filter((p) => p.id === id));
+    if (!photos.length) return;
+    if (target?.type === "cover") {
+      change({ cover_id: photos[0].id, cover: photos[0] });
+      select({ type: "hero" });
+      return;
+    }
+    if (target?.type === "module") {
+      const module = current.chapters.find((c) => c.id === target.id);
+      if (!module) return;
+      const frames = placementsFor(module, current);
+      const placements = target.single
+        ? [{ id: frames[0]?.id ?? crypto.randomUUID(), photo_id: photos[0].id }]
+        : [...frames, ...photos.map((p) => ({ id: crypto.randomUUID(), photo_id: p.id }))];
+      change({
+        chapters: current.chapters.map((c) =>
+          c.id === module.id ? { ...c, layout: { ...c.layout, placements } } : c,
+        ),
+      });
+      select({ type: "module", id: module.id });
+      return;
+    }
+    const made = insertModules(suggestModules(photos), target?.type === "slot" ? target.slot : null);
+    if (made[0]) select({ type: "module", id: made[made.length - 1].id });
+  }
+  function add(kind: Chapter["kind"], slot: InsertSlot | null = insertAt) {
+    const [c] = insertModules([{ kind }], slot);
+    if (!c) return;
     select({ type: "module", id: c.id });
     setInsertAt(null);
     setPicker(false);
@@ -258,5 +302,5 @@ export function useModuleActions({
         : value,
     );
   }
-  return { stepBack, stepForward, nextModuleId, add, keepSelection, requestModuleRemoval, remove, duplicate, uploaded };
+  return { stepBack, stepForward, nextModuleId, add, insertModules, placePhotos, keepSelection, requestModuleRemoval, remove, duplicate, uploaded };
 }

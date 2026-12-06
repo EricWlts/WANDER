@@ -4,7 +4,7 @@ import { t } from "../I18n";
 import { moduleDropTarget, moduleScrollSpeed, moduleTransferTarget } from "../moduleDrag";
 import type { StageFrame } from "./Stage";
 
-type Box = { top: number; left: number; width: number; height: number };
+export type Box = { top: number; left: number; width: number; height: number };
 /** A place between two modules where „+“ inserts. */
 export type InsertSlot = { before: number | null; after: number | null };
 export type StageDrop = { id: number; target: number; after: boolean; inside?: boolean };
@@ -46,6 +46,55 @@ function slotsOf(doc: Document): Slot[] {
   return slots;
 }
 
+/** What photographs dropped at a point of the stage become. */
+export type PhotoTarget =
+  | { type: "slot"; slot: InsertSlot }
+  | { type: "module"; id: number; single: boolean }
+  | { type: "cover" };
+
+/** Where on the stage a set of photographs from the light table would land, and what to outline. */
+export function photoTargetAt(
+  frame: StageFrame,
+  clientX: number,
+  clientY: number,
+): { target: PhotoTarget; box: Box; line: boolean } | null {
+  const { doc, scale, sheet } = frame;
+  const s = sheet.getBoundingClientRect();
+  if (clientX < s.left || clientX > s.right || clientY < Math.max(s.top, 0) || clientY > s.bottom) return null;
+  const x = (clientX - s.left) / scale,
+    y = (clientY - s.top) / scale;
+  const toBox = (r: { top: number; left: number; width: number; height: number }): Box => ({
+    top: r.top * scale,
+    left: r.left * scale,
+    width: r.width * scale,
+    height: r.height * scale,
+  });
+  let best: Slot | null = null;
+  for (const slot of slotsOf(doc)) {
+    const d = Math.abs(slot.y - y);
+    if (d < 18 && (!best || d < Math.abs(best.y - y))) best = slot;
+  }
+  if (best)
+    return {
+      target: { type: "slot", slot: { before: best.before, after: best.after } },
+      box: toBox({ top: best.y, left: best.left, width: best.width, height: 0 }),
+      line: true,
+    };
+  const hit = doc.elementFromPoint(x, y);
+  const module = hit?.closest(MODULE);
+  if (module) {
+    if (module.matches(".module-text, .module-quote")) return null;
+    return {
+      target: { type: "module", id: idOf(module), single: module.matches(".module-image, .module-hero") },
+      box: toBox(module.getBoundingClientRect()),
+      line: false,
+    };
+  }
+  const cover = hit?.closest(".journal-cover");
+  if (cover) return { target: { type: "cover" }, box: toBox(cover.getBoundingClientRect()), line: false };
+  return null;
+}
+
 /**
  * Everything you touch on the stage, in a layer above the preview: label, move, duplicate,
  * delete and the variant arrows of the selected module, the „+“ between modules and the line
@@ -69,8 +118,11 @@ export function StageOverlay({
   onMove,
   onSelect,
   crop,
+  photoDrop,
 }: {
   crop: StageCrop | null;
+  /** A drag from the light table: where it would land, and the ghost under the pointer. */
+  photoDrop: { box: Box | null; line: boolean; x: number; y: number; count: number; label: string | null } | null;
   frame: StageFrame;
   selectedId: number | null;
   revision: unknown;
@@ -270,7 +322,7 @@ export function StageOverlay({
           {labelOf(hover.id)}
         </button>
       )}
-      {gap && !drag && (
+      {gap && !drag && !photoDrop && (
         <div className="stage-insert" style={{ top: gap.y * scale, left: gap.left * scale, width: gap.width * scale }}>
           <button
             type="button"
@@ -358,6 +410,22 @@ export function StageOverlay({
               </button>
             </div>
           )}
+        </div>
+      )}
+      {photoDrop?.box &&
+        (photoDrop.line ? (
+          <div className="stage-drop-line" style={{ top: photoDrop.box.top, left: photoDrop.box.left, width: photoDrop.box.width }} />
+        ) : (
+          <div
+            className="stage-photo-target"
+            style={{ top: photoDrop.box.top, left: photoDrop.box.left, width: photoDrop.box.width, height: photoDrop.box.height }}
+          >
+            {photoDrop.label && <span>{photoDrop.label}</span>}
+          </div>
+        ))}
+      {photoDrop && (
+        <div className="stage-drag-ghost" style={{ top: photoDrop.y, left: photoDrop.x }}>
+          {photoDrop.count === 1 ? t("1 photograph", "1 Foto") : t(`${photoDrop.count} photographs`, `${photoDrop.count} Fotos`)}
         </div>
       )}
       {drag?.line && (

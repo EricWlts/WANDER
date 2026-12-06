@@ -17,7 +17,8 @@ import { Toaster } from "sonner";
 import { formOf } from "./journeyForm";
 import { useApp, PageState } from "./App";
 import { moduleNames, modulePhotos, type Selection } from "./JournalCanvas";
-import { rootPhotos } from "./journalModel";
+import { rootPhotos, waitingPhotos } from "./journalModel";
+import { Upload } from "./Upload";
 import { applyPreset, type StylePreset } from "./editorPresets";
 import { VariantContext, type VariantActions } from "./EditorControls";
 import { StoryDraftDialog } from "./StoryDraftDialog";
@@ -35,14 +36,13 @@ import { Inspector } from "./editor/Inspector";
 import { useModuleDrag } from "./editor/useModuleDrag";
 import { PhotoDialogs } from "./editor/PhotoDialogs";
 import { EditorDialogs } from "./editor/EditorDialogs";
-import { EditorBar } from "./editor/EditorBar";
+import { EditorBar, type Panels } from "./editor/EditorBar";
 import { motionIsOff, useEditorKeys } from "./editor/useEditorKeys";
 import { useStageSelection } from "./editor/useStageSelection";
 import { useModuleActions } from "./editor/useModuleActions";
 import { useStoryDraft } from "./editor/useStoryDraft";
 import { usePhotoActions } from "./editor/usePhotoActions";
 import { Navigator } from "./editor/Navigator";
-import { type StageZoom } from "./editor/Stage";
 import { type InsertSlot } from "./editor/StageOverlay";
 import { EditorStage } from "./editor/EditorStage";
 import { EditorBanners } from "./editor/EditorBanners";
@@ -122,12 +122,17 @@ export function ModularEditor() {
     previewReturn,
   });
   /** Side columns and zoom of the stage; remembered in this browser. */
-  const [panels, setPanels] = useState<{ nav: boolean; inspector: boolean; zoom: StageZoom }>(() => {
+  const [panels, setPanels] = useState<Panels>(() => {
     try {
       const raw = JSON.parse(localStorage.getItem("wander-editor-panels") || "{}");
-      return { nav: raw.nav !== false, inspector: raw.inspector !== false, zoom: raw.zoom === "full" ? "full" : "fit" };
+      return {
+        nav: raw.nav !== false,
+        inspector: raw.inspector !== false,
+        zoom: raw.zoom === "full" ? "full" : "fit",
+        table: raw.table !== false,
+      };
     } catch {
-      return { nav: true, inspector: true, zoom: "fit" };
+      return { nav: true, inspector: true, zoom: "fit", table: true };
     }
   });
   useEffect(() => {
@@ -242,6 +247,7 @@ export function ModularEditor() {
     requestModuleRemoval,
     duplicate,
     uploaded,
+    placePhotos,
   } = useModuleActions({
     comp,
     selected,
@@ -339,6 +345,7 @@ export function ModularEditor() {
       />
     );
   const j = journey;
+  const waiting = waitingPhotos(j);
   const selectionLabel = photo
     ? `${photo.title === "Untitled photograph" ? t("Photograph", "Foto") : photo.title}${photoModule ? ` · ${photoModule.title || t(...moduleNames[photoModule.kind])} · ${modulePhotos(photoModule, j).findIndex((p) => p.placement_id === photo.placement_id) + 1}` : ""}`
     : selected.type === "intro"
@@ -522,7 +529,21 @@ export function ModularEditor() {
             remove: (id) => requestModuleRemoval(id, null),
             switchVariant,
             draftRef,
+            placePhotos,
           }}
+          waiting={waiting}
+          upload={
+            <Upload
+              photoIds={j.photos.map((p) => p.id)}
+              onRemovePhoto={askDeleteUploaded}
+              disabled={backgroundSaving || conflicted}
+              composition={{ slug: j.slug, version: j.composition_version ?? 0 }}
+              onConflict={markConflict}
+              journeyId={j.id}
+              onSave={uploaded}
+              onBusy={setUploadBusy}
+            />
+          }
         />
           <EditorContext.Provider value={editor}>
             <VariantContext.Provider value={variantActions}>

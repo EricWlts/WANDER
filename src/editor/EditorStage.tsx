@@ -1,4 +1,4 @@
-import type { Dispatch, MutableRefObject, SetStateAction } from "react";
+import { useEffect, useRef, useState, type Dispatch, type MutableRefObject, type ReactNode, type SetStateAction } from "react";
 import { Plus, Sparkles } from "lucide-react";
 import { stepVariant, variantState, type StylePreset } from "../editorPresets";
 import { t } from "../I18n";
@@ -9,7 +9,8 @@ import type { Chapter, Journey, Layout, Photo } from "../types";
 import type { Panels } from "./EditorBar";
 import { moduleLabel } from "./Navigator";
 import { PreviewFrame, type StageFrame } from "./Stage";
-import { StageOverlay, type InsertSlot } from "./StageOverlay";
+import { StageOverlay, photoTargetAt, type InsertSlot, type PhotoTarget } from "./StageOverlay";
+import { LightTable } from "./LightTable";
 
 export type StageActions = {
   selectCanvas: (s: Selection, source?: "stage" | "panel") => void;
@@ -25,6 +26,8 @@ export type StageActions = {
   remove: (id: number) => void;
   switchVariant: (id: number, preset: StylePreset) => void;
   draftRef: MutableRefObject<Journey | null>;
+  /** Light table: photographs dropped on the stage, or inserted after the selected module. */
+  placePhotos: (ids: number[], target: PhotoTarget | null) => void;
 };
 
 /** The middle of the editor: the live page in its frame, with the layer of controls above it. */
@@ -39,7 +42,11 @@ export function EditorStage({
   onKey,
   canDesign,
   actions,
+  waiting,
+  upload,
 }: {
+  waiting: Photo[];
+  upload: ReactNode;
   journey: Journey;
   selected: Selection;
   photo: Photo | undefined;
@@ -53,6 +60,38 @@ export function EditorStage({
 }) {
   const { selectCanvas, change, moduleChange, layoutChange, addModule, reorder, duplicate, remove, switchVariant, draftRef } = actions;
   const stageKeys = onKey;
+  const frameRef = useRef<StageFrame | null>(null);
+  const [photoDrag, setPhotoDrag] = useState<{ ids: number[]; x: number; y: number } | null>(null);
+  // A photograph that loses its place comes back visibly: the table opens.
+  const seen = useRef<Set<number> | null>(null);
+  useEffect(() => {
+    const ids = new Set(waiting.map((p) => p.id));
+    if (seen.current && waiting.some((p) => !seen.current!.has(p.id)))
+      setPanels((p) => (p.table ? p : { ...p, table: true }));
+    seen.current = ids;
+  }, [waiting]);
+  const frameNow = frameRef.current;
+  const hit = photoDrag && frameNow ? photoTargetAt(frameNow, photoDrag.x, photoDrag.y) : null;
+  const sheetBox = frameNow?.sheet.getBoundingClientRect();
+  const photoDrop =
+    photoDrag && sheetBox
+      ? {
+          box: hit?.box ?? null,
+          line: !!hit?.line,
+          x: photoDrag.x - sheetBox.left,
+          y: photoDrag.y - sheetBox.top,
+          count: photoDrag.ids.length,
+          label: !hit
+            ? null
+            : hit.target.type === "cover"
+              ? t("Replace cover photograph", "Titelbild ersetzen")
+              : hit.target.type === "module"
+                ? hit.target.single
+                  ? t("Replace photograph", "Foto ersetzen")
+                  : t("Add to module", "Zum Modul hinzufügen")
+                : null,
+        }
+      : null;
   const stageModule = selected.type === "module" ? j.chapters.find((c) => c.id === selected.id) ?? null : null;
   const stageSiblings = stageModule
     ? j.chapters.filter((c) => (c.layout?.parent_id || null) === (stageModule.layout?.parent_id || null))
@@ -79,8 +118,11 @@ export function EditorStage({
             }),
         }
       : null;
-  const stageOverlay = (frame: StageFrame) => (
+  const stageOverlay = (frame: StageFrame) => {
+    frameRef.current = frame;
+    return (
     <StageOverlay
+      photoDrop={photoDrop}
       frame={frame}
       selectedId={stageModule?.id ?? null}
       revision={j}
@@ -119,7 +161,8 @@ export function EditorStage({
       onSelect={(id) => selectCanvas({ type: "module", id }, "stage")}
       crop={stageCrop}
     />
-  );
+    );
+  };
   return (
         <div className="canvas-area">
           <div
@@ -197,6 +240,20 @@ export function EditorStage({
               </button>
             </div>
           </div>
+          <LightTable
+            photos={waiting}
+            open={panels.table}
+            setOpen={(table) => setPanels((p) => ({ ...p, table }))}
+            canInsert
+            onInsert={(ids) => actions.placePhotos(ids, null)}
+            onDrag={setPhotoDrag}
+            onDrop={(ids, x, y) => {
+              const f = frameRef.current;
+              const target = f ? photoTargetAt(f, x, y) : null;
+              if (target) actions.placePhotos(ids, target.target);
+            }}
+            upload={upload}
+          />
         </div>
   );
 }

@@ -6,7 +6,7 @@ import { t } from "../I18n";
 import type { Journey } from "../types";
 import type { StageZoom } from "./Stage";
 
-export type Panels = { nav: boolean; inspector: boolean; zoom: StageZoom };
+export type Panels = { nav: boolean; inspector: boolean; zoom: StageZoom; table: boolean };
 
 /** The shortcuts behind „?“ in the editor bar. */
 const SHORTCUTS: [string, string, string][] = [

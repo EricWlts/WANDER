@@ -2451,3 +2451,165 @@ html[data-motion="off"] .modular-studio .module-navigator .module-nav-item { tra
 .modular-studio .editor-identity span[role="status"] i.failed {
   background: var(--c-clay, #dc9580);
 }
+
+/* ── E3: Der Leuchttisch unter der Bühne – das eine besondere Element des Editors ── */
+.modular-studio .canvas-area {
+  position: relative;
+}
+/* Liegt über dem unteren Rand der Bühne: zugeklappt eine schmale Leiste, offen ein Streifen. */
+.modular-studio .light-table {
+  --lt-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  position: absolute;
+  left: 32px;
+  bottom: 22px;
+  z-index: 5;
+  max-width: calc(100% - 210px);
+  border: 1px solid var(--dk-hair-strong);
+  border-radius: 6px;
+  background:
+    radial-gradient(ellipse 64% 120% at 50% 100%, color-mix(in srgb, var(--c-linen) 7%, transparent), transparent 74%),
+    rgb(15 14 13 / 0.94);
+  color: var(--dk-text);
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.55);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.modular-studio .light-table.is-open {
+  right: 168px;
+  max-width: none;
+}
+@media (max-width: 760px) {
+  .modular-studio .light-table { left: 12px; bottom: 12px; max-width: calc(100% - 24px); }
+  .modular-studio .light-table.is-open { right: 12px; }
+}
+.modular-studio .light-table-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 4px 6px 4px 4px;
+}
+.modular-studio .light-table-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin-right: auto;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dk-text-soft);
+  font: 600 12px/1 Manrope, Arial, sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.modular-studio .light-table-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--dk-hair-strong);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dk-text);
+  font: 500 12px/1 Manrope, Arial, sans-serif;
+  cursor: pointer;
+  transition: background-color 220ms var(--lt-ease);
+}
+.modular-studio .light-table-action small {
+  min-width: 18px;
+  padding: 2px 5px;
+  border-radius: 9px;
+  background: var(--dk-active);
+  font-size: 12px;
+  text-align: center;
+}
+@media (hover: hover) and (pointer: fine) {
+  .modular-studio .light-table-toggle:hover { color: var(--dk-text); }
+  .modular-studio .light-table-action:hover { background: var(--dk-hover); }
+}
+.modular-studio .light-table-upload {
+  max-height: 220px;
+  overflow: auto;
+  padding: 0 12px 10px;
+}
+.modular-studio .light-table-sheet {
+  display: flex;
+  gap: 12px;
+  height: 104px;
+  padding: 4px 14px 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.modular-studio .light-table-frame {
+  position: relative;
+  flex: none;
+  height: 100%;
+  min-width: 48px;
+  padding: 4px;
+  border: 0;
+  border-radius: 2px;
+  background: #f2f1f0;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.5);
+  cursor: grab;
+  touch-action: none;
+  transition: translate 220ms var(--lt-ease), box-shadow 220ms var(--lt-ease), outline-color 220ms var(--lt-ease);
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+}
+.modular-studio .light-table-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.modular-studio .light-table-no {
+  position: absolute;
+  left: 7px;
+  bottom: 6px;
+  color: #f2f1f0;
+  font: 600 12px/1 Manrope, Arial, sans-serif;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
+}
+.modular-studio .light-table-frame[aria-selected="true"] {
+  outline-color: #f2f1f0;
+  translate: 0 -3px;
+}
+.modular-studio .light-table-frame:focus-visible {
+  outline-color: var(--c-ochre, #d2ae7c);
+}
+@media (hover: hover) and (pointer: fine) {
+  .modular-studio .light-table-frame:hover { translate: 0 -2px; box-shadow: 0 10px 24px rgb(0 0 0 / 0.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modular-studio .light-table-frame,
+  .modular-studio .light-table-action { transition: none; }
+}
+html[data-motion="off"] .modular-studio .light-table-frame,
+html[data-motion="off"] .modular-studio .light-table-action { transition: none; }
+
+/* Ziel auf der Bühne, wenn Fotos aus dem Leuchttisch kommen */
+.stage-photo-target {
+  outline: 2px solid #f2f1f0;
+  outline-offset: -2px;
+  background: rgb(242 241 240 / 0.08);
+  pointer-events: none !important;
+}
+.stage-photo-target > span {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: rgb(21 20 18 / 0.9);
+  color: #f2f1f0;
+  font: 500 12px/1 Manrope, Arial, sans-serif;
+  white-space: nowrap;
+}

@@ -110,11 +110,21 @@ test("the editor: write, vary, move, delete, undo, insert, light table, publish 
     await expect(page.locator(".stage-variants [role=status]")).not.toHaveText(variantBefore);
   }
 
-  // A text module through the „+“ between modules (hover the bottom edge of the module).
-  const box = await first.boundingBox();
-  const frame = await page.locator(".preview-sheet").boundingBox();
-  expect(box && frame).toBeTruthy();
-  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height - 1);
+  // A text module through the „+“ between modules: bring the module's top edge into the stage,
+  // then point at it. Coordinates come from the stage itself (the preview is drawn scaled).
+  await first.evaluate((el: HTMLElement) => {
+    const win = el.ownerDocument.defaultView!;
+    win.scrollTo({ top: el.getBoundingClientRect().top + win.scrollY - 160, behavior: "instant" as ScrollBehavior });
+  });
+  const edge = await page.evaluate(() => {
+    const frame = document.querySelector<HTMLIFrameElement>(".modular-studio .preview-frame")!;
+    const r = frame.getBoundingClientRect();
+    const scale = r.width / frame.offsetWidth;
+    const m = frame.contentDocument!.querySelector(".journal-content .journal-module")!.getBoundingClientRect();
+    return { x: r.left + (m.left + m.width / 2) * scale, y: r.top + m.top * scale };
+  });
+  await page.mouse.move(edge.x, edge.y - 30);
+  await page.mouse.move(edge.x, edge.y + 1, { steps: 6 });
   await page.locator(".stage-insert button").click();
   await page.locator(".mp-card").filter({ hasText: /^Text|Text$/ }).first().click();
   await expect(stage(page).locator(".journal-module")).toHaveCount(2);
@@ -135,11 +145,18 @@ test("the editor: write, vary, move, delete, undo, insert, light table, publish 
   // Drag a photograph from the light table between the modules: a new single image.
   await page.locator(".light-table-toggle").click();
   const source = await page.locator(".light-table-frame").first().boundingBox();
-  const target = await stage(page).locator(".journal-module").last().boundingBox();
+  const drop = await page.evaluate(() => {
+    const frame = document.querySelector<HTMLIFrameElement>(".modular-studio .preview-frame")!;
+    const r = frame.getBoundingClientRect();
+    const scale = r.width / frame.offsetWidth;
+    const modules = frame.contentDocument!.querySelectorAll(".journal-content > .journal-module");
+    const m = modules[0].getBoundingClientRect();
+    return { x: r.left + (m.left + m.width / 2) * scale, y: r.top + m.top * scale };
+  });
   await page.mouse.move(source!.x + source!.width / 2, source!.y + source!.height / 2);
   await page.mouse.down();
   await page.mouse.move(source!.x + 40, source!.y - 40, { steps: 5 });
-  await page.mouse.move(target!.x + target!.width / 2, target!.y + target!.height + 2, { steps: 10 });
+  await page.mouse.move(drop.x, drop.y + 1, { steps: 10 });
   await page.mouse.up();
   await expect(stage(page).locator(".journal-module")).toHaveCount(3);
   await expect(table).toContainText("2");

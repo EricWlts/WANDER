@@ -83,8 +83,9 @@ test("the editor: write, vary, move, delete, undo, insert, light table, publish 
   // Light table: the first photograph became the cover, five wait; two become a module.
   const table = page.locator(".light-table");
   await expect(table).toContainText("5");
+  // Frames 1 and 3 are both landscape: together they become one pair (suggestModules).
   await page.locator(".light-table-frame").nth(0).click();
-  await page.locator(".light-table-frame").nth(1).click();
+  await page.locator(".light-table-frame").nth(2).click();
   await page.getByRole("button", { name: /Nach gewähltem Modul einfügen|Insert after selected module/ }).click();
   await expect(stage(page).locator(".journal-module")).toHaveCount(1);
   await expect(table).toContainText("3");

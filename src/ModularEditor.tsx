@@ -8,8 +8,9 @@ import {
 import { flushSync } from "react-dom";
 import { useParams } from "react-router-dom";
 import {
-  Eye,
+
   LayoutGrid,
+  Plus,
   X,
   Settings2,
 } from "lucide-react";
@@ -47,6 +48,7 @@ import { type InsertSlot } from "./editor/StageOverlay";
 import { EditorStage } from "./editor/EditorStage";
 import { EditorBanners } from "./editor/EditorBanners";
 import { PreviewLayer, usePreview } from "./editor/Preview";
+import { PhoneSheet, SHEET_SNAPS, usePhone } from "./editor/PhoneSheet";
 import type { Chapter, Photo } from "./types";
 
 /** Stable comparison of two layouts: key order and unset fields do not matter. */
@@ -113,6 +115,9 @@ export function ModularEditor() {
     [previewReturn, setPreviewReturn] = useState(0),
     [pending, setPending] = useState("");
   const { previewing, previewMobile, setPreviewMobile, openPreview, closePreview } = usePreview(selected, mobile);
+  const phone = usePhone();
+  /** Phone: the sheet's resting height (half or full). */
+  const [sheetSnap, setSheetSnap] = useState<number>(SHEET_SNAPS[0]);
   const { selectFrom, selectCanvas, returnToModule, imageReturn } = useStageSelection({
     journey,
     selected,
@@ -120,6 +125,7 @@ export function ModularEditor() {
     tab,
     setTab,
     previewReturn,
+    sheetSnap,
   });
   /** Side columns and zoom of the stage; remembered in this browser. */
   const [panels, setPanels] = useState<Panels>(() => {
@@ -389,9 +395,6 @@ export function ModularEditor() {
     returnToModule,
     removePlacement,
     adoptPhotoDates,
-    reorder,
-    duplicate,
-    requestModuleRemoval,
     uploaded,
     askDeleteUploaded,
     markConflict,
@@ -412,6 +415,42 @@ export function ModularEditor() {
   };
   // „Vorschau“: the visitor page itself (same renderer, current draft). It comes first in the
   // document so its own #main is the one the page effects find; the editor stays mounted, hidden.
+  const navigator = (
+    <Navigator
+      chapters={j.chapters}
+      photos={j.photos}
+      coverActive={selected.type === "hero"}
+      state={{
+        active: selected.type === "module" ? selected.id : null,
+        dragging: draggingId,
+        drag,
+        fresh: freshIds,
+      }}
+      photoCount={j.photos.length}
+      canDesign={j.photos.length >= 2 && !conflicted && !uploadBusy}
+      moveAnnouncement={moveAnnouncement}
+      actions={{
+        rowDragProps,
+        dragHandleProps,
+        selectModule: (id) => selectCanvas({ type: "module", id }),
+        selectCover: () => selectCanvas({ type: "hero" }),
+        remove: (id, trigger) => requestModuleRemoval(id, trigger, true),
+        add: () => {
+          setInsertAt(null);
+          setPicker(true);
+        },
+        openLibrary: () => setLibrary(true),
+        designStory: () => setStoryDraftOpen(true),
+      }}
+    />
+  );
+  const inspector = (
+          <EditorContext.Provider value={editor}>
+            <VariantContext.Provider value={variantActions}>
+              <Inspector />
+            </VariantContext.Provider>
+          </EditorContext.Provider>
+  );
   return (
     <>
     {previewing && (
@@ -455,33 +494,7 @@ export function ModularEditor() {
       <div
         className={`studio-workspace ${panels.nav ? "" : "nav-collapsed"} ${panels.inspector ? "" : "inspector-collapsed"}`}
       >
-          <Navigator
-            chapters={j.chapters}
-            photos={j.photos}
-            coverActive={selected.type === "hero"}
-            state={{
-              active: selected.type === "module" ? selected.id : null,
-              dragging: draggingId,
-              drag,
-              fresh: freshIds,
-            }}
-            photoCount={j.photos.length}
-            canDesign={j.photos.length >= 2 && !conflicted && !uploadBusy}
-            moveAnnouncement={moveAnnouncement}
-            actions={{
-              rowDragProps,
-              dragHandleProps,
-              selectModule: (id) => selectCanvas({ type: "module", id }),
-              selectCover: () => selectCanvas({ type: "hero" }),
-              remove: (id, trigger) => requestModuleRemoval(id, trigger, true),
-              add: () => {
-                setInsertAt(null);
-                setPicker(true);
-              },
-              openLibrary: () => setLibrary(true),
-              designStory: () => setStoryDraftOpen(true),
-            }}
-          />
+          {!phone && navigator}
         <EditorStage
           journey={j}
           selected={selected}
@@ -532,34 +545,51 @@ export function ModularEditor() {
             />
           }
         />
-          <EditorContext.Provider value={editor}>
-            <VariantContext.Provider value={variantActions}>
-              <Inspector />
-            </VariantContext.Provider>
-          </EditorContext.Provider>
+          {!phone && inspector}
       </div>
-        <nav
-          className="studio-mobile-tabs"
-          aria-label={t("Editor panels", "Editorbereiche")}
-        >
-          {(
-            [
-              ["modules", LayoutGrid, t("Modules", "Module")],
-              ["canvas", Eye, t("Preview", "Vorschau")],
-              ["settings", Settings2, t("Settings", "Einstellungen")],
-            ] as const
-          ).map(([id, Icon, label]) => (
-            <button
-              key={id}
-              className={tab === id ? "active" : ""}
-              aria-current={tab === id ? "page" : undefined}
-              onClick={() => setTab(id)}
-            >
-              <Icon size={18} />
-              {label}
-            </button>
-          ))}
+        <nav className="studio-mobile-tabs" aria-label={t("Editor panels", "Editorbereiche")}>
+          <button
+            type="button"
+            className={tab === "modules" ? "active" : ""}
+            aria-pressed={tab === "modules"}
+            onClick={() => setTab(tab === "modules" ? "canvas" : "modules")}
+          >
+            <LayoutGrid size={18} aria-hidden="true" />
+            {t("Modules", "Module")}
+          </button>
+          <button
+            type="button"
+            className="studio-mobile-add"
+            aria-label={t("Add module", "Modul hinzufügen")}
+            onClick={() => {
+              setInsertAt(null);
+              setPicker(true);
+            }}
+          >
+            <Plus size={22} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className={tab === "settings" ? "active" : ""}
+            aria-pressed={tab === "settings"}
+            onClick={() => setTab(tab === "settings" ? "canvas" : "settings")}
+          >
+            <Settings2 size={18} aria-hidden="true" />
+            {t("Edit", "Bearbeiten")}
+          </button>
         </nav>
+        {phone && (
+          <PhoneSheet
+            open={tab !== "canvas"}
+            title={tab === "modules" ? t("Modules", "Module") : t("Edit", "Bearbeiten")}
+            snap={sheetSnap}
+            setSnap={setSheetSnap}
+            onClose={() => setTab("canvas")}
+            container={workspaceTop.current}
+          >
+            {tab === "modules" ? navigator : inspector}
+          </PhoneSheet>
+        )}
       <EditorDialogs
         {...{ j, picker, setPicker, setInsertAt, add, publishReview, setPublishReview, reviewChanged, saving, revision, draftRef, busy, backgroundSaving, uploadBusy, conflicted, error, setError, save, overwriteAsk, setOverwriteAsk, keepMyVersion, pending, setPending, discard, setDiscard, discardChanges, onJump: (target) => {
           if (target.type === "title") {

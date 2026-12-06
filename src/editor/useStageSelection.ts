@@ -19,6 +19,7 @@ export function useStageSelection({
   tab,
   setTab,
   previewReturn,
+  sheetSnap,
 }: {
   journey: Journey | null;
   selected: Selection;
@@ -26,6 +27,8 @@ export function useStageSelection({
   tab: EditorTab;
   setTab: (tab: EditorTab) => void;
   previewReturn: number;
+  /** Phone: the resting height of the sheet over the stage (half or full). */
+  sheetSnap: number;
 }) {
   const selectSource = useRef<"stage" | "panel">("panel");
   function selectFrom(source: "stage" | "panel", next: Selection) {
@@ -65,7 +68,8 @@ export function useStageSelection({
     const source = selectSource.current;
     selectSource.current = "panel";
     if (source === "stage") return;
-    if (innerWidth <= 760 && tab !== "canvas") return;
+    // Phone: with the sheet at full height the stage is hidden; at half height it scrolls above it.
+    if (innerWidth <= 760 && tab !== "canvas" && sheetSnap >= 1) return;
     const frame = requestAnimationFrame(() => {
       const doc =
         document.querySelector<HTMLIFrameElement>(
@@ -131,15 +135,21 @@ export function useStageSelection({
       const win = doc.defaultView;
       if (!target || !win) return;
       // Only the stage scrolls, never the page around it, and only when the module is out of sight.
-      const r = target.getBoundingClientRect(),
-        view = win.innerHeight;
+      const r = target.getBoundingClientRect();
+      // The part of the stage the sheet leaves free, in the preview document's pixels.
+      const sheet = innerWidth <= 760 && tab !== "canvas" ? document.querySelector(".editor-sheet") : null;
+      const frame = win.frameElement?.getBoundingClientRect();
+      const view =
+        sheet && frame && frame.height
+          ? Math.max(120, Math.min(win.innerHeight, ((sheet.getBoundingClientRect().top - frame.top) * win.innerHeight) / frame.height))
+          : win.innerHeight;
       const seen = Math.min(r.bottom, view) - Math.max(r.top, 0);
       if (seen >= Math.min(r.height, view) * 0.6) return;
-      const top = win.scrollY + r.top - (r.height < view ? (view - r.height) / 2 : 48);
+      const top = win.scrollY + r.top - (sheet ? 16 : r.height < view ? (view - r.height) / 2 : 48);
       win.scrollTo({ top: Math.max(0, top), behavior: motionIsOff() ? "instant" : "smooth" });
     });
     return () => cancelAnimationFrame(frame);
-  }, [selected, tab, previewReturn]);
+  }, [selected, tab, previewReturn, sheetSnap]);
   const selectionKey =
     selected.type === "module"
       ? `m${selected.id}`
@@ -161,7 +171,8 @@ export function useStageSelection({
         inspectorY: document.querySelector(".module-inspector")?.scrollTop || 0,
       };
     selectFrom(source, s);
-    startTransition(() => setTab("settings"));
+    // Phone: a tap on the stage selects; „Bearbeiten“ opens the settings.
+    if (!(source === "stage" && innerWidth <= 760)) startTransition(() => setTab("settings"));
   };
   function returnToModule() {
     const back = imageReturn.current;

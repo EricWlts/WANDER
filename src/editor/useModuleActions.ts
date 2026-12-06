@@ -205,7 +205,6 @@ export function useModuleActions({
         },
       });
     }
-    if (window.innerWidth < 760) setTab("modules");
     requestAnimationFrame(() => {
       const target = navigator && neighbor
         ? document.querySelector<HTMLButtonElement>(

@@ -200,3 +200,44 @@ export function mergeSavedJourney(
     })),
   };
 }
+
+/**
+ * „Leuchttisch“ im Editor: photographs of the collection that have no place yet – in no module,
+ * not the cover, in no filmstrip. A strip showing „all photographs“ is a view of the collection,
+ * not a place, so it does not count. Collection order.
+ */
+export function waitingPhotos(journey: Journey): Photo[] {
+  const used = new Set<number>();
+  const coverId = journey.cover_id ?? journey.cover?.id;
+  if (coverId != null) used.add(coverId);
+  for (const c of journey.chapters) {
+    if (c.kind === "filmstrip" && c.layout?.all_photos === true) continue;
+    for (const p of modulePhotos(c, journey)) used.add(p.id);
+  }
+  for (const p of rootPhotos(journey, "filmstrip")) used.add(p.id);
+  return journey.photos.filter((p) => !used.has(p.id));
+}
+
+export type PhotoShape = "landscape" | "portrait" | "square";
+export function photoShape(p: Pick<Photo, "width" | "height">): PhotoShape {
+  const r = p.width && p.height ? p.width / p.height : 1;
+  return r > 1.1 ? "landscape" : r < 0.9 ? "portrait" : "square";
+}
+
+/**
+ * The module a set of photographs from the light table becomes: 1 → single image;
+ * 2 of one format → pair; 2 different → two single images; 3 or more → photo wall,
+ * or a horizontal sequence when all share one format.
+ */
+export function suggestModules(
+  photos: Pick<Photo, "id" | "width" | "height">[],
+): { kind: "image" | "pair" | "wall" | "rail"; photoIds: number[] }[] {
+  if (!photos.length) return [];
+  if (photos.length === 1) return [{ kind: "image", photoIds: [photos[0].id] }];
+  const same = photos.every((p) => photoShape(p) === photoShape(photos[0]));
+  if (photos.length === 2)
+    return same
+      ? [{ kind: "pair", photoIds: photos.map((p) => p.id) }]
+      : photos.map((p) => ({ kind: "image" as const, photoIds: [p.id] }));
+  return [{ kind: same ? "rail" : "wall", photoIds: photos.map((p) => p.id) }];
+}

@@ -24,6 +24,22 @@ import {
   compositionPayload,
   reconcileWithServer,
 } from "./compositionModel";
+import {
+  applySnapshot,
+  emptyHistory,
+  record,
+  redo as redoStep,
+  remapHistory,
+  snapshotOf,
+  undo as undoStep,
+  type History,
+} from "./compositionHistory";
+
+/**
+ * How a change enters „Rückgängig“: a key joins quick repeats of the same field into one step,
+ * null makes it a step of its own, false keeps it out (automatic adjustments).
+ */
+export type StepKey = string | null | false;
 
 function recoveryStores(): Storage[] {
   return (["localStorage", "sessionStorage"] as const).flatMap((name) => {
@@ -85,7 +101,38 @@ export function useComposition(options: CompositionOptions) {
     setFailures(retry.current.failures);
   }
   const [conflicted, setConflicted] = useState(false);
+  // „Rückgängig / Wiederholen“: snapshots of the composition (compositionHistory.ts).
+  const history = useRef<History>(emptyHistory);
+  const [steps, setSteps] = useState({ back: 0, forward: 0 });
+  /** The state of the last render: the base of the next step, even if draftRef was set ahead. */
+  const rendered = useRef<Journey | null>(null);
+  /** Several changes from one event are one step. */
+  const batchOpen = useRef(false);
+  function syncSteps() {
+    const h = history.current;
+    setSteps((s) =>
+      s.back === h.past.length && s.forward === h.future.length
+        ? s
+        : { back: h.past.length, forward: h.future.length },
+    );
+  }
+  function clearHistory() {
+    history.current = emptyHistory;
+    batchOpen.current = false;
+    syncSteps();
+  }
+  function track(key: StepKey) {
+    const base = rendered.current;
+    if (key === false || !base || batchOpen.current) return;
+    batchOpen.current = true;
+    queueMicrotask(() => {
+      batchOpen.current = false;
+    });
+    history.current = record(history.current, snapshotOf(base), key, performance.now());
+    syncSteps();
+  }
   function markConflict() {
+    clearHistory();
     setConflicted(true);
     setAutoError(false);
     retryEvent("success");
@@ -112,11 +159,13 @@ export function useComposition(options: CompositionOptions) {
   const saved = useRef<Journey | null>(null),
     draftRef = useRef(journey);
   draftRef.current = journey;
+  rendered.current = journey;
   useEffect(() => {
     let alive = true;
     api<Journey>(`/journeys/${slug}`)
       .then((j) => {
         if (alive) {
+          clearHistory();
           setConflicted(false);
           saved.current = j;
           ownedRecovery.current = null;
@@ -177,12 +226,20 @@ export function useComposition(options: CompositionOptions) {
       window.clearTimeout(timer);
     };
   }, [journey, dirty]);
-  function change(patch: Partial<Journey>) {
+  function change(patch: Partial<Journey>, key?: StepKey) {
+    track(
+      key !== undefined
+        ? key
+        : "chapters" in patch || "photos" in patch
+          ? null
+          : `j:${Object.keys(patch).sort().join(",")}`,
+    );
     revision.current++;
     setJourney((j) => (j ? { ...j, ...patch } : j));
     setDirty(true);
   }
-  function moduleChange(id: number, patch: Partial<Chapter>) {
+  function moduleChange(id: number, patch: Partial<Chapter>, key?: StepKey) {
+    track(key !== undefined ? key : `m:${id}:${Object.keys(patch).sort().join(",")}`);
     revision.current++;
     setJourney((j) =>
       j
@@ -197,6 +254,7 @@ export function useComposition(options: CompositionOptions) {
     setDirty(true);
   }
   function photoChange(id: number, patch: Partial<Photo>) {
+    track(`p:${id}:${Object.keys(patch).sort().join(",")}`);
     revision.current++;
     setJourney((j) =>
       j
@@ -211,11 +269,31 @@ export function useComposition(options: CompositionOptions) {
   }
   function layoutChange(id: number | null, patch: Partial<Layout>) {
     if (!journey) return;
-    if (id === null) change({ layout: { ...journey.layout, ...patch } });
+    const key = `${id === null ? "j" : `m:${id}`}:layout:${Object.keys(patch).sort().join(",")}`;
+    if (id === null) change({ layout: { ...journey.layout, ...patch } }, key);
     else {
       const c = journey.chapters.find((c) => c.id === id);
-      if (c) moduleChange(id, { layout: { ...c.layout, ...patch } });
+      if (c) moduleChange(id, { layout: { ...c.layout, ...patch } }, key);
     }
+  }
+  /** One step back (or forward). Returns the story as it now is, or null when there was nothing. */
+  function travel(direction: "back" | "forward"): Journey | null {
+    const current = rendered.current;
+    if (!current || conflicted) return null;
+    const step = (direction === "back" ? undoStep : redoStep)(history.current, snapshotOf(current));
+    if (!step) return null;
+    const known = new Set((saved.current?.chapters ?? []).map((c) => c.id));
+    const firstFresh = Math.min(-Date.now(), ...current.chapters.map((c) => c.id)) - 1;
+    const next = applySnapshot(current, step.snapshot, known, firstFresh);
+    history.current = step.history;
+    batchOpen.current = false;
+    syncSteps();
+    revision.current++;
+    rendered.current = next;
+    draftRef.current = next;
+    setJourney(next);
+    setDirty(true);
+    return next;
   }
   async function loadCurrentVersion() {
     const mine = draftRef.current;
@@ -240,6 +318,7 @@ export function useComposition(options: CompositionOptions) {
       }
       const server = await api<Journey>(`/journeys/${slug}`);
       revision.current++;
+      clearHistory();
       ownedRecovery.current = null;
       saved.current = server;
       retryEvent("success");
@@ -315,6 +394,7 @@ export function useComposition(options: CompositionOptions) {
       setLayoutIssue(null);
       const changed = revision.current !== sentRevision;
       const idMap = chapterIdMap(current.chapters, next.chapters);
+      history.current = remapHistory(history.current, idMap);
       options.onIdsReassigned(idMap);
       saved.current = next;
       setJourney((local) =>
@@ -440,6 +520,7 @@ export function useComposition(options: CompositionOptions) {
       return false;
     }
     revision.current++;
+    clearHistory();
     ownedRecovery.current = recovery;
     setJourney(recovery.draft);
     setAutoError(false);
@@ -462,6 +543,7 @@ export function useComposition(options: CompositionOptions) {
       return !ownedRecovery.current || clearRecovery(ownedRecovery.current);
     }).catch(() => false);
     if (!cleared) return "failed";
+    clearHistory();
     setDirty(false);
     setJourney(saved.current);
     return "done";
@@ -501,5 +583,10 @@ export function useComposition(options: CompositionOptions) {
     restoreRecovery,
     discardRecovery,
     discardChanges,
+    undo: () => travel("back"),
+    redo: () => travel("forward"),
+    canUndo: steps.back > 0 && !conflicted,
+    canRedo: steps.forward > 0 && !conflicted,
+    clearHistory,
   };
 }

@@ -95,9 +95,6 @@ export function NumberStepper({
 export type VariantActions = {
   /** Switches the module to the variant: one step for “Undo”, crossfaded on the stage. */
   apply: (moduleId: number, preset: StylePreset) => void;
-  /** Undoes the last variant change of this module, if it is still the latest edit. */
-  undo: (moduleId: number) => boolean;
-  canUndo: (moduleId: number) => boolean;
 };
 export const VariantContext = createContext<VariantActions | null>(null);
 
@@ -212,15 +209,6 @@ export function VariantPicker({
             <span aria-hidden="true"> · </span>
             {t(...current.label)}
           </span>
-        )}
-        {actions.canUndo(module.id) && (
-          <button
-            type="button"
-            className="text-link variant-undo"
-            onClick={() => actions.undo(module.id)}
-          >
-            {t("Undo", "Rückgängig")}
-          </button>
         )}
       </div>
     </div>

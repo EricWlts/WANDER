@@ -2,7 +2,6 @@ import { legacyLayoutPatch, presetsFor, readLayout } from "../editorPresets";
 import { cloneElement, useEffect, useId, useState, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
 import {
   ArrowDown,
-  ArrowLeft,
   Eye,
   ArrowUp,
   Copy,
@@ -363,9 +362,55 @@ export function Inspector() {
       : selected.type === "intro"
         ? undefined
         : j.photos.find((p) => p.id === j.cover_id) ?? j.cover ?? undefined;
+  // The path above the settings: Geschichte › Tag › Fotowand › Foto 3. Each step leads back up.
+  const pathModule = photoModule ?? module;
+  const pathDay = pathModule?.layout?.parent_id
+    ? j.chapters.find((c) => c.id === pathModule.layout?.parent_id)
+    : undefined;
+  const photoNumber =
+    photo && photoModule
+      ? modulePhotos(photoModule, j).findIndex((p) => p.placement_id === photo.placement_id) + 1
+      : 0;
+  const crumbs: { label: string; go?: () => void }[] =
+    selected.type === "hero"
+      ? []
+      : [
+          { label: t("Story", "Geschichte"), go: () => selectCanvas({ type: "hero" }) },
+          ...(pathDay
+            ? [{ label: pathDay.title.trim() || t(...moduleNames[pathDay.kind]), go: () => selectCanvas({ type: "module", id: pathDay.id }) }]
+            : []),
+          ...(pathModule
+            ? [{
+                label: pathModule.title.trim() || t(...moduleNames[pathModule.kind]),
+                go: photo ? returnToModule : undefined,
+              }]
+            : []),
+          ...(photo
+            ? [{ label: photoNumber > 0 ? t(`Photo ${photoNumber}`, `Foto ${photoNumber}`) : t("Photograph", "Foto") }]
+            : selected.type === "intro"
+              ? [{ label: t("Introduction", "Einleitung") }]
+              : []),
+        ];
   return (
     <aside className="module-inspector">
       <div className="inspector-top">
+        {crumbs.length > 0 && (
+          <nav className="inspector-path" aria-label={t("Path", "Pfad")}>
+            <ol>
+              {crumbs.map((crumb, i) => (
+                <li key={i}>
+                  {crumb.go && i < crumbs.length - 1 ? (
+                    <button type="button" onClick={crumb.go} title={t("Back (Esc)", "Zurück (Esc)")}>
+                      {crumb.label}
+                    </button>
+                  ) : (
+                    <span aria-current={i === crumbs.length - 1 ? "location" : undefined}>{crumb.label}</span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
         <div className="panel-heading inspector-head">
           <span className="inspector-head-thumb" aria-hidden="true">
             {headPhoto ? (
@@ -441,14 +486,6 @@ export function Inspector() {
         )}
         {photo ? (
           <>
-            {photoModule && (
-              <button className="back-to-module" onClick={returnToModule}>
-                <ArrowLeft size={17} />
-                {photoModule.kind === "wall"
-                  ? t("Back to photo wall", "Zurück zur Fotowand")
-                  : t("Back to module", "Zurück zum Modul")}
-              </button>
-            )}
             <button
               className="button button-outline"
               onClick={() => chooseImage(false)}

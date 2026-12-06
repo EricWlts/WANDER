@@ -1,5 +1,5 @@
 import { readLayout } from "./editorPresets";
-import { type CSSProperties, type ReactNode } from "react";
+import { memo, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
 import { effectivePhotoRatio } from "./storyLayout";
 import { pairOffsets, readTitlePosition, titleAlign } from "./imageFrame";
 import { Camera, Pencil } from "lucide-react";
@@ -12,7 +12,7 @@ import { Parallax } from "./Motion";
 import { QuietAtlasChapterCompass } from "./QuietAtlasChapterCompass";
 import { Filmstrip } from "./StoryExperience";
 import { PhotoRail } from "./PhotoRail";
-import { t } from "./I18n";
+import { t, useLocale } from "./I18n";
 import { InlineText, type TextTarget } from "./InlineText";
 import {
   modulePhotos,
@@ -149,106 +149,74 @@ function Selectable({
     </section>
   );
 }
-export function JournalCanvas({
-  journey,
-  editing = false,
-  selected,
-  onSelect = () => {},
-  onPhoto = () => {},
-  onEmptyModule,
-  onWriteText,
-  onEditText,
-  replay = 0,
-  dayId,
-  emptyState,
-  thumbnail = false,
-}: {
-  journey: Journey;
-  editing?: boolean;
-  selected?: Selection;
-  onSelect?: (s: Selection) => void;
-  onPhoto?: (p: Photo, sequence?: Photo[]) => void;
-  onEmptyModule?: (id: number) => void;
-  /** Editor only: the placeholder of an empty text asks to write in the settings panel. */
-  onWriteText?: (moduleId: number) => void;
-  /** Editor only: texts are written right in the canvas; called with the finished text on blur. */
-  onEditText?: (target: TextTarget, value: string) => void;
-  replay?: number;
-  dayId?: number;
-  /** Editor only: shown instead of the loose-photo fallback while the story has no modules. */
-  emptyState?: ReactNode;
-  /** Editor only: a small variant preview of the module given in dayId (no element ids, small images). */
-  thumbnail?: boolean;
-}) {
-  const l = journey.layout || {},
-    edition = journey.story_template || "quiet-atlas",
-    coverDate = formDateText(formOf(journey), journey.start_date, journey.end_date, {
-      range: dateRange,
-      day: (day) => dateLabel(day),
-    });
-  const titlePos = readTitlePosition(l);
-  // Empty texts show a quiet invitation in the editor only; the public page renders nothing for them.
-  const writeHint =
-    formOf(journey) === "journey"
-      ? t("What happened on this day?", "Was ist an diesem Tag passiert?")
-      : t("One sentence about these pictures.", "Ein Satz zu diesen Bildern.");
-  // Inline writing: a commit handler for one text, or undefined outside the editor.
-  const edit = (target: TextTarget) =>
-    editing && onEditText ? (value: string) => onEditText(target, value) : undefined;
-  const inline = !!(editing && onEditText);
-  const placeholder = (moduleId: number) =>
-    editing && onWriteText ? (
-      <button
-        type="button"
-        className="module-placeholder"
-        onClick={(e) => {
-          e.stopPropagation();
-          onWriteText(moduleId);
-        }}
-      >
-        {writeHint}
-      </button>
-    ) : null;
-  const cover =
-    journey.photos.find((p) => p.id === journey.cover_id) || journey.cover;
-  const roots = journey.chapters.filter(
-    (c) =>
-      !c.layout?.parent_id ||
-      !journey.chapters.some((d) => d.id === c.layout?.parent_id),
-  );
-  const rootChapters = roots.filter((chapter) => chapter.kind === "chapter");
-  // Photographs that sit in no module are library material, never story content: they are not
-  // rendered automatically – not on the public page, not in the editor. Only modules show photos.
-  const film = rootPhotos(journey, "filmstrip");
-  function photoClick(
-    p: Photo,
-    moduleId?: number,
-    sequence?: Photo[],
-    context?: "cover" | "loose" | "filmstrip",
-  ) {
-    if (editing)
-      onSelect({
-        type: "photo",
-        id: p.id,
-        moduleId,
-        placementId: p.placement_id,
-        context,
-      });
-    else
-      onPhoto(
-        p,
-        sequence ||
-          (moduleId
-            ? modulePhotos(
-                journey.chapters.find((c) => c.id === moduleId)!,
-                journey,
-              )
-            : journey.photos),
-      );
-  }
-  function render(module: Chapter) {
+const NO_KIDS: Chapter[] = [];
+
+/** What every module of one canvas shares; one object, so a module re-renders only when it changes. */
+type CanvasShared = {
+  pool: Journey;
+  edition: Journey["story_template"];
+  editing: boolean;
+  inline: boolean;
+  thumbnail: boolean;
+  replay: number;
+  writeHint: string;
+  locale: string;
+  hasWrite: boolean;
+  hasEmpty: boolean;
+  handlers: CanvasHandlers;
+};
+type CanvasHandlers = {
+  select: (s: Selection) => void;
+  photo: (p: Photo, moduleId: number, sequence: Photo[]) => void;
+  emptyModule: (id: number) => void;
+  writeText: (id: number) => void;
+  editText: (target: TextTarget, value: string) => void;
+};
+
+/** The selection, if it concerns this module or a module inside it; otherwise undefined. */
+function selectionWithin(selected: Selection | undefined, module: Chapter, kids: Chapter[]) {
+  if (!selected) return undefined;
+  const id = selected.type === "module" ? selected.id : selected.type === "photo" ? selected.moduleId : undefined;
+  return id !== undefined && (id === module.id || kids.some((k) => k.id === id)) ? selected : undefined;
+}
+const selectionKey = (s: Selection | undefined) =>
+  !s ? "" : s.type === "module" ? `m${s.id}` : s.type === "photo" ? `p${s.id}:${s.moduleId}:${s.placementId}` : s.type;
+
+/**
+ * One module of the canvas. Memoised: a slider step or a selection re-renders only the
+ * modules it concerns, not the whole story.
+ */
+const CanvasModule = memo(
+  function CanvasModule({
+    module,
+    kids,
+    selected,
+    shared,
+  }: {
+    module: Chapter;
+    kids: Chapter[];
+    selected: Selection | undefined;
+    shared: CanvasShared;
+  }) {
+    const { pool, edition, editing, inline, thumbnail, replay, writeHint, hasWrite, hasEmpty, handlers } = shared;
+    const edit = (target: TextTarget) =>
+      inline ? (value: string) => handlers.editText(target, value) : undefined;
+    const placeholder = (moduleId: number) =>
+      editing && hasWrite ? (
+        <button
+          type="button"
+          className="module-placeholder"
+          onClick={(e) => {
+            e.stopPropagation();
+            handlers.writeText(moduleId);
+          }}
+        >
+          {writeHint}
+        </button>
+      ) : null;
+    const onWriteText = hasWrite || undefined;
     const layout = readLayout(module.kind, module.layout),
-      photos = modulePhotos(module, journey),
+      photos = modulePhotos(module, pool),
       theme =
         layout.edition && layout.edition !== "inherit"
           ? layout.edition
@@ -266,7 +234,7 @@ export function JournalCanvas({
     const surface = surfaceColors(editionColors[theme]);
     const filled =
       !!layout.edition_fill && !!layout.edition && layout.edition !== "inherit";
-    const pick = (p: Photo) => photoClick(p, module.id);
+    const pick = (p: Photo) => handlers.photo(p, module.id, photos);
     const image = (p: Photo, index = 0) => (
       <figure
         style={
@@ -335,10 +303,10 @@ export function JournalCanvas({
           if (
             !photos.length &&
             !["text", "quote", "chapter"].includes(kind) &&
-            onEmptyModule
+            hasEmpty
           )
-            onEmptyModule(module.id);
-          else onSelect({ type: "module", id: module.id });
+            handlers.emptyModule(module.id);
+          else handlers.select({ type: "module", id: module.id });
         }}
         className={`journal-module module-${kind} module-theme-${theme} module-align-${layout.align || "flush"} ${edge ? "module-edge-media" : ""} module-title-overlay ${layout.frame ? "module-framed" : ""} ${filled ? "module-fill" : ""} ${hasSideMargin ? "has-margin-x" : ""} text-position-${layout.text_position || (kind === "chapter" ? "left" : "center")} ${kind === "chapter" && layout.font === undefined ? "chapter-prose-default-font" : ""} ${kind === "chapter" && layout.text_size === undefined && layout.text_preset === undefined ? "chapter-prose-default-size" : ""} ${kind === "chapter" && layout.text_width === undefined ? "chapter-prose-default-width" : ""} ${kind === "text" && layout.font === undefined ? "text-prose-default-font" : ""} ${kind === "text" && layout.text_size === undefined && layout.text_preset === undefined ? "text-prose-default-size" : ""} ${kind === "text" && layout.text_width === undefined ? "text-prose-default-width" : ""}`}
       >
@@ -569,12 +537,159 @@ kind === "image" ? (
               </div>
             )}
           {kind === "chapter" &&
-            journey.chapters
-              .filter((c) => c.layout?.parent_id === module.id)
-              .map(render)}
+            kids.map((kid) => (
+              <CanvasModule
+                key={kid.id}
+                module={kid}
+                kids={NO_KIDS}
+                selected={selectionWithin(selected, kid, NO_KIDS)}
+                shared={shared}
+              />
+            ))}
         </Reveal>
       </Selectable>
     );
+    },
+  (a, b) =>
+    a.module === b.module &&
+    a.shared === b.shared &&
+    selectionKey(a.selected) === selectionKey(b.selected) &&
+    a.kids.length === b.kids.length &&
+    a.kids.every((kid, i) => kid === b.kids[i]),
+);
+
+export function JournalCanvas({
+  journey,
+  editing = false,
+  selected,
+  onSelect = () => {},
+  onPhoto = () => {},
+  onEmptyModule,
+  onWriteText,
+  onEditText,
+  replay = 0,
+  dayId,
+  emptyState,
+  thumbnail = false,
+}: {
+  journey: Journey;
+  editing?: boolean;
+  selected?: Selection;
+  onSelect?: (s: Selection) => void;
+  onPhoto?: (p: Photo, sequence?: Photo[]) => void;
+  onEmptyModule?: (id: number) => void;
+  /** Editor only: the placeholder of an empty text asks to write in the settings panel. */
+  onWriteText?: (moduleId: number) => void;
+  /** Editor only: texts are written right in the canvas; called with the finished text on blur. */
+  onEditText?: (target: TextTarget, value: string) => void;
+  replay?: number;
+  dayId?: number;
+  /** Editor only: shown instead of the loose-photo fallback while the story has no modules. */
+  emptyState?: ReactNode;
+  /** Editor only: a small variant preview of the module given in dayId (no element ids, small images). */
+  thumbnail?: boolean;
+}) {
+  const l = journey.layout || {},
+    edition = journey.story_template || "quiet-atlas",
+    coverDate = formDateText(formOf(journey), journey.start_date, journey.end_date, {
+      range: dateRange,
+      day: (day) => dateLabel(day),
+    });
+  const titlePos = readTitlePosition(l);
+  // Empty texts show a quiet invitation in the editor only; the public page renders nothing for them.
+  const writeHint =
+    formOf(journey) === "journey"
+      ? t("What happened on this day?", "Was ist an diesem Tag passiert?")
+      : t("One sentence about these pictures.", "Ein Satz zu diesen Bildern.");
+  // Inline writing: a commit handler for one text, or undefined outside the editor.
+  const edit = (target: TextTarget) =>
+    editing && onEditText ? (value: string) => onEditText(target, value) : undefined;
+  const inline = !!(editing && onEditText);
+  const { locale } = useLocale();
+  // The newest callbacks, behind handlers that never change: modules stay memoised.
+  const live = useRef({ onSelect, onPhoto, onEmptyModule, onWriteText, onEditText, editing });
+  live.current = { onSelect, onPhoto, onEmptyModule, onWriteText, onEditText, editing };
+  const handlers = useMemo<CanvasHandlers>(
+    () => ({
+      select: (s) => live.current.onSelect(s),
+      photo: (p, moduleId, sequence) => {
+        const now = live.current;
+        if (now.editing)
+          now.onSelect({ type: "photo", id: p.id, moduleId, placementId: p.placement_id });
+        else now.onPhoto(p, sequence);
+      },
+      emptyModule: (id) => live.current.onEmptyModule?.(id),
+      writeText: (id) => live.current.onWriteText?.(id),
+      editText: (target, value) => live.current.onEditText?.(target, value),
+    }),
+    [],
+  );
+  const pool = useMemo(() => ({ photos: journey.photos }) as Journey, [journey.photos]);
+  const shared = useMemo<CanvasShared>(
+    () => ({
+      pool,
+      edition,
+      editing,
+      inline,
+      thumbnail,
+      replay,
+      writeHint,
+      locale,
+      hasWrite: !!onWriteText,
+      hasEmpty: !!onEmptyModule,
+      handlers,
+    }),
+    [pool, edition, editing, inline, thumbnail, replay, writeHint, locale, !!onWriteText, !!onEmptyModule, handlers],
+  );
+  const kidsOf = (id: number) => journey.chapters.filter((c) => c.layout?.parent_id === id);
+  const render = (module: Chapter) => {
+    const kids = module.kind === "chapter" ? kidsOf(module.id) : NO_KIDS;
+    return (
+      <CanvasModule
+        key={module.id}
+        module={module}
+        kids={kids.length ? kids : NO_KIDS}
+        selected={selectionWithin(selected, module, kids)}
+        shared={shared}
+      />
+    );
+  };
+  const cover =
+    journey.photos.find((p) => p.id === journey.cover_id) || journey.cover;
+  const roots = journey.chapters.filter(
+    (c) =>
+      !c.layout?.parent_id ||
+      !journey.chapters.some((d) => d.id === c.layout?.parent_id),
+  );
+  const rootChapters = roots.filter((chapter) => chapter.kind === "chapter");
+  // Photographs that sit in no module are library material, never story content: they are not
+  // rendered automatically – not on the public page, not in the editor. Only modules show photos.
+  const film = rootPhotos(journey, "filmstrip");
+  function photoClick(
+    p: Photo,
+    moduleId?: number,
+    sequence?: Photo[],
+    context?: "cover" | "loose" | "filmstrip",
+  ) {
+    if (editing)
+      onSelect({
+        type: "photo",
+        id: p.id,
+        moduleId,
+        placementId: p.placement_id,
+        context,
+      });
+    else
+      onPhoto(
+        p,
+        sequence ||
+          (moduleId
+            ? modulePhotos(
+                journey.chapters.find((c) => c.id === moduleId)!,
+                journey,
+              )
+            : journey.photos),
+      );
   }
   if (dayId !== undefined) {
     const day = journey.chapters.find((c) => c.id === dayId);

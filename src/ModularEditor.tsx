@@ -31,7 +31,10 @@ import {
   Copy,
   Quote,
   Type,
+  Undo2,
+  Redo2,
 } from "lucide-react";
+import { Toaster, toast } from "sonner";
 import { ApiError, api } from "./api";
 import { photoDateRange, shouldAdoptDates, type DateRange } from "./journeyDates";
 import {
@@ -73,12 +76,7 @@ import {
   suggestJourneyTitle,
   type DraftMode,
 } from "./storyDraft";
-import {
-  applyStoryDraft,
-  applyStoryWords,
-  restoreStoryDraft,
-  type DraftSnapshot,
-} from "./storyDraftApply";
+import { applyStoryDraft, applyStoryWords } from "./storyDraftApply";
 import { Upload } from "./Upload";
 import { useMotionOff } from "./Motion";
 import { PhotoViewer, StoryExperience } from "./StoryExperience";
@@ -150,13 +148,45 @@ function variantKey(e: KeyboardEvent): 1 | -1 | null {
   return e.key === "ArrowRight" ? 1 : -1;
 }
 
-/** ⌘Z / Ctrl+Z outside text fields: undo the last variant change. */
-function undoKey(e: KeyboardEvent): boolean {
-  if (e.defaultPrevented || e.altKey || e.shiftKey || !(e.metaKey || e.ctrlKey)) return false;
-  if (e.key !== "z" && e.key !== "Z") return false;
+type EditorKey = "undo" | "redo" | "duplicate" | "delete" | "previous" | "next" | "up" | "down" | "escape";
+/**
+ * Editor shortcuts outside text fields and dialogs: ⌘Z / ⇧⌘Z, ⌘D, Delete, ↑/↓ (select), ⌥↑/⌥↓ (move),
+ * Escape (one level up). ←/→, F and ⌘S are handled elsewhere.
+ */
+function editorKey(e: KeyboardEvent): EditorKey | null {
+  if (e.defaultPrevented) return null;
   const target = e.target instanceof Element ? e.target : null;
-  return !target?.closest(OWN_KEYS);
+  if (target?.closest(OWN_KEYS)) return null;
+  const mod = e.metaKey || e.ctrlKey,
+    key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (mod && !e.altKey) {
+    if (key === "z") return e.shiftKey ? "redo" : "undo";
+    if (key === "y" && !e.shiftKey) return "redo";
+    if (key === "d" && !e.shiftKey) return "duplicate";
+    return null;
+  }
+  if (mod || e.shiftKey) return null;
+  if (key === "ArrowUp") return e.altKey ? "up" : "previous";
+  if (key === "ArrowDown") return e.altKey ? "down" : "next";
+  if (e.altKey) return null;
+  if (key === "Delete" || key === "Backspace") return "delete";
+  if (key === "Escape") return document.querySelector('[role="dialog"], dialog[open], .modal') ? null : "escape";
+  return null;
 }
+
+/** The shortcuts behind „?“ in the editor bar. */
+const SHORTCUTS: [string, string, string][] = [
+  ["⌘Z", "Undo", "Rückgängig"],
+  ["⇧⌘Z", "Redo", "Wiederholen"],
+  ["↑ ↓", "Previous / next module", "Voriges / nächstes Modul"],
+  ["⌥↑ ⌥↓", "Move module", "Modul verschieben"],
+  ["← →", "Previous / next variant", "Vorige / nächste Variante"],
+  ["⌘D", "Duplicate module", "Modul duplizieren"],
+  ["⌫", "Delete module", "Modul löschen"],
+  ["Esc", "One level up", "Eine Ebene zurück"],
+  ["F", "Preview", "Vorschau"],
+  ["⌘S", "Save", "Speichern"],
+];
 
 function motionIsOff() {
   return (
@@ -489,6 +519,10 @@ export function ModularEditor() {
     restoreRecovery,
     discardRecovery,
     discardChanges,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
   } = useComposition({
     slug,
     uploadBusy,
@@ -513,6 +547,15 @@ export function ModularEditor() {
     [pending, setPending] = useState(""),
     [previewing, setPreviewing] = useState(false),
     [previewMobile, setPreviewMobile] = useState(false);
+  /**
+   * Where the last selection came from. A click on the stage never moves the stage; a selection
+   * from the list, the right column or the keyboard scrolls only when the module is out of sight.
+   */
+  const selectSource = useRef<"stage" | "panel">("panel");
+  function selectFrom(source: "stage" | "panel", next: Selection) {
+    selectSource.current = source;
+    select(next);
+  }
   /** Where the stage and the page stood before „Vorschau“, restored on „Bearbeiten“. */
   const previewReturnTo = useRef<{ stage: number; page: number } | null>(null);
   function openPreview() {
@@ -548,20 +591,14 @@ export function ModularEditor() {
     if (previewing) closePreview();
     else openPreview();
   };
-  /** Variant changes for „Rückgängig“: one entry per change, valid while it is the latest edit. */
-  const variantUndo = useRef<{ id: number; before: Chapter["layout"]; after: Chapter["layout"] }[]>([]);
-  const [, setVariantUndoCount] = useState(0);
   function switchVariant(moduleId: number, preset: StylePreset) {
     const module = journey?.chapters.find((c) => c.id === moduleId);
     if (!module) return;
     const before = module.layout || {};
     const after = applyPreset(before, preset);
     if (sameLayout(before, after)) return;
-    const run = () => {
-      flushSync(() => moduleChange(moduleId, { layout: after }));
-      variantUndo.current = [...variantUndo.current.slice(-49), { id: moduleId, before, after }];
-      setVariantUndoCount(variantUndo.current.length);
-    };
+    // A variant is one step of its own: two quick switches are two steps of „Rückgängig“.
+    const run = () => flushSync(() => moduleChange(moduleId, { layout: after }, null));
     const doc = document.querySelector<HTMLIFrameElement>(".preview-frame")?.contentDocument;
     const el = doc?.getElementById(`canvas-module-${moduleId}`);
     if (!doc || !el || motionIsOff()) return run();
@@ -581,45 +618,74 @@ export function ModularEditor() {
       });
     }
   }
-  /** The last variant change, if nothing else changed that module since. */
-  function lastVariantChange(moduleId?: number) {
-    const top = variantUndo.current[variantUndo.current.length - 1];
-    if (!top || (moduleId !== undefined && top.id !== moduleId)) return null;
-    const module = journey?.chapters.find((c) => c.id === top.id);
-    if (!module || !sameLayout(module.layout, top.after)) return null;
-    return top;
+  const variantActions: VariantActions = { apply: switchVariant };
+  /** Modules in the order of the page: days with the modules inside them. */
+  function pageOrder(chapters: Chapter[]) {
+    return chapters
+      .filter((c) => !c.layout?.parent_id || !chapters.some((p) => p.id === c.layout?.parent_id))
+      .flatMap((c) => [c, ...chapters.filter((child) => child.layout?.parent_id === c.id)]);
   }
-  function undoVariant(moduleId?: number) {
-    const top = lastVariantChange(moduleId);
-    if (!top) {
-      if (variantUndo.current.length) {
-        variantUndo.current = [];
-        setVariantUndoCount(0);
-      }
-      return false;
+  function stepBack() {
+    const next = undo();
+    if (next) keepSelection(next.chapters);
+    return !!next;
+  }
+  function stepForward() {
+    const next = redo();
+    if (next) keepSelection(next.chapters);
+    return !!next;
+  }
+  /** Escape climbs the path in the right column: photo › module › day › story. */
+  function selectParent() {
+    if (selected.type === "photo" && selected.moduleId) {
+      returnToModule();
+      return true;
     }
-    variantUndo.current = variantUndo.current.slice(0, -1);
-    setVariantUndoCount(variantUndo.current.length);
-    moduleChange(top.id, { layout: top.before });
-    if (selected.type !== "module" || selected.id !== top.id) select({ type: "module", id: top.id });
-    return true;
+    if (selected.type === "module") {
+      const current = journey?.chapters.find((c) => c.id === selected.id);
+      const parent = current?.layout?.parent_id;
+      selectFrom("panel", parent && journey?.chapters.some((c) => c.id === parent) ? { type: "module", id: parent } : { type: "hero" });
+      return true;
+    }
+    if (selected.type === "photo" || selected.type === "intro") {
+      selectFrom("panel", { type: "hero" });
+      return true;
+    }
+    return false;
   }
-  const variantActions: VariantActions = {
-    apply: switchVariant,
-    undo: (id) => undoVariant(id),
-    canUndo: (id) => !!lastVariantChange(id),
-  };
   const stageKeys = (e: KeyboardEvent) => {
     if (mode === "edit" && journey && !previewing) {
-      if (undoKey(e) && undoVariant()) {
+      const action = editorKey(e);
+      const current =
+        selected.type === "module" ? journey.chapters.find((c) => c.id === selected.id) : undefined;
+      let handled = false;
+      if (action === "undo") handled = stepBack() || true;
+      else if (action === "redo") handled = stepForward() || true;
+      else if (action === "duplicate" && current) {
+        duplicate(current);
+        handled = true;
+      } else if (action === "delete" && current) {
+        requestModuleRemoval(current.id, null);
+        handled = true;
+      } else if ((action === "up" || action === "down") && current) {
+        reorder(current.id, action === "up" ? -1 : 1);
+        handled = true;
+      } else if (action === "previous" || action === "next") {
+        const order = pageOrder(journey.chapters);
+        const at =
+          current ? order.findIndex((c) => c.id === current.id)
+          : selected.type === "photo" && selected.moduleId ? order.findIndex((c) => c.id === selected.moduleId)
+          : -1;
+        const to = action === "next" ? at + 1 : at - 1;
+        if (to >= 0 && to < order.length) selectFrom("panel", { type: "module", id: order[to].id });
+        else if (to < 0) selectFrom("panel", { type: "hero" });
+        handled = true;
+      } else if (action === "escape" && draggingId === null) handled = selectParent();
+      if (handled) {
         e.preventDefault();
         return;
       }
       const dir = variantKey(e);
-      const current =
-        dir && selected.type === "module"
-          ? journey.chapters.find((c) => c.id === selected.id)
-          : undefined;
       const next = current && dir ? stepVariant(current.layout, current.kind, dir) : null;
       if (current && next) {
         e.preventDefault();
@@ -636,9 +702,6 @@ export function ModularEditor() {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, []);
-  const [deletingModule, setDeletingModule] = useState<{ id: number; title: string; navigator: boolean } | null>(null);
-  const deletingModuleRef = useRef(deletingModule);
-  const deleteReturn = useRef<HTMLElement | null>(null);
   const [library, setLibrary] = useState(false),
     [discard, setDiscard] = useState(false);
   const [replaceOpen, setReplaceOpen] = useState(false),
@@ -646,6 +709,23 @@ export function ModularEditor() {
     [deletingPhoto, setDeletingPhoto] = useState<Photo | null>(null),
     [deleteError, setDeleteError] = useState("");
   const [overwriteAsk, setOverwriteAsk] = useState(false);
+  const [keysOpen, setKeysOpen] = useState(false);
+  const keysBox = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!keysOpen) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !keysBox.current?.contains(e.target as Node)) {
+        if (e instanceof KeyboardEvent) e.preventDefault();
+        setKeysOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close, true);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close, true);
+    };
+  }, [keysOpen]);
   const [textFocus, setTextFocus] = useState<EditorContextValue["textFocus"]>(null);
   const [publishReview, setPublishReview] = useState<{
       content: string;
@@ -676,7 +756,6 @@ export function ModularEditor() {
   const [storyDraftOpen, setStoryDraftOpen] = useState(false),
     [draftWelcome, setDraftWelcome] = useState(false),
     [storyDraftUndo, setStoryDraftUndo] = useState<{
-      snapshot: DraftSnapshot;
       revision: number;
       count: number;
       mode: DraftMode;
@@ -735,6 +814,9 @@ export function ModularEditor() {
       restoring.current = false;
       return;
     }
+    const source = selectSource.current;
+    selectSource.current = "panel";
+    if (source === "stage") return;
     if (innerWidth <= 760 && tab !== "canvas") return;
     const frame = requestAnimationFrame(() => {
       const doc =
@@ -798,10 +880,30 @@ export function ModularEditor() {
               "figure, .film-group:not(.film-duplicate) > .film-frame",
             )[index] || target;
       }
-      target?.scrollIntoView({ block: "center", behavior: "instant" });
+      const win = doc.defaultView;
+      if (!target || !win) return;
+      // Only the stage scrolls, never the page around it, and only when the module is out of sight.
+      const r = target.getBoundingClientRect(),
+        view = win.innerHeight;
+      const seen = Math.min(r.bottom, view) - Math.max(r.top, 0);
+      if (seen >= Math.min(r.height, view) * 0.6) return;
+      const top = win.scrollY + r.top - (r.height < view ? (view - r.height) / 2 : 48);
+      win.scrollTo({ top: Math.max(0, top), behavior: motionIsOff() ? "instant" : "smooth" });
     });
     return () => cancelAnimationFrame(frame);
   }, [selected, tab, previewReturn]);
+  const selectionKey =
+    selected.type === "module"
+      ? `m${selected.id}`
+      : selected.type === "photo"
+        ? `p${selected.placementId ?? selected.id}`
+        : selected.type;
+  useEffect(() => {
+    // A new selection starts the right column at its top (returning from a photo restores it).
+    document.querySelectorAll(".module-inspector, .module-inspector .inspector-body").forEach((el) => {
+      el.scrollTop = 0;
+    });
+  }, [selectionKey]);
   useEffect(() => {
     // Any manual edit after the draft makes "undo" ambiguous: retire the notice.
     if (storyDraftUndo && revision.current !== storyDraftUndo.revision)
@@ -823,11 +925,6 @@ export function ModularEditor() {
     setAddTarget((target) =>
       target === null ? null : mappedId(target, idMap),
     );
-    if (deletingModuleRef.current) {
-      const pending = deletingModuleRef.current;
-      deletingModuleRef.current = { ...pending, id: mappedId(pending.id, idMap) };
-      setDeletingModule(deletingModuleRef.current);
-    }
     settleAfterIdChange(idMap);
     if (imageReturn.current)
       imageReturn.current.moduleId = mappedId(imageReturn.current.moduleId, idMap);
@@ -952,7 +1049,6 @@ export function ModularEditor() {
       );
       return;
     }
-    const snapshot = { chapters: current.chapters, photos: current.photos };
     // Words from the assistant (step 4) are written into the fresh modules right away.
     const nextChapters = words
       ? applyStoryWords(result.chapters, words, () => nextModuleId() - result.chapters.length - 1, titleFor)
@@ -963,7 +1059,6 @@ export function ModularEditor() {
     keepSelection(nextChapters);
     setFreshIds(motionOff ? [] : createdIds);
     setStoryDraftUndo({
-      snapshot,
       revision: revision.current,
       count: createdIds.length,
       mode,
@@ -983,33 +1078,13 @@ export function ModularEditor() {
     setFreshIds([]);
     if (!state || !current || revision.current !== state.revision) return;
     cancelDrag();
-    const restored = restoreStoryDraft(current, state.snapshot, nextModuleId());
-    draftRef.current = { ...current, ...restored };
-    change(restored);
-    keepSelection(restored.chapters);
+    stepBack();
   }
-  function requestModuleRemoval(id: number, trigger: HTMLElement, navigator = false) {
-    const current = draftRef.current;
-    const chapter = current?.chapters.find((c) => c.id === id);
-    if (!chapter) return;
-    cancelDrag();
-    deleteReturn.current = trigger;
-    deletingModuleRef.current = { id, title: moduleLabel(chapter), navigator };
-    setDeletingModule(deletingModuleRef.current);
+  /** Deletes a module right away; „Rückgängig“ in the notice (or ⌘Z) brings it back. */
+  function requestModuleRemoval(id: number, _trigger: HTMLElement | null, navigator = false) {
+    remove(id, navigator);
   }
-  function closeModuleRemoval() {
-    const pending = deletingModuleRef.current;
-    deletingModuleRef.current = null;
-    setDeletingModule(null);
-    requestAnimationFrame(() => {
-      const original = deleteReturn.current;
-      if (original?.isConnected) original.focus({ preventScroll: true });
-      else if (pending) document.querySelector<HTMLButtonElement>(
-        `.module-navigator [data-module-id="${pending.id}"] > .module-delete-button`,
-      )?.focus({ preventScroll: true });
-    });
-  }
-  function remove(id: number) {
+  function remove(id: number, navigator = false) {
     cancelDrag();
     const current = draftRef.current;
     if (!current) return;
@@ -1018,7 +1093,6 @@ export function ModularEditor() {
     );
     const index = visible.findIndex((c) => c.id === id);
     const neighbor = visible[index + 1] || visible[index - 1];
-    const navigator = deletingModuleRef.current?.navigator;
     const next = removeModuleFromDraft(current, id);
     if (next !== current) {
       draftRef.current = next;
@@ -1026,9 +1100,21 @@ export function ModularEditor() {
       select((active) => selectionAfterModuleRemoval(active, id));
       if (imageReturn.current?.moduleId === id) imageReturn.current = null;
       setAddTarget((target) => target === id ? null : target);
+      const after = revision.current;
+      toast(t("Module deleted", "Modul gelöscht"), {
+        id: "module-deleted",
+        action: {
+          label: t("Undo", "Rückgängig"),
+          onClick: () => {
+            if (revision.current === after) stepBack();
+            else
+              toast(t("Changed since – ⌘Z steps back one change at a time.", "Inzwischen geändert – ⌘Z geht Schritt für Schritt zurück."), {
+                id: "module-deleted",
+              });
+          },
+        },
+      });
     }
-    deletingModuleRef.current = null;
-    setDeletingModule(null);
     if (window.innerWidth < 760) setTab("modules");
     requestAnimationFrame(() => {
       const target = navigator && neighbor
@@ -1126,10 +1212,8 @@ export function ModularEditor() {
         : value,
     );
   }
-  const imageHistory = useRef(crypto.randomUUID()),
-    imageReturn = useRef<{
+  const imageReturn = useRef<{
       moduleId: number;
-      pageY: number;
       inspectorY: number;
       placementId?: string;
     } | null>(null),
@@ -1143,7 +1227,6 @@ export function ModularEditor() {
     requestAnimationFrame(() => {
       const panel = document.querySelector(".module-inspector");
       if (panel) panel.scrollTop = back.inspectorY;
-      window.scrollTo({ top: back.pageY, behavior: "instant" });
       if (back.placementId)
         document
           .querySelector<HTMLButtonElement>(
@@ -1153,17 +1236,6 @@ export function ModularEditor() {
     });
     imageReturn.current = null;
   }
-  useEffect(() => {
-    const pop = () => {
-      if (
-        imageReturn.current &&
-        history.state?.wanderImageEditor !== imageHistory.current
-      )
-        restoreModule();
-    };
-    window.addEventListener("popstate", pop);
-    return () => window.removeEventListener("popstate", pop);
-  }, []);
   const module =
     selected.type === "module"
       ? journey?.chapters.find((c) => c.id === selected.id)
@@ -1280,33 +1352,25 @@ export function ModularEditor() {
     : selected.type === "intro"
       ? t("Introduction", "Einleitung")
       : module?.title || j.title;
-  const selectCanvas = (s: Selection) => {
-    if (s.type === "photo" && s.moduleId) {
-      if (history.state?.wanderImageEditor !== imageHistory.current) {
-        imageReturn.current = {
-          moduleId: s.moduleId,
-          placementId: s.placementId,
-          pageY: window.scrollY,
-          inspectorY:
-            document.querySelector(".module-inspector")?.scrollTop || 0,
-        };
-        history.pushState(
-          {
-            ...history.state,
-            idx: (history.state?.idx || 0) + 1,
-            wanderImageEditor: imageHistory.current,
-          },
-          "",
-        );
-      }
-    }
-    select(s);
+  /** Selecting a photo of a module remembers the module, so the path (or Esc) leads back to it. */
+  const selectCanvas = (s: Selection, source: "stage" | "panel" = "panel") => {
+    if (s.type === "photo" && s.moduleId && (selected.type !== "photo" || !imageReturn.current))
+      imageReturn.current = {
+        moduleId: s.moduleId,
+        placementId: s.placementId,
+        inspectorY: document.querySelector(".module-inspector")?.scrollTop || 0,
+      };
+    selectFrom(source, s);
     setTab("settings");
   };
   function returnToModule() {
-    if (history.state?.wanderImageEditor === imageHistory.current)
-      history.back();
-    else restoreModule();
+    const back = imageReturn.current;
+    if (back && selected.type === "photo" && selected.moduleId === back.moduleId) restoreModule();
+    else if (selected.type === "photo" && selected.moduleId) {
+      imageReturn.current = null;
+      select({ type: "module", id: selected.moduleId });
+      setTab("settings");
+    } else restoreModule();
   }
   function replacePhoto(p: Photo, uploadedJourney?: Journey) {
     if (
@@ -1421,7 +1485,7 @@ export function ModularEditor() {
       setDirty(false);
       setDeletingPhoto(null);
       if (selected.type === "photo" && selected.id === deletingPhoto.id) {
-        if (imageReturn.current) returnToModule();
+        if (selected.moduleId) returnToModule();
         else select({ type: "hero" });
       }
       notify(t("Photograph deleted.", "Foto gelöscht."));
@@ -1767,6 +1831,56 @@ export function ModularEditor() {
           </button>
         </div>
         <div className="editor-actions">
+          <div className="editor-history" role="group" aria-label={t("History", "Verlauf")}>
+            <button
+              type="button"
+              className="editor-icon-button"
+              disabled={!canUndo}
+              aria-label={t("Undo", "Rückgängig")}
+              title={t("Undo (⌘Z)", "Rückgängig (⌘Z)")}
+              onClick={() => stepBack()}
+            >
+              <Undo2 size={17} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="editor-icon-button"
+              disabled={!canRedo}
+              aria-label={t("Redo", "Wiederholen")}
+              title={t("Redo (⇧⌘Z)", "Wiederholen (⇧⌘Z)")}
+              onClick={() => stepForward()}
+            >
+              <Redo2 size={17} aria-hidden="true" />
+            </button>
+          </div>
+          <div className="editor-keys" ref={keysBox}>
+            <button
+              type="button"
+              className="editor-icon-button editor-keys-toggle"
+              aria-expanded={keysOpen}
+              aria-controls="editor-keys-list"
+              aria-label={t("Keyboard shortcuts", "Tastenkürzel")}
+              title={t("Keyboard shortcuts", "Tastenkürzel")}
+              onClick={() => setKeysOpen((open) => !open)}
+            >
+              ?
+            </button>
+            {keysOpen && (
+              <div id="editor-keys-list" className="editor-keys-panel">
+                <strong>{t("Keyboard shortcuts", "Tastenkürzel")}</strong>
+                <dl>
+                  {SHORTCUTS.map(([keys, en, de]) => (
+                    <div key={keys}>
+                      <dt>
+                        <kbd>{keys}</kbd>
+                      </dt>
+                      <dd>{t(en, de)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+          </div>
           <button
             type="button"
             className="editor-mode editor-preview-toggle"
@@ -1893,7 +2007,7 @@ export function ModularEditor() {
           </button>
         </div>
       ))}
-      <div className="studio-workspace" inert={busy || undefined}>
+      <div className="studio-workspace">
         {mode === "edit" && (
           <aside className="module-navigator">
             <p id="module-reorder-help" className="sr-only">
@@ -2025,14 +2139,14 @@ export function ModularEditor() {
                   ) : undefined
                 }
                 selected={selected}
-                onSelect={selectCanvas}
+                onSelect={(s) => selectCanvas(s, "stage")}
                 onEmptyModule={(id) => {
-                  selectCanvas({ type: "module", id });
+                  selectCanvas({ type: "module", id }, "stage");
                   setAddTarget(id);
                   setChosenPhotos([]);
                 }}
                 onWriteText={(id) => {
-                  selectCanvas({ type: "module", id });
+                  selectCanvas({ type: "module", id }, "stage");
                   setTextFocus({ moduleId: id, field: "story", nonce: Date.now() });
                 }}
                 onEditText={(target, value) => {
@@ -2422,31 +2536,6 @@ export function ModularEditor() {
           </div>
         </Modal>
       )}
-      {deletingModule && (
-        <Modal
-          title={t("Delete module?", "Modul löschen?")}
-          className="module-delete-modal"
-          onClose={closeModuleRemoval}
-        >
-          <h2>{t("Delete module?", "Modul löschen?")}</h2>
-          <p><strong>{deletingModule.title}</strong></p>
-          <p>{t(
-            "Only this module will be removed. Photographs and contained modules are preserved.",
-            "Nur dieses Modul wird entfernt. Fotos und enthaltene Module bleiben erhalten.",
-          )}</p>
-          <div className="confirm-actions">
-            <button autoFocus className="button button-outline" onClick={closeModuleRemoval}>
-              {t("Cancel", "Abbrechen")}
-            </button>
-            <button className="button danger-button" onClick={() => {
-              const pending = deletingModuleRef.current;
-              if (pending) remove(pending.id);
-            }}>
-              {t("Delete module", "Modul löschen")}
-            </button>
-          </div>
-        </Modal>
-      )}
       {deletingPhoto && (
         <Modal
           title={t("Delete photograph?", "Foto löschen?")}
@@ -2733,6 +2822,20 @@ export function ModularEditor() {
           </div>
         </Modal>
       )}
+      <Toaster
+        position="bottom-center"
+        offset={88}
+        mobileOffset={{ bottom: 96 }}
+        duration={6000}
+        toastOptions={{
+          unstyled: true,
+          classNames: {
+            toast: "wander-toast",
+            title: "wander-toast-title",
+            actionButton: "wander-toast-action",
+          },
+        }}
+      />
     </main>
     </>
   );

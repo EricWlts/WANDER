@@ -90,17 +90,19 @@ test("the editor: write, vary, move, delete, undo, insert, light table, publish 
   await expect(stage(page).locator(".journal-module")).toHaveCount(1);
   await expect(table).toContainText("3");
 
-  // Write the title right on the stage.
+  // The light table rests over the bottom of the stage: closed while writing and arranging.
+  await page.locator(".light-table-toggle").click();
+  // Write the title right on the stage (focused directly: the cover title may sit under the stage's controls).
   const title = stage(page).locator(".journal-cover h1");
-  await title.click();
+  await title.evaluate((el: HTMLElement) => el.focus());
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.type("Sommer am Meer");
-  await stage(page).locator(".journal-content").click({ position: { x: 5, y: 5 }, force: true });
+  await title.evaluate((el: HTMLElement) => el.blur());
   await expect(page.locator(".editor-title-input")).toHaveValue("Sommer am Meer");
 
-  // Select the module, switch its variant with →.
+  // Select the module (from the list), switch its variant with →.
   const first = stage(page).locator(".journal-module").first();
-  await first.click({ position: { x: 20, y: 20 } });
+  await page.locator(".module-nav-select").first().click();
   await expect(page.locator(".stage-toolbar")).toBeVisible();
   const variantBefore = await page.locator(".stage-variants [role=status]").textContent().catch(() => null);
   if (variantBefore) {
@@ -131,6 +133,7 @@ test("the editor: write, vary, move, delete, undo, insert, light table, publish 
   await expect(stage(page).locator(".journal-module")).toHaveCount(2);
 
   // Drag a photograph from the light table between the modules: a new single image.
+  await page.locator(".light-table-toggle").click();
   const source = await page.locator(".light-table-frame").first().boundingBox();
   const target = await stage(page).locator(".journal-module").last().boundingBox();
   await page.mouse.move(source!.x + source!.width / 2, source!.y + source!.height / 2);

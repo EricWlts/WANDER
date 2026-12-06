@@ -1,10 +1,7 @@
 import { legacyLayoutPatch, presetsFor, readLayout } from "../editorPresets";
 import { cloneElement, useEffect, useId, useState, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
 import {
-  ArrowDown,
   Eye,
-  ArrowUp,
-  Copy,
   Images,
   Plus,
   RotateCcw,
@@ -182,9 +179,6 @@ export function Inspector() {
     returnToModule,
     removePlacement,
     adoptPhotoDates,
-    reorder,
-    duplicate,
-    requestModuleRemoval,
     uploaded,
     askDeleteUploaded,
     markConflict,
@@ -265,59 +259,6 @@ export function Inspector() {
     });
   }
   const uploadPhotoIds = j.photos.map((p) => p.id);
-  const moduleIndex = module
-    ? j.chapters
-        .filter(
-          (c) =>
-            (c.layout?.parent_id || null) ===
-            (module.layout?.parent_id || null),
-        )
-        .findIndex((c) => c.id === module.id)
-    : 0;
-  const moduleTools = module ? (
-      <div className="module-tools">
-        <button
-          disabled={moduleIndex === 0}
-          aria-label={t("Move up", "Nach oben")}
-          onClick={() => reorder(module.id, -1)}
-        >
-          <ArrowUp size={17} />
-        </button>
-        <button
-          disabled={
-            moduleIndex ===
-            j.chapters.filter(
-              (c) =>
-                (c.layout?.parent_id || null) ===
-                (module.layout?.parent_id || null),
-            ).length -
-              1
-          }
-          aria-label={t("Move down", "Nach unten")}
-          onClick={() => reorder(module.id, 1)}
-        >
-          <ArrowDown size={17} />
-        </button>
-        <button
-          aria-label={t(
-            "Duplicate module",
-            "Modul duplizieren",
-          )}
-          onClick={() => duplicate(module)}
-        >
-          <Copy size={17} />
-        </button>
-        <button
-          aria-label={t(
-            "Remove module; photographs are preserved",
-            "Modul entfernen; Fotos bleiben erhalten",
-          )}
-          onClick={(e) => requestModuleRemoval(module.id, e.currentTarget)}
-        >
-          <Trash2 size={17} />
-        </button>
-      </div>
-  ) : null;
   const tabbed = !!module && !photo && selected.type !== "intro";
   const paneProps = (key: InspectorPane, part = 1) =>
     tabbed
@@ -1407,8 +1348,8 @@ export function Inspector() {
                               >
                                 <option value="inherit">
                                   {t(
-                                    "Inherit story edition",
-                                    "Edition der Geschichte übernehmen",
+                                    "Like the story",
+                                    "Wie die Geschichte",
                                   )}
                                 </option>
                                 <option value="quiet-atlas">{t("First Light")}</option>
@@ -1434,7 +1375,6 @@ export function Inspector() {
                         )}
                     </section>
                   )}
-                  {moduleTools}
                   </div>
                 </>
               )}

@@ -1,4 +1,5 @@
 import {
+  useLayoutEffect,
   cloneElement,
   createContext,
   useContext,
@@ -113,7 +114,8 @@ function VariantThumb({
 }) {
   const box = useRef<HTMLSpanElement>(null);
   const [zoom, setZoom] = useState(0);
-  useEffect(() => {
+  // Measured before the first paint: the preview never pops in late.
+  useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
     const measure = () => setZoom(el.clientWidth / THUMB_BASE);
@@ -174,17 +176,25 @@ export function VariantPicker({
         style={{ "--variant-count": list.length } as CSSProperties}
       >
         {list.map((preset, i) => (
-          <button
+          // A div, not a button: the preview inside renders the module's own controls.
+          <div
             key={preset.id}
-            type="button"
+            role="button"
+            tabIndex={0}
             className="variant-option"
             aria-pressed={i === index && !customised}
             data-base={i === index && customised ? "" : undefined}
             onClick={() => actions.apply(module.id, preset)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                actions.apply(module.id, preset);
+              }
+            }}
           >
             <VariantThumb journey={journey} module={module} preset={preset} />
             <span className="variant-name">{t(...preset.label)}</span>
-          </button>
+          </div>
         ))}
       </div>
       <div className="variant-status" role="status">

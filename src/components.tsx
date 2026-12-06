@@ -87,7 +87,9 @@ function PictureImpl({
     motion,
     animate && (!photo || status === "ready"),
   );
-  const photoName = photo?.alt || photo?.description || photo?.title || "";
+  // The server's placeholder title is no name: it never reaches the page (nor the German UI).
+  const photoName =
+    photo?.alt || photo?.description || (photo?.title === "Untitled photograph" ? "" : photo?.title) || "";
   const action =
     actionLabel ||
     t("View photograph full size", "Foto in voller Größe ansehen");

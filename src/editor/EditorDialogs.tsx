@@ -6,6 +6,28 @@ import { t } from "../I18n";
 import { moduleNames } from "../JournalCanvas";
 import type { Chapter, Journey } from "../types";
 import type { InsertSlot } from "./StageOverlay";
+import { publishChecks, type PublishCheck } from "./publishChecks";
+
+function checkText(c: PublishCheck) {
+  switch (c.key) {
+    case "title":
+      return c.ok ? t("Title set", "Titel gesetzt") : t("The story still has its placeholder title", "Die Geschichte hat noch den Platzhalter-Titel");
+    case "cover":
+      return c.ok ? t("Cover photograph chosen", "Titelbild gewählt") : t("No cover photograph yet", "Noch kein Titelbild gewählt");
+    case "empty":
+      return c.ok
+        ? t("No empty modules", "Keine leeren Module")
+        : c.count === 1
+          ? t("1 module is empty", "1 Modul ist leer")
+          : t(`${c.count} modules are empty`, `${c.count} Module sind leer`);
+    case "waiting":
+      return c.ok
+        ? t("Every photograph has its place", "Alle Fotos haben ihren Platz")
+        : c.count === 1
+          ? t("1 photograph has no place yet (that is fine)", "1 Foto hat noch keinen Platz (das ist in Ordnung)")
+          : t(`${c.count} photographs have no place yet (that is fine)`, `${c.count} Fotos haben noch keinen Platz (das ist in Ordnung)`);
+  }
+}
 
 /** „Modul hinzufügen“, the review before publishing, and the questions on conflict and leaving. */
 export function EditorDialogs(props: {
@@ -35,9 +57,11 @@ export function EditorDialogs(props: {
   discard: boolean;
   setDiscard: (open: boolean) => void;
   discardChanges: () => Promise<"blocked" | "failed" | "done">;
-  imageUses: number;
+  onJump: (target: NonNullable<PublishCheck["target"]>) => void;
 }) {
-  const { j, picker, setPicker, setInsertAt, add, publishReview, setPublishReview, reviewChanged, saving, revision, draftRef, busy, backgroundSaving, uploadBusy, conflicted, error, setError, save, overwriteAsk, setOverwriteAsk, keepMyVersion, pending, setPending, discard, setDiscard, discardChanges, imageUses } = props;
+  const { j, picker, setPicker, setInsertAt, add, publishReview, setPublishReview, reviewChanged, saving, revision, draftRef, busy, backgroundSaving, uploadBusy, conflicted, error, setError, save, overwriteAsk, setOverwriteAsk, keepMyVersion, pending, setPending, discard, setDiscard, discardChanges, onJump } = props;
+  const checks = publishReview ? publishChecks(j) : [];
+  const blocked = checks.some((c) => !c.ok && c.blocking);
   const navigate = useNavigate();
   const pickerCard = (key: Chapter["kind"]) => {
     const names = moduleNames[key];
@@ -159,26 +183,34 @@ export function EditorDialogs(props: {
             {t("CURRENT LOCAL DRAFT", "AKTUELLER LOKALER ENTWURF")}
           </span>
           <h2>{j.title}</h2>
-                <dl className="publish-summary">
-                  <div>
-                    <dt>{t("Photo sources", "Fotoquellen")}</dt>
-                    <dd>{j.photos.length}</dd>
-                  </div>
-                  <div>
-                    <dt>{t("Image uses", "Bildverwendungen")}</dt>
-                    <dd>{imageUses}</dd>
-                  </div>
-                  <div>
-                    <dt>{t("Modules", "Module")}</dt>
-                    <dd>{j.chapters.length}</dd>
-                  </div>
-                </dl>
-                <p>
-                  {t(
-                    "Photo sources form your collection. Image uses include the cover, modules and filmstrip; one source can appear more than once with its own crop.",
-                    "Fotoquellen bilden deine Sammlung. Bildverwendungen zählen Titelbild, Module und Fotostreifen; eine Quelle kann mehrfach mit eigenem Zuschnitt vorkommen.",
-                  )}
-                </p>
+                <ul className="publish-checks">
+                  {checks.map((c) => (
+                    <li key={c.key} data-ok={c.ok ? "" : undefined} data-blocking={!c.ok && c.blocking ? "" : undefined}>
+                      <span className="publish-check-mark" aria-hidden="true">{c.ok ? "✓" : c.blocking ? "!" : "·"}</span>
+                      <span>{checkText(c)}</span>
+                      {!c.ok && c.target && (
+                        <button
+                          type="button"
+                          className="text-link"
+                          onClick={() => {
+                            setPublishReview(null);
+                            onJump(c.target!);
+                          }}
+                        >
+                          {t("Go there", "Hinführen")}
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                {j.published && (
+                  <p className="publish-link">
+                    {t("Address", "Adresse")}:{" "}
+                    <a href={`/journeys/${j.slug}`} target="_blank" rel="noopener">
+                      {`${window.location.host}/journeys/${j.slug}`}
+                    </a>
+                  </p>
+                )}
                 <p>
                   {t(
                     "Saving keeps your working draft private. Publishing replaces the visitor version with this reviewed draft. Later edits stay in the draft until you publish again.",
@@ -216,9 +248,10 @@ export function EditorDialogs(props: {
                   </button>
                   <button
                     className="button"
-                    disabled={busy || backgroundSaving || uploadBusy}
+                    disabled={busy || backgroundSaving || uploadBusy || blocked}
                     onClick={() => {
                       if (
+                        blocked ||
                         saving.current ||
                         busy ||
                         backgroundSaving ||

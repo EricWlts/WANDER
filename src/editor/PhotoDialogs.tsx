@@ -1,10 +1,11 @@
 import type { Dispatch, MutableRefObject, SetStateAction } from "react";
-import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { Modal, Picture } from "../components";
 import { t } from "../I18n";
 import type { Selection } from "../JournalCanvas";
 import { placementsFor } from "../journalModel";
 import { Upload } from "../Upload";
+import { LibraryDialog } from "./LibraryDialog";
 import type { Journey, Layout, Photo } from "../types";
 
 /** The dialogs around photographs: add to a module, replace, the collection and deleting for good. */
@@ -179,84 +180,32 @@ export function PhotoDialogs(props: {
         </Modal>
       )}
       {library && (
-        <Modal
-          title={t("Photographs", "Fotosammlung")}
+        <LibraryDialog
+          journey={j}
+          busy={busy || backgroundSaving || uploadBusy}
           onClose={() => {
             if (!uploadBusy) setLibrary(false);
           }}
-          className="collection-modal"
-        >
-          <h2>{t("The photographs.", "Die Fotosammlung.")}</h2>
-          <p>
-            {t(
-              "One collection for every day and module.",
-              "Eine Sammlung für alle Tage und Module.",
-            )}
-          </p>
-          <Upload
-            photoIds={uploadPhotoIds}
-            onRemovePhoto={askDeleteUploaded}
-            disabled={backgroundSaving || conflicted}
-            composition={{ slug: j.slug, version: j.composition_version ?? 0 }}
-            onConflict={markConflict}
-            journeyId={j.id}
-            onSave={uploaded}
-            onBusy={setUploadBusy}
-          />
-          <div className="collection-grid">
-            {j.photos.map((p, i) => (
-              <div className="collection-item" key={p.id}>
-                <button
-                  className="collection-photo"
-                  onClick={() => {
-                    select({ type: "photo", id: p.id });
-                    setLibrary(false);
-                    setTab("settings");
-                  }}
-                  aria-label={
-                    t("Edit photograph", "Foto bearbeiten") + ` ${i + 1}`
-                  }
-                >
-                  <Picture photo={p} sizes="240px" />
-                  <span>{String(i + 1).padStart(2, "0")}</span>
-                </button>
-                <div className="collection-order">
-                  <button
-                    className="collection-delete danger-action"
-                    disabled={busy || backgroundSaving || uploadBusy}
-                    aria-label={`${t("Delete photograph", "Foto löschen")} ${i + 1}`}
-                    title={t("Delete photograph", "Foto löschen")}
-                    onClick={() => setDeletingPhoto(p)}
-                  >
-                    <Trash2 size={17} />
-                  </button>
-                  <button
-                    disabled={i === 0}
-                    aria-label={t("Move image earlier", "Bild nach vorne")}
-                    onClick={() => {
-                      const list = [...j.photos];
-                      [list[i], list[i - 1]] = [list[i - 1], list[i]];
-                      change({ photos: list });
-                    }}
-                  >
-                    <ArrowUp size={15} />
-                  </button>
-                  <button
-                    disabled={i === j.photos.length - 1}
-                    aria-label={t("Move image later", "Bild nach hinten")}
-                    onClick={() => {
-                      const list = [...j.photos];
-                      [list[i], list[i + 1]] = [list[i + 1], list[i]];
-                      change({ photos: list });
-                    }}
-                  >
-                    <ArrowDown size={15} />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </Modal>
+          onEdit={(p) => {
+            select({ type: "photo", id: p.id });
+            setLibrary(false);
+            setTab("settings");
+          }}
+          onDelete={setDeletingPhoto}
+          onReorder={(photos) => change({ photos })}
+          upload={
+            <Upload
+              photoIds={uploadPhotoIds}
+              onRemovePhoto={askDeleteUploaded}
+              disabled={backgroundSaving || conflicted}
+              composition={{ slug: j.slug, version: j.composition_version ?? 0 }}
+              onConflict={markConflict}
+              journeyId={j.id}
+              onSave={uploaded}
+              onBusy={setUploadBusy}
+            />
+          }
+        />
       )}
       {deletingPhoto && (
         <Modal

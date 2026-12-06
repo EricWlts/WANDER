@@ -2613,3 +2613,201 @@ html[data-motion="off"] .modular-studio .light-table-action { transition: none; 
   font: 500 12px/1 Manrope, Arial, sans-serif;
   white-space: nowrap;
 }
+
+/* ── E4: rechte Spalte ruhiger ── */
+.modular-studio .module-inspector .inspector-body {
+  padding-top: 16px;
+}
+.modular-studio .module-inspector .inspector-body > .inspector-group-title:first-child,
+.modular-studio .module-inspector .inspector-body > :first-child {
+  margin-top: 0;
+}
+
+/* Fotosammlung: dunkel wie „Modul hinzufügen“, gleichmäßiges Raster, Sortieren durch Ziehen */
+dialog.library-dialog {
+  --ed-ink: var(--c-linen);
+  --ed-ink-muted: #ada9a3;
+  --ed-line: color-mix(in srgb, var(--c-linen) 12%, transparent);
+  background: #1b1917;
+  color: var(--c-linen);
+  border: 1px solid color-mix(in srgb, var(--c-linen) 10%, transparent);
+  color-scheme: dark;
+}
+dialog.library-dialog .modal-inner {
+  max-width: min(1040px, 94vw);
+  background: transparent;
+  color: inherit;
+}
+dialog.library-dialog .modal-inner > button:first-child,
+dialog.library-dialog .modal-close {
+  color: var(--c-linen);
+}
+dialog.library-dialog h2 {
+  margin: 0 0 6px;
+  font: 400 30px/1.1 "Instrument Serif", serif;
+  color: var(--ed-ink);
+}
+dialog.library-dialog p {
+  color: var(--ed-ink-muted);
+}
+.library-filter {
+  display: inline-flex;
+  gap: 2px;
+  margin: 18px 0 14px;
+  padding: 3px;
+  border: 1px solid var(--ed-line);
+  border-radius: 6px;
+}
+.library-filter button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ed-ink-muted);
+  font: 500 13px/1 Manrope, Arial, sans-serif;
+  cursor: pointer;
+}
+.library-filter button[aria-pressed="true"] {
+  background: #33312d;
+  color: var(--ed-ink);
+}
+.library-filter small {
+  font-size: 12px;
+  opacity: 0.75;
+}
+.library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 12px;
+}
+.library-item {
+  position: relative;
+  transition: opacity 220ms cubic-bezier(0.2, 0.7, 0.2, 1), translate 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.library-item .collection-photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 3px;
+  background: #0f0e0d;
+  cursor: grab;
+  touch-action: none;
+}
+.library-item .collection-photo :is(picture, img, .picture) {
+  width: 100%;
+  height: 100%;
+}
+.library-item .collection-photo img {
+  object-fit: cover !important;
+}
+.library-no {
+  position: absolute;
+  left: 8px;
+  bottom: 7px;
+  color: #f2f1f0;
+  font: 600 12px/1 Manrope, Arial, sans-serif;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
+}
+.library-unused {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  padding: 4px 7px;
+  border-radius: 3px;
+  background: rgb(21 20 18 / 0.86);
+  color: #f2f1f0;
+  font: 500 12px/1 Manrope, Arial, sans-serif;
+}
+.library-delete {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 4px;
+  background: rgb(21 20 18 / 0.82);
+  color: #f2f1f0;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.library-item:hover .library-delete,
+.library-item:focus-within .library-delete {
+  opacity: 1;
+}
+@media (pointer: coarse) {
+  .library-delete { opacity: 1; width: 44px; height: 44px; }
+}
+.library-item.is-dragged {
+  opacity: 0.4;
+}
+.library-item.is-target {
+  translate: 8px 0;
+}
+.library-item.is-target::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -9px;
+  width: 2px;
+  border-radius: 1px;
+  background: #f2f1f0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .library-item { transition: none; }
+}
+html[data-motion="off"] .library-item { transition: none; }
+
+/* Veröffentlichen: kurze Prüfung mit Sprung zur Stelle */
+.publish-checks {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0;
+  padding: 0;
+  list-style: none;
+}
+.publish-checks li {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+}
+.publish-check-mark {
+  font-weight: 600;
+  text-align: center;
+}
+.publish-checks li[data-ok] {
+  color: var(--c-muted);
+}
+.publish-checks li[data-blocking] .publish-check-mark {
+  color: var(--c-clay);
+}
+.publish-link {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+dialog.library-dialog .library-item .collection-photo > span.library-no {
+  padding: 0;
+  background: none;
+}
+dialog.library-dialog .library-item .collection-photo > span.library-unused {
+  padding: 4px 7px;
+  background: rgb(21 20 18 / 0.86);
+  color: #f2f1f0;
+}
+.publish-review .publish-link {
+  margin-bottom: 10px;
+}

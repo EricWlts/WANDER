@@ -269,7 +269,7 @@ const CanvasModule = memo(
                 }
               : p
           }
-          onClick={() => pick(p)}
+          onClick={thumbnail ? undefined : () => pick(p)}
           sizes={thumbnail ? "240px" : "(max-width:760px) 100vw, 75vw"}
         />
         {p.edits?.show_title && p.title && <figcaption>{p.title}</figcaption>}
@@ -452,7 +452,7 @@ const CanvasModule = memo(
                 <Filmstrip
                   photos={photos}
                   onExplore={() => photos[0] && pick(photos[0])}
-                  onPhoto={pick}
+                  onPhoto={thumbnail ? undefined : pick}
                   speed={layout.speed}
                 />
               ) : null
@@ -489,7 +489,7 @@ kind === "image" ? (
                     ["chapter", "pair", "wall", "gallery"].includes(kind) &&
                     usesAutomaticWallComposition(layout)
                   }
-                  onPhoto={pick}
+                  onPhoto={thumbnail ? undefined : pick}
                   selectedId={
                     selected?.type === "photo"
                       ? selected.placementId
@@ -517,7 +517,7 @@ kind === "image" ? (
                     ["chapter", "pair", "wall", "gallery"].includes(kind) &&
                     usesAutomaticWallComposition(layout)
                   }
-                  onPhoto={pick}
+                  onPhoto={thumbnail ? undefined : pick}
                   selectedId={
                     selected?.type === "photo"
                       ? selected.placementId

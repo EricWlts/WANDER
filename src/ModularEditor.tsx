@@ -17,7 +17,7 @@ import { Toaster } from "sonner";
 import { formOf } from "./journeyForm";
 import { useApp, PageState } from "./App";
 import { moduleNames, modulePhotos, type Selection } from "./JournalCanvas";
-import { rootPhotos, waitingPhotos } from "./journalModel";
+import { waitingPhotos } from "./journalModel";
 import { Upload } from "./Upload";
 import { applyPreset, type StylePreset } from "./editorPresets";
 import { VariantContext, type VariantActions } from "./EditorControls";
@@ -364,19 +364,6 @@ export function ModularEditor() {
     const photo = j.photos.find((p) => p.id === id);
     if (photo) setDeletingPhoto(photo);
   };
-  const imageUses =
-    (j.photos.some((p) => p.id === j.cover_id) || j.cover ? 1 : 0) +
-    rootPhotos(j, "loose").length +
-    rootPhotos(j, "filmstrip").length +
-    j.chapters.reduce((total, chapter) => {
-      const count = modulePhotos(chapter, j).length;
-      return (
-        total +
-        (chapter.kind === "hero" || chapter.kind === "image"
-          ? Math.min(1, count)
-          : count)
-      );
-    }, 0);
   const reviewChanged =
     publishReview !== null &&
     (publishReview.content !== reviewContent ||
@@ -574,7 +561,14 @@ export function ModularEditor() {
           ))}
         </nav>
       <EditorDialogs
-        {...{ j, picker, setPicker, setInsertAt, add, publishReview, setPublishReview, reviewChanged, saving, revision, draftRef, busy, backgroundSaving, uploadBusy, conflicted, error, setError, save, overwriteAsk, setOverwriteAsk, keepMyVersion, pending, setPending, discard, setDiscard, discardChanges, imageUses }}
+        {...{ j, picker, setPicker, setInsertAt, add, publishReview, setPublishReview, reviewChanged, saving, revision, draftRef, busy, backgroundSaving, uploadBusy, conflicted, error, setError, save, overwriteAsk, setOverwriteAsk, keepMyVersion, pending, setPending, discard, setDiscard, discardChanges, onJump: (target) => {
+          if (target.type === "title") {
+            select({ type: "hero" });
+            requestAnimationFrame(() => document.querySelector<HTMLInputElement>(".editor-title-input")?.select());
+          } else if (target.type === "cover") selectCanvas({ type: "hero" });
+          else if (target.type === "module") selectCanvas({ type: "module", id: target.id });
+          else setPanels((p) => ({ ...p, table: true }));
+        } }}
       />
       <PhotoDialogs
         {...{ j, addTarget, setAddTarget, chosenPhotos, setChosenPhotos, uploadPhotoIds, askDeleteUploaded, busy, uploadBusy, backgroundSaving, conflicted, markConflict, setUploadBusy, draftRef, uploaded, layoutChange, change, replaceOpen, setReplaceOpen, setReplaceCover, replacePhoto, library, setLibrary, select, setTab, deletingPhoto, setDeletingPhoto, deleteError, deleteSource }}

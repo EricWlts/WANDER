@@ -80,14 +80,14 @@ test("the editor: write, vary, move, delete, undo, insert, light table, publish 
   await page.goto(`/studio/${slug}`);
   await expect(page.locator(".editor-bar")).toBeVisible();
 
-  // Light table: all six photographs wait; two become a module after the selection.
+  // Light table: the first photograph became the cover, five wait; two become a module.
   const table = page.locator(".light-table");
-  await expect(table).toContainText("6");
+  await expect(table).toContainText("5");
   await page.locator(".light-table-frame").nth(0).click();
   await page.locator(".light-table-frame").nth(1).click();
   await page.getByRole("button", { name: /Nach gewähltem Modul einfügen|Insert after selected module/ }).click();
   await expect(stage(page).locator(".journal-module")).toHaveCount(1);
-  await expect(table).toContainText("4");
+  await expect(table).toContainText("3");
 
   // Write the title right on the stage.
   const title = stage(page).locator(".journal-cover h1");
@@ -138,7 +138,7 @@ test("the editor: write, vary, move, delete, undo, insert, light table, publish 
   await page.mouse.move(target!.x + target!.width / 2, target!.y + target!.height + 2, { steps: 10 });
   await page.mouse.up();
   await expect(stage(page).locator(".journal-module")).toHaveCount(3);
-  await expect(table).toContainText("3");
+  await expect(table).toContainText("2");
 
   // Saved without blocking, then the review before publishing shows its checks.
   await expect(page.locator(".editor-identity [role=status]")).toHaveText(/Gespeichert|Saved/, { timeout: 20_000 });

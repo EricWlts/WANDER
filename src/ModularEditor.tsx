@@ -135,7 +135,8 @@ export function ModularEditor() {
         nav: raw.nav !== false,
         inspector: raw.inspector !== false,
         zoom: raw.zoom === "full" ? "full" : "fit",
-        table: raw.table !== false,
+        // The phone starts with the light table closed: the stage comes first there.
+        table: typeof raw.table === "boolean" ? raw.table : window.innerWidth > 760,
       };
     } catch {
       return { nav: true, inspector: true, zoom: "fit", table: true };

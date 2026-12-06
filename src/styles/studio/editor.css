@@ -83,6 +83,10 @@
   cursor: pointer;
 }
 
+html[data-motion="off"] :is(.variant-thumb, .variant-name) {
+  transition: none !important;
+}
+
 .variant-option[aria-pressed="false"]:not([data-base]) .variant-thumb {
   opacity: 0.78;
 }
@@ -1002,6 +1006,36 @@ html[data-motion="off"] .module-inspector .placement-list li { transition: none;
   --dk-text-muted: #ada9a3;
   --dk-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   background: var(--dk-stage);
+  color: var(--dk-text);
+}
+
+.modular-studio :is(.editor-bar, .module-navigator, .module-inspector, .studio-mobile-tabs, .editor-error, .recovery-banner) {
+  color-scheme: dark;
+  --c-white: #f7f7f6;
+  --c-chalk: var(--dk-raised);
+  --c-paper: var(--dk-hover);
+  --c-stone: var(--dk-active);
+  --c-stone-deep: #3c3a35;
+  --c-line: var(--dk-hair);
+  --c-line-strong: var(--dk-hair-strong);
+  --c-mist: #9a968e;
+  --c-sage: #ada9a3;
+  --c-muted: var(--dk-text-muted);
+  --c-olive: #cbc9c4;
+  --c-moss: #e4e3e1;
+  --c-ink-soft: var(--dk-text-soft);
+  --c-ink: var(--dk-text);
+  --c-clay: #dc9580;
+  --c-clay-soft: #3a2a24;
+  --c-ochre: #d2ae7c;
+  --ink: var(--dk-text);
+  --paper: var(--dk-panel);
+  --panel: var(--dk-panel);
+  --line: var(--dk-hair);
+  --olive: #cbc9c4;
+  --muted: var(--dk-text-muted);
+  --accent: #cbc9c4;
+  --ink-soft: var(--dk-text-soft);
   color: var(--dk-text);
 }
 

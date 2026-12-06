@@ -192,45 +192,6 @@ export function applyStoryDraft(
   };
 }
 
-export interface DraftSnapshot {
-  chapters: Chapter[];
-  photos: Photo[];
-}
-
-/**
- * Rebuild the pre-draft state. Modules that the draft deleted are re-created with
- * fresh temporary ids (the server may already have removed the originals); their
- * images are made explicit as placements so they survive the legacy-link reset.
- */
-export function restoreStoryDraft(
-  current: Journey,
-  snapshot: DraftSnapshot,
-  firstId: number,
-): { chapters: Chapter[]; photos: Photo[] } {
-  const currentIds = new Set(current.chapters.map((c) => c.id));
-  const snapshotJourney = { ...current, chapters: snapshot.chapters, photos: snapshot.photos } as Journey;
-  const idMap = new Map<number, number>();
-  let next = firstId;
-  // A module "survives" when the draft left it alone, i.e. it is still present.
-  for (const c of snapshot.chapters) if (!currentIds.has(c.id)) idMap.set(c.id, next--);
-  const chapters = snapshot.chapters.map((c, index) => {
-    const parent = c.layout?.parent_id;
-    const layoutBase = { ...c.layout };
-    if (parent) layoutBase.parent_id = idMap.get(parent) ?? parent;
-    if (idMap.has(c.id)) layoutBase.placements = placementsFor(c, snapshotJourney);
-    return { ...c, id: idMap.get(c.id) ?? c.id, position: index, layout: layoutBase };
-  });
-  const bySnapshot = new Map(snapshot.photos.map((p) => [p.id, p]));
-  return {
-    chapters,
-    photos: current.photos.map((p) => {
-      const before = bySnapshot.get(p.id);
-      if (!before) return p;
-      const owner = before.chapter_id;
-      return { ...p, chapter_id: owner !== null && idMap.has(owner) ? null : owner };
-    }),
-  };
-}
 
 /**
  * Puts the words of the assistant (step 4) into a finished draft. Day title and text go into

@@ -15,7 +15,8 @@
     "e2e:update": "playwright test --update-snapshots",
     "e2e:axe": "node scripts/axe-summary.mjs",
     "pages": "PAGES_BASE=/WANDER/ VITE_STATIC=1 vite build --outDir docs --emptyOutDir && PAGES_BASE=/WANDER/ node --experimental-strip-types scripts/export-pages.ts",
-    "pages:preview": "vite preview --outDir docs --base /WANDER/ --host 127.0.0.1 --port 4173"
+    "pages:preview": "vite preview --outDir docs --base /WANDER/ --host 127.0.0.1 --port 4173",
+    "e2e:editor": "playwright test -c e2e/editor.config.ts"
   },
   "keywords": [],
   "author": "",

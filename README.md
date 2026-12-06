@@ -74,6 +74,33 @@ Gestalten musst du dafür nichts, und sie lässt sich trotzdem Modul für Modul 
 Text und Zitat, jeweils mit eigenem Bildausschnitt pro Verwendung. Bewegung wie Einblenden oder Parallax ist
 sorgfältig abgestimmt und lässt sich jederzeit ausschalten.
 
+## Der Editor
+
+Die Bühne ist der Editor: Du klickst ein Modul direkt in der Seite an, schreibst Texte an Ort und Stelle,
+ziehst Module am Etikett an ihren Platz und fügst über das „+“ zwischen zwei Modulen genau dort Neues ein.
+Alles ist sofort gespeichert und lässt sich rückgängig machen. Unter der Bühne liegt der Leuchttisch mit den
+Fotos, die noch keinen Platz haben; von dort ziehst du sie auf ein Modul, aufs Titelbild oder zwischen zwei
+Module. Am Handy sind Bühne, Module und Einstellungen ein Blatt von unten.
+
+| Taste | Wirkung |
+| --- | --- |
+| ⌘Z / ⇧⌘Z | Rückgängig / Wiederholen (100 Schritte) |
+| ↑ / ↓ | Voriges / nächstes Modul wählen |
+| ⌥↑ / ⌥↓ | Modul verschieben |
+| ← / → | Vorige / nächste Variante |
+| ⌘D | Modul duplizieren |
+| ⌫ | Modul löschen (mit „Rückgängig“) |
+| Esc | Eine Ebene zurück (Foto › Modul › Geschichte) |
+| ⌘\ | Seitenspalten ein- und ausblenden |
+| F | Vorschau |
+| ⌘S | Speichern |
+
+**Aufbau:** `ModularEditor.tsx` hält den Zustand und verteilt ihn auf die Teile in `src/editor/`. Die Komposition
+mit Verlauf, automatischem Speichern und Konflikterkennung liegt in `useComposition.ts` und
+`compositionHistory.ts`; die Bühne (`EditorStage.tsx`, `Stage.tsx`, `StageOverlay.tsx`) zeigt die echte Seite
+in einem iframe mit einer Bedienebene darüber, Liste und rechte Spalte sind `Navigator.tsx` und
+`Inspector*.tsx`. Der Durchlauf `npm run e2e:editor` prüft das Ganze gegen eine eigene Testinstanz.
+
 ## Das Archiv
 
 Alle Reisen als Magazin: Jede Geschichte ein breites Filmband, die jüngste groß als Titel.
@@ -153,7 +180,7 @@ src/
   Public.tsx                 Startseite, Archiv, Über WANDER
   StoryExperience.tsx        Reiseseite, Editionen, Kapitelleiste
   JournalCanvas.tsx          Die Module einer Geschichte (öffentlich und im Editor)
-  ModularEditor.tsx, editor/ Studio-Editor mit Inspektor
+  ModularEditor.tsx, editor/ Studio-Editor: Bühne, Liste, rechte Spalte, Verlauf, Leuchttisch
   NewJournal.tsx             Assistent „Neue Geschichte“
   styles/                    Alle Styles nach Bereichen (siehe src/styles/README.md)
 backend/

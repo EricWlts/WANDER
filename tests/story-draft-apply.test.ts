@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyStoryDraft, replaceableIds, restoreStoryDraft } from "../src/storyDraftApply.ts";
+import { applyStoryDraft, replaceableIds } from "../src/storyDraftApply.ts";
 import { draftStory } from "../src/storyDraft.ts";
 import type { Chapter, Journey, Photo } from "../src/types.ts";
 
@@ -100,33 +100,6 @@ test("kept modules lose displayed photographs so nothing is shown twice", () => 
 test("apply refuses to exceed the module limit", () => {
   const many = Array.from({ length: 400 }, (_, i) => module(i + 1, "text", { story: "x" }));
   assert.equal(applyStoryDraft(journey(many, [photo(1), photo(2)]), draftStory([photo(1), photo(2)], "mood"), deps()), null);
-});
-
-test("restore brings back the exact previous modules with fresh ids for deleted ones", () => {
-  const photos = [1, 2, 3, 4].map((id) => photo(id, { chapter_id: id === 1 ? 3 : null }));
-  const before = journey([
-    module(2, "text", { story: "Intro" }),
-    module(3, "chapter", { title: "Tag 1" }),
-    module(4, "image", { layout: { parent_id: 3, photo_ids: [1] } }),
-  ], photos);
-  const applied = applyStoryDraft(before, draftStory(photos, "mood"), deps())!;
-  const current = { ...before, chapters: applied.chapters, photos: applied.photos } as Journey;
-  const restored = restoreStoryDraft(current, { chapters: before.chapters, photos: before.photos }, -5000);
-  assert.deepEqual(restored.chapters.map((c) => c.kind), ["text", "chapter", "image"]);
-  assert.equal(restored.chapters[0].id, 2);
-  assert.ok(restored.chapters[1].id < 0 && restored.chapters[2].id < 0);
-  assert.equal(restored.chapters[2].layout?.parent_id, restored.chapters[1].id);
-  assert.deepEqual(restored.chapters[2].layout?.placements?.map((f) => f.photo_id), [1]);
-  assert.equal(restored.photos.find((p) => p.id === 1)!.chapter_id, null);
-});
-
-test("restore keeps ids of untouched modules", () => {
-  const photos = [photo(1), photo(2), photo(3)];
-  const before = journey([module(2, "text", { story: "Intro" })], photos);
-  const applied = applyStoryDraft(before, draftStory(photos, "mood"), deps())!;
-  const current = { ...before, chapters: applied.chapters, photos: applied.photos } as Journey;
-  const restored = restoreStoryDraft(current, { chapters: before.chapters, photos: before.photos }, -5000);
-  assert.deepEqual(restored.chapters, [{ ...before.chapters[0], position: 0, layout: {} }]);
 });
 
 test("new photo walls start balanced; presets for walls are balanced", async () => {

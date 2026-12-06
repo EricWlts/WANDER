@@ -1,0 +1,149 @@
+import { deflateSync } from "node:zlib";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { E2E_PASSWORD } from "./editor.config";
+
+/** A small solid PNG (no image library needed): the backend accepts it like any photograph. */
+function png(width: number, height: number, rgb: [number, number, number]): Buffer {
+  const crcTable = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc = (buf: Buffer) => {
+    let c = 0xffffffff;
+    for (const b of buf) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type: string, data: Buffer) => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type), data]);
+    const sum = Buffer.alloc(4);
+    sum.writeUInt32BE(crc(body));
+    return Buffer.concat([len, body, sum]);
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8;
+  header[9] = 2;
+  const row = Buffer.concat([Buffer.from([0]), Buffer.from(Array.from({ length: width }, () => rgb).flat())]);
+  const raw = Buffer.concat(Array.from({ length: height }, () => row));
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk("IHDR", header),
+    chunk("IDAT", deflateSync(raw)),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
+}
+
+async function signIn(request: APIRequestContext) {
+  const auth = await (await request.get("/api/auth")).json();
+  const login = await request.post("/api/auth/login", {
+    data: { password: E2E_PASSWORD },
+    headers: { "X-CSRF-Token": auth.csrf_token },
+  });
+  expect(login.ok()).toBeTruthy();
+  return (await login.json()).csrf_token as string;
+}
+
+/** The story „Test“ with six photographs (landscape and portrait), made through the API. */
+async function makeStory(request: APIRequestContext, csrf: string) {
+  const created = await request.post("/api/journeys", {
+    data: { title: "Test", start_date: "2026-08-01", end_date: "2026-08-03" },
+    headers: { "X-CSRF-Token": csrf },
+  });
+  expect(created.ok()).toBeTruthy();
+  const journey = await created.json();
+  const colours: [number, number, number][] = [
+    [180, 120, 90], [90, 120, 150], [200, 190, 160], [60, 80, 70], [150, 90, 120], [220, 200, 120],
+  ];
+  for (const [i, rgb] of colours.entries()) {
+    const portrait = i % 3 === 2;
+    const upload = await request.post(`/api/journeys/${journey.id}/photos`, {
+      headers: { "X-CSRF-Token": csrf },
+      multipart: {
+        upload_key: `e2e-${i}`,
+        file: { name: `test-${i}.png`, mimeType: "image/png", buffer: png(portrait ? 40 : 60, portrait ? 60 : 40, rgb) },
+      },
+    });
+    expect(upload.ok()).toBeTruthy();
+  }
+  return journey.slug as string;
+}
+
+const stage = (page: Page) => page.frameLocator(".modular-studio .preview-frame");
+
+test("the editor: write, vary, move, delete, undo, insert, light table, publish review", async ({ page }) => {
+  const csrf = await signIn(page.request);
+  const slug = await makeStory(page.request, csrf);
+  await page.goto(`/studio/${slug}`);
+  await expect(page.locator(".editor-bar")).toBeVisible();
+
+  // Light table: all six photographs wait; two become a module after the selection.
+  const table = page.locator(".light-table");
+  await expect(table).toContainText("6");
+  await page.locator(".light-table-frame").nth(0).click();
+  await page.locator(".light-table-frame").nth(1).click();
+  await page.getByRole("button", { name: /Nach gewähltem Modul einfügen|Insert after selected module/ }).click();
+  await expect(stage(page).locator(".journal-module")).toHaveCount(1);
+  await expect(table).toContainText("4");
+
+  // Write the title right on the stage.
+  const title = stage(page).locator(".journal-cover h1");
+  await title.click();
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.type("Sommer am Meer");
+  await stage(page).locator(".journal-content").click({ position: { x: 5, y: 5 }, force: true });
+  await expect(page.locator(".editor-title-input")).toHaveValue("Sommer am Meer");
+
+  // Select the module, switch its variant with →.
+  const first = stage(page).locator(".journal-module").first();
+  await first.click({ position: { x: 20, y: 20 } });
+  await expect(page.locator(".stage-toolbar")).toBeVisible();
+  const variantBefore = await page.locator(".stage-variants [role=status]").textContent().catch(() => null);
+  if (variantBefore) {
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator(".stage-variants [role=status]")).not.toHaveText(variantBefore);
+  }
+
+  // A text module through the „+“ between modules (hover the bottom edge of the module).
+  const box = await first.boundingBox();
+  const frame = await page.locator(".preview-sheet").boundingBox();
+  expect(box && frame).toBeTruthy();
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height - 1);
+  await page.locator(".stage-insert button").click();
+  await page.locator(".mp-card").filter({ hasText: /^Text|Text$/ }).first().click();
+  await expect(stage(page).locator(".journal-module")).toHaveCount(2);
+
+  // Move it up with ⌥↑, then delete it and bring it back with „Rückgängig“.
+  await page.keyboard.press("Alt+ArrowUp");
+  await expect(stage(page).locator(".journal-module").first()).toHaveClass(/module-text/);
+  await page.keyboard.press("Backspace");
+  await expect(stage(page).locator(".journal-module")).toHaveCount(1);
+  await page.locator(".wander-toast-action, [data-sonner-toast] button").first().click();
+  await expect(stage(page).locator(".journal-module")).toHaveCount(2);
+  // ⌘Z and ⇧⌘Z walk the same history.
+  await page.keyboard.press("ControlOrMeta+Z");
+  await expect(stage(page).locator(".journal-module")).toHaveCount(1);
+  await page.keyboard.press("ControlOrMeta+Shift+Z");
+  await expect(stage(page).locator(".journal-module")).toHaveCount(2);
+
+  // Drag a photograph from the light table between the modules: a new single image.
+  const source = await page.locator(".light-table-frame").first().boundingBox();
+  const target = await stage(page).locator(".journal-module").last().boundingBox();
+  await page.mouse.move(source!.x + source!.width / 2, source!.y + source!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(source!.x + 40, source!.y - 40, { steps: 5 });
+  await page.mouse.move(target!.x + target!.width / 2, target!.y + target!.height + 2, { steps: 10 });
+  await page.mouse.up();
+  await expect(stage(page).locator(".journal-module")).toHaveCount(3);
+  await expect(table).toContainText("3");
+
+  // Saved without blocking, then the review before publishing shows its checks.
+  await expect(page.locator(".editor-identity [role=status]")).toHaveText(/Gespeichert|Saved/, { timeout: 20_000 });
+  await page.locator(".editor-publish").click();
+  await expect(page.locator(".publish-checks li")).toHaveCount(4);
+  await expect(page.locator(".publish-checks")).toContainText(/Titel gesetzt|Title set/);
+  await page.getByRole("button", { name: /Abbrechen|Cancel/ }).click();
+});

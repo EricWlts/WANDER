@@ -119,31 +119,8 @@
   border: 1px solid transparent;
   border-radius: 3px;
 }
-
-.canvas-context button {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  min-height: 44px;
-  white-space: nowrap;
-}
-
-@media (max-width: 760px) {
-  .canvas-context button {
-    font-size: 10px;
-  }
-}
 .visitor-preview .studio-mobile-tabs {
   display: none;
-}
-
-.module-tools button {
-  border: 1px solid var(--c-line);
-  display: grid;
-  place-items: center;
-  flex: 1;
-  border-radius: 3px;
 }
 
 .image-controls .text-link {
@@ -210,8 +187,6 @@
 .module-navigator .module-delete-button:focus-visible {
   color: var(--c-clay); background: color-mix(in srgb, currentColor 7%, transparent);
 }
-
-.module-delete-modal { width: min(460px, calc(100vw - 32px)); }
 
 @media (max-width: 760px) {
   @media (hover: hover) and (pointer: fine) {
@@ -699,10 +674,6 @@ html body .canvas-theme-quiet-atlas .journal-cover.journal-cover {
     min-width: 80px;
     justify-content: center;
   }
-  .canvas-context > button {
-    margin-left: auto;
-    font-size: 11px;
-  }
 }
 .preview-scale .preview-frame {
   max-width: none;
@@ -715,12 +686,6 @@ html body .canvas-theme-quiet-atlas .journal-cover.journal-cover {
   .canvas-device.device-mobile {
     max-width: 390px;
   }
-}
-.collection-order button {
-  height: 44px;
-  width: 44px;
-  display: grid;
-  place-items: center;
 }
 
 /* Publication review uses the existing native dialog and editorial palette. */
@@ -1079,11 +1044,6 @@ html body .canvas-theme-quiet-atlas .journal-cover.journal-cover {
   text-decoration: underline;
 }
 
-.collection-order button {
-  min-width: 44px;
-  min-height: 44px;
-}
-
 @media (max-width: 760px) {
   .module-inspector {
     padding-bottom: 30px;
@@ -1123,10 +1083,6 @@ html body .canvas-theme-quiet-atlas .journal-cover.journal-cover {
 }
 .inspector-body > .button {
   margin-bottom: 16px;
-}
-
-.collection-order .collection-delete {
-  margin-right: auto;
 }
 
 .module-drop-inside > .module-nav-select { position: relative; }

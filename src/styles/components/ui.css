@@ -24,8 +24,7 @@
     border-color: var(--line);
   }
 }
-.icon-button,
-.module-tools button {
+.icon-button {
   min-width: 44px;
   min-height: 44px;
 }

@@ -92,7 +92,8 @@ def _taken_at_from_image(image):
 
 def create_app(config=None):
     config = config or {}
-    instance = ROOT / ".instance"
+    # WANDER_INSTANCE moves the whole instance (database, key, photographs), e.g. for an e2e test run.
+    instance = Path(os.environ["WANDER_INSTANCE"]) if os.environ.get("WANDER_INSTANCE") else ROOT / ".instance"
     app = Flask(__name__, static_folder=None)
     app.config.update(
         SECRET_KEY=None,
